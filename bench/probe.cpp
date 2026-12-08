@@ -91,7 +91,6 @@ protected:
             const QImage image(m_world->display(), m_world->width(), m_world->height(), m_world->width(),
                 QImage::Format_Grayscale8);
             node->setTexture(window()->createTextureFromImage(image.copy()));
-            m_world->clearDirty();
             m_fresh = false;
         }
         node->setRect(0, 0, m_world->width() * m_cell, m_world->height() * m_cell);

@@ -9,6 +9,7 @@ add_library(rinne_engine STATIC
     src/World.h src/World.cpp
     src/Pattern.h src/Pattern.cpp
     src/Font.h src/Font.cpp
+    src/Settle.h src/Settle.cpp
 )
 target_include_directories(rinne_engine PUBLIC src)
 target_compile_options(rinne_engine PRIVATE -Wall -Wextra)

@@ -85,7 +85,7 @@ private slots:
                 w.step();
         });
         QTRY_COMPARE(a->latest()->generation, uint64_t(7));
-        a->save(path);
+        a->save(path, {});
         QTRY_VERIFY(QFile::exists(path));
 
         auto *b = new Runner(80, 50, &m_thread);
@@ -94,7 +94,7 @@ private slots:
             done = true;
             ok = success;
         });
-        b->load(path);
+        b->load(path, {});
         QTRY_VERIFY(done);
         QVERIFY(ok);
         QCOMPARE(b->latest()->generation, uint64_t(7));
@@ -105,7 +105,7 @@ private slots:
             QCOMPARE(da[i] >= World::Born, db[i] >= World::Born);
 
         done = false;
-        b->load(dir.filePath("missing.rle"));
+        b->load(dir.filePath("missing.rle"), {});
         QTRY_VERIFY(done);
         QVERIFY(!ok);
         a->deleteLater();
@@ -130,6 +130,43 @@ private slots:
         QCOMPARE(changedCells(*r->latest(), view, edited), QRect());
         QCOMPARE(changedCells(*r->latest(), QRect(0, 60, 100, 10), edited), QRect(0, 64, 32, 6));
         r->deleteLater();
+    }
+
+    // Saved with its place: read back at another place with the same cell size, the cells keep their place on the
+    // screens; with another cell size they land at the top-left.
+    void aSavedWorldLandsInPlace()
+    {
+        World w(60, 40);
+        Pattern block;
+        QVERIFY(readRle("x = 2, y = 2\n2o$2o!", block));
+        w.stamp(block, 30, 20);
+        const std::string text = worldToRle(w, {800, 0, 8});
+        World there(60, 40);
+        QVERIFY(worldFromRle(there, text, {720, 16, 8}));   // 10 cells to the left, 2 up
+        QVERIFY(there.alive(40, 18) && there.alive(41, 19) && there.population() == 4);
+        World other(60, 40);
+        QVERIFY(worldFromRle(other, text, {720, 16, 12}));
+        QVERIFY(other.alive(30, 20) && other.population() == 4);
+    }
+
+    // Add life: a methuselah, inside the given areas only, and none when no area can hold it.
+    void addLifeStaysInItsAreas()
+    {
+        World w(200, 100);
+        const QRect area(120, 40, 50, 40);
+        QVERIFY(addLife(w, methuselahs(), {area}, 3));
+        const Pattern p = w.toPattern();
+        int n = 0;
+        for (int y = 0; y < p.height; ++y)
+            for (int x = 0; x < p.width; ++x)
+                if (p.at(x, y)) {
+                    QVERIFY(area.contains(x, y));
+                    ++n;
+                }
+        QVERIFY(n >= 5);
+        World small(200, 100);
+        QVERIFY(!addLife(small, methuselahs(), {QRect(0, 0, 2, 2)}, 3));
+        QCOMPARE(small.population(), 0);
     }
 
     void worldTextKeepsCellsAndGeneration()

@@ -30,6 +30,7 @@ class RinneView : public QQuickItem {
 
 public:
     explicit RinneView(QQuickItem *parent = nullptr);
+    ~RinneView() override;
 
     QString screen() const { return m_screen; }
     void setScreen(const QString &screen);
@@ -49,6 +50,7 @@ protected:
 private:
     void place();
     void refresh();
+    void report();
     QRect area() const;
 
     QString m_screen;

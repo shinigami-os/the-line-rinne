@@ -1,20 +1,46 @@
 #include "Rinne.h"
 
+#include "Font.h"
+
+#include <QDir>
+#include <QFile>
 #include <QRandomGenerator>
 #include <algorithm>
+#include <climits>
+#include <cmath>
 
 namespace rinne {
+
+namespace {
+
+constexpr uint64_t NotSettled = UINT64_MAX;
+
+// What a world made empty waits for (Rinne::m_toFill).
+enum Fill : uint8_t {
+    FillNone,
+    FillStart,   // as `start` says (the shell starting)
+    FillNew,     // a soup, or nothing with `start` "empty" (its cell size changed: what was saved does not fit)
+};
+
+} // namespace
 
 Rinne::Rinne(QObject *parent)
     : QObject(parent)
 {
     m_thread.setObjectName(QStringLiteral("rinne"));
     m_thread.start();
+    m_saveTimer.setInterval(10 * 60 * 1000);
+    connect(&m_saveTimer, &QTimer::timeout, this, &Rinne::save);
 }
 
-// The runners are deleted on their thread as it finishes (deleteLater, then the thread runs its last deferred deletes).
+// The last save waits for the worker, which ends right after. The runners are deleted on their thread as it finishes
+// (deleteLater, then the thread runs its last deferred deletes).
 Rinne::~Rinne()
 {
+    if (!m_stateDir.isEmpty())
+        for (size_t i = 0; i < m_runners.size(); ++i)
+            if (m_toFill[i] == FillNone)
+                m_runners[i]->save(fileOf(int(i)), placeOf(int(i)), true);
     for (Runner *r : m_runners)
         r->deleteLater();
     m_thread.quit();
@@ -54,8 +80,13 @@ void Rinne::setPlaying(bool on)
     if (on == m_playing)
         return;
     m_playing = on;
-    for (Runner *r : m_runners)
-        r->setPlaying(on);
+    updateRunning();
+    if (on) {
+        m_saveTimer.start();
+    } else {
+        m_saveTimer.stop();
+        save();
+    }
     emit playingChanged();
 }
 
@@ -123,10 +154,111 @@ void Rinne::step()
         r->stepOnce();
 }
 
+void Rinne::save()
+{
+    if (m_stateDir.isEmpty())
+        return;
+    for (size_t i = 0; i < m_runners.size(); ++i)
+        if (m_toFill[i] == FillNone)
+            m_runners[i]->save(fileOf(int(i)), placeOf(int(i)));
+}
+
+bool Rinne::stamp(const QString &pattern, const QString &screen, int x, int y)
+{
+    const Placement where = placement(screen);
+    Pattern p;
+    if (where.group < 0 || !readPattern(pattern.toStdString(), p))
+        return false;
+    const int wx = where.view.cellX + x, wy = where.view.cellY + y;
+    m_runners[size_t(where.group)]->post([p, wx, wy](World &w) { w.stamp(p, wx, wy, World::Stamp::Add); });
+    return true;
+}
+
+// On the screens of the world that draw (all of its screens when none does).
+void Rinne::addLife(int group)
+{
+    if (group < 0 || group >= int(m_runners.size()))
+        return;
+    std::vector<QRect> drawing, all;
+    for (const ViewPlan &v : m_plan.views) {
+        if (v.group != group)
+            continue;
+        const QRect area(v.cellX, v.cellY, v.cols, v.rows);
+        all.push_back(area);
+        if (std::find(m_drawing.cbegin(), m_drawing.cend(), QString::fromStdString(v.screen)) != m_drawing.cend())
+            drawing.push_back(area);
+    }
+    const uint64_t seed = QRandomGenerator::global()->generate64();
+    m_runners[size_t(group)]->post([areas = drawing.empty() ? all : drawing, seed](World &w) {
+        rinne::addLife(w, methuselahs(), areas, seed);
+    });
+}
+
+void Rinne::setViewDrawing(const QObject *view, const QString &screen, bool on)
+{
+    if (on && !screen.isEmpty())
+        m_drawing.insert(view, screen);
+    else
+        m_drawing.remove(view);
+    updateRunning();
+}
+
+void Rinne::updateRunning()
+{
+    for (size_t i = 0; i < m_runners.size(); ++i) {
+        bool watched = false;
+        for (const QString &screen : std::as_const(m_drawing))
+            watched = watched || placement(screen).group == int(i);
+        const bool run = m_playing && watched;
+        if (run != m_running[i]) {
+            m_running[i] = run;
+            m_runners[i]->setPlaying(run);
+        }
+    }
+}
+
+// A world that repeats (all of it, or what the screens show) for settledDelay seconds of running, counted in its own
+// generations, gets a methuselah.
+void Rinne::settle(int group)
+{
+    const std::shared_ptr<const Snapshot> s = snapshot(group);
+    if (!s)
+        return;
+    uint64_t &since = m_settledSince[size_t(group)];
+    if (s->period == 0 && s->visiblePeriod == 0) {
+        since = NotSettled;
+        return;
+    }
+    if (since == NotSettled || s->generation < since) {
+        since = s->generation;
+        return;
+    }
+    if (m_settled == QLatin1String("add")
+        && s->generation - since >= uint64_t(std::max(1, m_settledDelay)) * uint64_t(m_speed)) {
+        since = NotSettled;
+        addLife(group);
+    }
+}
+
 void Rinne::forEach(const std::function<void(World &)> &edit)
 {
     for (Runner *r : m_runners)
         r->post(edit);
+}
+
+// linked.rle for the linked screens' world, <screen>.rle for a screen with a world of its own.
+QString Rinne::fileOf(int group) const
+{
+    const GroupPlan &g = m_plan.groups[size_t(group)];
+    const bool own = g.screens.size() == 1 && m_ownWorld.contains(QString::fromStdString(g.screens[0]));
+    return m_stateDir + QLatin1Char('/') + (own ? QString::fromStdString(g.screens[0]) : QStringLiteral("linked"))
+        + QStringLiteral(".rle");
+}
+
+Place Rinne::placeOf(int group) const
+{
+    const GroupPlan &g = m_plan.groups[size_t(group)];
+    return {g.x, g.y, m_planCell};
 }
 
 Placement Rinne::placement(const QString &screen) const
@@ -155,7 +287,13 @@ Runner *Rinne::runner(int group) const
     return group >= 0 && group < int(m_runners.size()) ? m_runners[size_t(group)] : nullptr;
 }
 
-// A group that keeps its size keeps its world. Any other change makes the worlds again, empty.
+bool Rinne::running(int group) const
+{
+    return group >= 0 && group < int(m_running.size()) && m_running[size_t(group)];
+}
+
+// A group that keeps its size keeps its world. Otherwise the worlds are made again: once the first ones are filled,
+// with the old cells where they were on the screens (same cell size), else empty, to be filled (fill()).
 void Rinne::replan()
 {
     std::vector<ScreenRect> rects;
@@ -170,15 +308,25 @@ void Rinne::replan()
         own.push_back(name.toStdString());
     LayoutPlan plan = planLayout(rects, m_cell, own);
 
-    const bool same = plan.groups.size() == m_plan.groups.size()
+    const bool same = m_planCell == m_cell && plan.groups.size() == m_plan.groups.size()
         && std::equal(plan.groups.begin(), plan.groups.end(), m_plan.groups.begin(),
             [](const GroupPlan &a, const GroupPlan &b) { return a.width == b.width && a.height == b.height; });
     if (!same) {
-        for (Runner *r : m_runners)
+        save();
+        const bool carry = m_filledOnce && m_planCell == m_cell;
+        std::vector<std::shared_ptr<const Snapshot>> old;
+        for (Runner *r : m_runners) {
+            old.push_back(r->latest());
             r->deleteLater();
+        }
+        const std::vector<GroupPlan> oldGroups = m_plan.groups;
         m_runners.clear();
+        m_running.assign(plan.groups.size(), false);
+        m_toFill.assign(plan.groups.size(), FillNone);
+        m_settledSince.assign(plan.groups.size(), NotSettled);
         for (size_t i = 0; i < plan.groups.size(); ++i) {
-            auto *r = new Runner(plan.groups[i].width, plan.groups[i].height, &m_thread);
+            const GroupPlan &g = plan.groups[i];
+            auto *r = new Runner(g.width, g.height, &m_thread);
             const Rule rule = m_rule;
             const int trail = m_trail;
             r->post([rule, trail](World &w) {
@@ -186,9 +334,44 @@ void Rinne::replan()
                 w.setTrail(trail);
             });
             r->setSpeed(m_speed);
-            r->setPlaying(m_playing);
-            connect(r, &Runner::published, this, [this, group = int(i)] { emit published(group); });
+            connect(r, &Runner::published, this, [this, group = int(i)] {
+                if (group < int(m_runners.size()))
+                    settle(group);
+                emit published(group);
+            });
             m_runners.push_back(r);
+            if (!carry) {
+                m_toFill[i] = m_filledOnce ? FillNew : FillStart;
+                continue;
+            }
+            // the old worlds' live cells, moved to where they were on the screens
+            Pattern cells;
+            cells.width = g.width;
+            cells.height = g.height;
+            cells.cells.assign(size_t(g.width) * g.height, 0);
+            uint64_t generation = 0;
+            for (size_t o = 0; o < old.size(); ++o) {
+                const Snapshot &s = *old[o];
+                const int dx = int(std::lround(double(oldGroups[o].x - g.x) / m_cell));
+                const int dy = int(std::lround(double(oldGroups[o].y - g.y) / m_cell));
+                for (int y = 0; y < s.height; ++y) {
+                    const int ny = y + dy;
+                    if (ny < 0 || ny >= g.height)
+                        continue;
+                    for (int x = 0; x < s.width; ++x) {
+                        const int nx = x + dx;
+                        if (nx >= 0 && nx < g.width && s.display[size_t(y) * s.width + x] >= World::Born)
+                            cells.cells[size_t(ny) * g.width + nx] = 1;
+                    }
+                }
+                generation = std::max(generation, s.generation);
+            }
+            r->post([cells = std::move(cells), generation](World &w) {
+                World read(cells.width, cells.height);
+                read.stamp(cells, 0, 0);
+                read.setGeneration(generation);
+                w.copyFrom(read, 0, 0);
+            });
         }
     }
     for (size_t i = 0; i < m_runners.size(); ++i)
@@ -196,9 +379,60 @@ void Rinne::replan()
 
     m_rects = std::move(rects);
     m_plan = std::move(plan);
+    m_planCell = m_cell;
     emit layoutChanged();
-    if (!same && !m_runners.empty())
-        emit worldsMade();
+    updateRunning();
+    // once every binding has set its value: the screens may come before the start setting or the folder
+    if (std::find(m_toFill.begin(), m_toFill.end(), FillStart) != m_toFill.end()
+        || std::find(m_toFill.begin(), m_toFill.end(), FillNew) != m_toFill.end())
+        QTimer::singleShot(0, this, &Rinne::fill);
+}
+
+void Rinne::fill()
+{
+    const bool nothingSaved = m_stateDir.isEmpty()
+        || QDir(m_stateDir).entryList({QStringLiteral("*.rle")}, QDir::Files).isEmpty();
+    const int primaryGroup = placement(m_primaryScreen).group;
+    for (size_t i = 0; i < m_runners.size(); ++i) {
+        const Fill how = Fill(m_toFill[i]);
+        if (how == FillNone)
+            continue;
+        m_toFill[i] = FillNone;
+        m_filledOnce = true;
+        Runner *r = m_runners[i];
+        const uint64_t seed = QRandomGenerator::global()->generate64();
+        const double density = m_density;
+        auto soupIt = [r, seed, density] { r->post([seed, density](World &w) { w.soup(density, seed); }); };
+        if (m_start == QLatin1String("empty"))
+            continue;
+        if (how == FillNew || m_start != QLatin1String("last")) {
+            soupIt();
+            continue;
+        }
+        const QString file = m_stateDir.isEmpty() ? QString() : fileOf(int(i));
+        if (!file.isEmpty() && QFile::exists(file)) {
+            connect(r, &Runner::loaded, this, [soupIt](bool ok) {
+                if (!ok)
+                    soupIt();
+            }, Qt::SingleShotConnection);
+            r->load(file, placeOf(int(i)));
+            continue;
+        }
+        // the very first world: "Kira Linux" burning, in the middle of the primary screen (or the first screen)
+        const bool here = primaryGroup == int(i) || (primaryGroup < 0 && i == 0);
+        if (!nothingSaved || !here) {
+            soupIt();
+            continue;
+        }
+        ViewPlan v;
+        for (const ViewPlan &candidate : m_plan.views)
+            if (candidate.group == int(i) && (v.cols == 0 || candidate.screen == m_primaryScreen.toStdString()))
+                v = candidate;
+        const int wide = textPattern("Kira Linux", TextStyle::Burning).width;
+        const Pattern text = textPattern("Kira Linux", TextStyle::Burning, std::max(1, v.cols / 2 / std::max(1, wide)));
+        const int x = v.cellX + (v.cols - text.width) / 2, y = v.cellY + (v.rows - text.height) / 2;
+        r->post([text, x, y](World &w) { w.stamp(text, x, y, World::Stamp::Add); });
+    }
 }
 
 } // namespace rinne

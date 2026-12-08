@@ -8,29 +8,78 @@
 #include <QThread>
 #include <QTimer>
 #include <algorithm>
+#include <climits>
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
+#include <random>
 
 namespace rinne {
 
-std::string worldToRle(const World &world)
+std::string worldToRle(const World &world, const Place &place)
 {
     Pattern p = world.toPattern();
     p.name = "Rinne world";
     p.comments.push_back("generation " + std::to_string(world.generation()));
+    if (place.cell > 0)
+        p.comments.push_back("place " + std::to_string(place.x) + " " + std::to_string(place.y) + " "
+            + std::to_string(place.cell));
     return writeRle(p);
 }
 
-bool worldFromRle(World &world, const std::string &text)
+bool worldFromRle(World &world, const std::string &text, const Place &place)
 {
     Pattern p;
     if (!readPattern(text, p) || p.width == 0 || p.height == 0)
         return false;
     World read(p.width, p.height);
     read.stamp(p, 0, 0);
-    for (const std::string &c : p.comments)
+    int dx = 0, dy = 0;
+    for (const std::string &c : p.comments) {
         if (c.rfind("generation ", 0) == 0)
             read.setGeneration(std::strtoull(c.c_str() + 11, nullptr, 10));
-    world.copyFrom(read, 0, 0);
+        Place was;
+        if (std::sscanf(c.c_str(), "place %d %d %d", &was.x, &was.y, &was.cell) == 3 && was.cell > 0
+            && was.cell == place.cell) {
+            dx = int(std::lround(double(was.x - place.x) / place.cell));
+            dy = int(std::lround(double(was.y - place.y) / place.cell));
+        }
+    }
+    world.copyFrom(read, dx, dy);
+    return true;
+}
+
+bool addLife(World &world, const std::vector<Pattern> &patterns, const std::vector<QRect> &areas, uint64_t seed)
+{
+    if (patterns.empty())
+        return false;
+    std::mt19937_64 random(seed);
+    const Pattern p = patterns[random() % patterns.size()].transformed(int(random() % 8));
+    std::vector<QRect> fit;
+    for (const QRect &a : areas)
+        if (a.width() >= p.width && a.height() >= p.height)
+            fit.push_back(a);
+    if (fit.empty())
+        return false;
+    QRect best;
+    int fewest = INT_MAX;
+    for (int i = 0; i < 64 && fewest > 0; ++i) {
+        const QRect &a = fit[random() % fit.size()];
+        // the box: the pattern and 4 cells around it, as much of it as the area holds
+        const int bw = std::min(a.width(), p.width + 8), bh = std::min(a.height(), p.height + 8);
+        const QRect box(a.left() + int(random() % uint64_t(a.width() - bw + 1)),
+            a.top() + int(random() % uint64_t(a.height() - bh + 1)), bw, bh);
+        int live = 0;
+        for (int y = box.top(); y <= box.bottom() && live < fewest; ++y)
+            for (int x = box.left(); x <= box.right(); ++x)
+                live += world.alive(x, y);
+        if (live < fewest) {
+            fewest = live;
+            best = box;
+        }
+    }
+    world.stamp(p, best.left() + (best.width() - p.width) / 2, best.top() + (best.height() - p.height) / 2,
+        World::Stamp::Add);
     return true;
 }
 
@@ -88,24 +137,24 @@ void Runner::stepOnce()
     QMetaObject::invokeMethod(this, &Runner::tick, Qt::QueuedConnection);
 }
 
-void Runner::save(const QString &path)
+void Runner::save(const QString &path, const Place &place, bool wait)
 {
-    QMetaObject::invokeMethod(this, [this, path] {
+    QMetaObject::invokeMethod(this, [this, path, place] {
         QDir().mkpath(QFileInfo(path).absolutePath());
         QSaveFile f(path);
-        const std::string text = worldToRle(m_world);
+        const std::string text = worldToRle(m_world, place);
         if (f.open(QIODevice::WriteOnly)) {
             f.write(text.data(), qint64(text.size()));
             f.commit();
         }
-    }, Qt::QueuedConnection);
+    }, wait && thread() != QThread::currentThread() ? Qt::BlockingQueuedConnection : Qt::QueuedConnection);
 }
 
-void Runner::load(const QString &path)
+void Runner::load(const QString &path, const Place &place)
 {
-    QMetaObject::invokeMethod(this, [this, path] {
+    QMetaObject::invokeMethod(this, [this, path, place] {
         QFile f(path);
-        const bool ok = f.open(QIODevice::ReadOnly) && worldFromRle(m_world, f.readAll().toStdString());
+        const bool ok = f.open(QIODevice::ReadOnly) && worldFromRle(m_world, f.readAll().toStdString(), place);
         if (ok) {
             settleAfterEdit();
             publish();

@@ -1,8 +1,11 @@
 // The singleton without a QML engine: screens to worlds and placements, a world kept while its group keeps its size,
-// play and edits reaching every world, the settings reaching new worlds.
+// play and edits reaching every world, a world running only while a view draws it, the cells kept across a layout
+// change, saving and restoring in place, the very first world, Add life, the settings reaching new worlds.
 #include "Rinne.h"
 
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QtTest>
 #include <atomic>
 
@@ -20,6 +23,33 @@ const QVariantList Laptop = {
     screen("DP-2", 2560, 0, 1920, 1080),
     screen("HDMI-A-1", 4480, 0, 1920, 1080),
 };
+
+const char *Block = "x = 2, y = 2\n2o$2o!";
+
+bool aliveAt(const Snapshot &s, int x, int y)
+{
+    return s.display[size_t(y) * s.width + x] >= World::Born;
+}
+
+// every live cell inside `area`, and at least one
+bool allIn(const Snapshot &s, const QRect &area)
+{
+    int n = 0;
+    for (int y = 0; y < s.height; ++y)
+        for (int x = 0; x < s.width; ++x)
+            if (aliveAt(s, x, y)) {
+                if (!area.contains(x, y))
+                    return false;
+                ++n;
+            }
+    return n > 0;
+}
+
+QRect areaOf(const Rinne &r, const char *screen)
+{
+    const ViewPlan v = r.placement(screen).view;
+    return QRect(v.cellX, v.cellY, v.cols, v.rows);
+}
 
 } // namespace
 
@@ -78,8 +108,12 @@ private slots:
     void playsAndEditsEveryWorld()
     {
         Rinne r;
+        QObject e, d;   // stand-ins for views drawing each world
+        r.setProperty("start", "empty");
         r.setScreens(Laptop);
         r.setOwnWorld({"eDP-1"});
+        r.setViewDrawing(&e, "eDP-1", true);
+        r.setViewDrawing(&d, "DP-2", true);
         QSignalSpy published(&r, &Rinne::published);
         r.soup(0.3);
         QTRY_VERIFY(r.snapshot(0)->population > 0 && r.snapshot(1)->population > 0);
@@ -111,6 +145,111 @@ private slots:
         QVERIFY(!r.playing());
         QVERIFY(r.screens().isEmpty());
         QCOMPARE(r.placement("DP-2").group, -1);
+    }
+
+    // A world steps only while it plays and some view draws one of its screens.
+    void runsOnlyWhileAViewDraws()
+    {
+        Rinne r;
+        QObject view;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        r.setOwnWorld({"HDMI-A-1"});
+        r.setPlaying(true);
+        QVERIFY(!r.running(0) && !r.running(1));
+        r.setViewDrawing(&view, "HDMI-A-1", true);
+        QVERIFY(!r.running(0) && r.running(1));
+        r.setPlaying(false);
+        QVERIFY(!r.running(1));
+        r.setPlaying(true);
+        r.setViewDrawing(&view, "HDMI-A-1", false);
+        QVERIFY(!r.running(1));
+    }
+
+    // eDP-1 goes: the world of DP-2 and HDMI-A-1 is made again, and a block on DP-2 is still where it was on DP-2.
+    void aLayoutChangeKeepsTheCellsOnTheScreens()
+    {
+        Rinne r;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        QTest::qWait(20);   // the first worlds filled (empty)
+        QVERIFY(r.stamp(Block, "DP-2", 10, 10));
+        QTRY_VERIFY(aliveAt(*r.snapshot(0), 330, 10));
+        r.setScreens({Laptop[1], Laptop[2]});
+        QCOMPARE(r.placement("DP-2").view.cellX, 0);
+        QTRY_VERIFY(r.snapshot(0)->population == 4 && aliveAt(*r.snapshot(0), 10, 10) && aliveAt(*r.snapshot(0), 11, 11));
+    }
+
+    // Saved with the three screens, read back with HDMI-A-1 alone: the block lands where it was on HDMI-A-1.
+    void savesAndRestoresInPlace()
+    {
+        QTemporaryDir dir;
+        {
+            Rinne a;
+            a.setProperty("stateDir", dir.path());
+            a.setProperty("start", "empty");
+            a.setScreens(Laptop);
+            QTest::qWait(20);
+            QVERIFY(a.stamp(Block, "HDMI-A-1", 5, 6));
+            QTRY_VERIFY(aliveAt(*a.snapshot(0), 565, 6));
+        }   // saved as it ends
+        QVERIFY(QFile::exists(dir.filePath("linked.rle")));
+        Rinne b;
+        b.setProperty("stateDir", dir.path());
+        b.setScreens({Laptop[2]});
+        QTRY_VERIFY(b.snapshot(0)->population == 4 && aliveAt(*b.snapshot(0), 5, 6));
+    }
+
+    // Nothing saved yet: "Kira Linux" burning in the middle of the primary screen.
+    void theFirstWorldIsKiraLinux()
+    {
+        QTemporaryDir dir;
+        Rinne r;
+        r.setProperty("stateDir", dir.path());
+        r.setProperty("primaryScreen", "DP-2");
+        r.setScreens(Laptop);
+        QTRY_VERIFY(r.snapshot(0)->population > 100);
+        QVERIFY(allIn(*r.snapshot(0), areaOf(r, "DP-2")));
+    }
+
+    // A methuselah lands on a screen that draws.
+    void addLifeLandsWhereAScreenDraws()
+    {
+        Rinne r;
+        QObject view;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        r.setViewDrawing(&view, "HDMI-A-1", true);
+        QTest::qWait(20);
+        r.addLife(0);
+        QTRY_VERIFY(r.snapshot(0)->population > 0);
+        QVERIFY(allIn(*r.snapshot(0), areaOf(r, "HDMI-A-1")));
+    }
+
+    // An empty world repeats at once (period 1): after the delay it gets life; with "keep" it stays empty.
+    void aSettledWorldGetsLife()
+    {
+        Rinne r;
+        QObject view;
+        r.setProperty("start", "empty");
+        r.setProperty("settledDelay", 1);
+        r.setSpeed(60);
+        r.setScreens({Laptop[2]});
+        r.setViewDrawing(&view, "HDMI-A-1", true);
+        r.setPlaying(true);
+        QTRY_VERIFY_WITH_TIMEOUT(r.snapshot(0)->population > 0, 8000);
+
+        Rinne k;
+        k.setProperty("start", "empty");
+        k.setProperty("settled", "keep");
+        k.setProperty("settledDelay", 1);
+        k.setSpeed(60);
+        k.setScreens({Laptop[2]});
+        k.setViewDrawing(&view, "HDMI-A-1", true);
+        k.setPlaying(true);
+        QTest::qWait(2500);
+        QVERIFY(k.snapshot(0)->generation > 90);
+        QCOMPARE(k.snapshot(0)->population, 0);
     }
 
     // A rule and a trail set before the screens reach the worlds made later; a bad rule is refused.

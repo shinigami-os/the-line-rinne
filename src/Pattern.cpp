@@ -158,6 +158,26 @@ Pattern Pattern::line(int length)
     return p;
 }
 
+const std::vector<Pattern> &methuselahs()
+{
+    static const std::vector<Pattern> all = [] {
+        std::vector<Pattern> out;
+        for (const char *rle : {
+                 "#N R-pentomino\nx = 3, y = 3\nb2o$2ob$bo!",
+                 "#N Acorn\nx = 7, y = 3\nbo5b$3bo3b$2o2b3o!",
+                 "#N B-heptomino\nx = 4, y = 3\nob2o$3ob$bo!",
+                 "#N Pi-heptomino\nx = 3, y = 3\n3o$obo$obo!",
+                 "#N Rabbits\nx = 7, y = 3\no3b3o$3o2bob$bo!",
+             }) {
+            Pattern p;
+            if (readRle(rle, p))
+                out.push_back(std::move(p));
+        }
+        return out;
+    }();
+    return all;
+}
+
 bool readRle(const std::string &text, Pattern &out)
 {
     Pattern p;

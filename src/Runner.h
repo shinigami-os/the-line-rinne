@@ -31,6 +31,13 @@ struct Snapshot {
     double stepMs = 0;       // how long the last step took
 };
 
+// Where a world lies on the screens: its top-left in the compositor's logical px, and its cell size (0: not known).
+struct Place {
+    int x = 0;
+    int y = 0;
+    int cell = 0;
+};
+
 // The cells of `area` (world cells) in tiles that changed after version `since`, as one rectangle inside `area`: what a
 // view showing `area` uploads when it last uploaded at `since`. Empty when nothing it shows changed.
 QRect changedCells(const Snapshot &snapshot, const QRect &area, uint64_t since);
@@ -50,10 +57,10 @@ public:
     void setPlaying(bool on);
     void setSpeed(int generationsPerSecond);   // 1 .. 60
     void stepOnce();
-    // The world written as RLE (with its generation), atomically, and read back: a world of another size keeps what
-    // fits, from the top-left. `loaded` says how it went.
-    void save(const QString &path);
-    void load(const QString &path);
+    // The world written as RLE (with its generation and its place), atomically, and read back as worldFromRle reads it.
+    // `wait`: return once it is written (the last save, as the shell ends). `loaded` says how a load went.
+    void save(const QString &path, const Place &place, bool wait = false);
+    void load(const QString &path, const Place &place);
 
     std::shared_ptr<const Snapshot> latest() const { return m_latest.load(); }
 
@@ -78,8 +85,14 @@ private:
     std::atomic<std::shared_ptr<const Snapshot>> m_latest;
 };
 
-// The world as an RLE text with its generation, and back. Used by Runner::save and load, and by the tests.
-std::string worldToRle(const World &world);
-bool worldFromRle(World &world, const std::string &text);
+// The world as an RLE text with its generation (and its place, when known), and back: the text replaces the world's
+// cells. Saved with the same cell size, the cells land where they were on the screens (those that fall outside are
+// dropped); otherwise at the top-left.
+std::string worldToRle(const World &world, const Place &place = {});
+bool worldFromRle(World &world, const std::string &text, const Place &place = {});
+
+// Add life: one of `patterns`, turned and flipped at random, stamped into the emptiest of a few random boxes in `areas`
+// (world cells), with 4 empty cells around it if it can. False when no area can hold it.
+bool addLife(World &world, const std::vector<Pattern> &patterns, const std::vector<QRect> &areas, uint64_t seed);
 
 } // namespace rinne

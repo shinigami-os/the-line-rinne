@@ -192,6 +192,20 @@ private slots:
         QVERIFY(textPattern("kira", TextStyle::Burning).sameCells(textPattern("KIRA", TextStyle::Burning)));
         QCOMPARE(textPattern("~~~", TextStyle::Sign).population(), 0);
     }
+
+    // The methuselahs Add life uses: five of them, each still alive and changing after 100 generations alone.
+    void methuselahsLive()
+    {
+        QCOMPARE(int(methuselahs().size()), 5);
+        for (const Pattern &p : methuselahs()) {
+            World w(160, 160);
+            w.stamp(p, 78, 78);
+            const int start = w.population();
+            for (int i = 0; i < 100; ++i)
+                w.step();
+            QVERIFY2(w.population() > 0 && w.population() != start, p.name.c_str());
+        }
+    }
 };
 
 QTEST_GUILESS_MAIN(TestPatterns)

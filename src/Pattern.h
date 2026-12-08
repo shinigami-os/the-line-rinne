@@ -38,4 +38,8 @@ bool readPlaintext(const std::string &text, Pattern &out);  // LifeWiki plaintex
 bool readPattern(const std::string &text, Pattern &out);    // either, told apart by the first meaningful line
 std::string writeRle(const Pattern &p);
 
+// Small patterns that live for a long time and leave debris behind (R-pentomino, acorn, B- and pi-heptomino, rabbits):
+// what Add life drops into a world that settled. Classics, written here by hand.
+const std::vector<Pattern> &methuselahs();
+
 } // namespace rinne

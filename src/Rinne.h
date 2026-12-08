@@ -3,11 +3,13 @@
 #include "Layout.h"
 #include "Runner.h"
 
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QSize>
 #include <QStringList>
 #include <QThread>
+#include <QTimer>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 #include <functional>
@@ -26,6 +28,14 @@ struct Placement {
 
 // The worlds, shared by every view: one per link group, laid out from the screens, all stepped on one worker thread.
 // The shell sets the screens and the settings; the views find their part of a world with placement().
+//   A world runs while it plays and some view of it draws (setViewDrawing): a covered screen's world rests unless
+//   another screen still shows it.
+//   A layout change keeps the cells that still lie on a screen. At start (and for a world whose cell size changed) each
+//   world is filled as `start` says: "last" reads it back from `stateDir` (where it was on the screens), "random" a soup,
+//   "empty" nothing. A fresh install (nothing saved yet) starts with "Kira Linux" burning in the middle of the primary
+//   screen. Saved when it stops playing, every 10 minutes while it plays, and as the shell ends.
+//   A world that repeats (all of it, or what the screens show) for `settledDelay` seconds of running gets a methuselah,
+//   when `settled` is "add".
 class Rinne : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -39,6 +49,12 @@ class Rinne : public QObject {
     Q_PROPERTY(int speed READ speed WRITE setSpeed NOTIFY speedChanged)   // generations per second, 1 .. 60
     Q_PROPERTY(int trail READ trail WRITE setTrail NOTIFY trailChanged)   // generations, 0 .. 15
     Q_PROPERTY(QString rule READ rule WRITE setRule NOTIFY ruleChanged)   // "B3/S23"; anything else is refused
+    Q_PROPERTY(QString start MEMBER m_start NOTIFY settingsChanged)   // "last", "random", "empty"
+    Q_PROPERTY(double density MEMBER m_density NOTIFY settingsChanged)   // of a random soup
+    Q_PROPERTY(QString primaryScreen MEMBER m_primaryScreen NOTIFY settingsChanged)
+    Q_PROPERTY(QString stateDir MEMBER m_stateDir NOTIFY settingsChanged)   // "" saves nothing
+    Q_PROPERTY(QString settled MEMBER m_settled NOTIFY settingsChanged)   // "add" or "keep"
+    Q_PROPERTY(int settledDelay MEMBER m_settledDelay NOTIFY settingsChanged)   // seconds of running
 
 public:
     explicit Rinne(QObject *parent = nullptr);
@@ -63,15 +79,25 @@ public:
     // every world stops and leaves its screens. A shell reload makes the new one before it destroys the old one.
     Q_INVOKABLE void hold(QObject *by);
 
-    // Every world: a random soup over all of it, nothing at all, one generation.
+    // Every world: a random soup over all of it, nothing at all, one generation, written to stateDir.
     Q_INVOKABLE void soup(double density);
     Q_INVOKABLE void clear();
     Q_INVOKABLE void step();
+    Q_INVOKABLE void save();
+    // A pattern (RLE or plaintext) added to the world a screen shows, its top-left at cell (x, y) of that screen.
+    Q_INVOKABLE bool stamp(const QString &pattern, const QString &screen, int x, int y);
+    // A methuselah where a world shows the least life (what a settled world gets).
+    Q_INVOKABLE void addLife(int group);
+
+    // A view drawing `screen` (`on`), or not any more. A world runs only while some view of it draws.
+    void setViewDrawing(const QObject *view, const QString &screen, bool on);
 
     Placement placement(const QString &screen) const;
     std::shared_ptr<const Snapshot> snapshot(int group) const;
     // The runner of a group, for the tests: one keeps its world as long as its group keeps its size.
     Runner *runner(int group) const;
+    // Whether a group's world is stepping now (it plays and some view of it draws).
+    bool running(int group) const;
 
 signals:
     void screensChanged();
@@ -81,16 +107,20 @@ signals:
     void speedChanged();
     void trailChanged();
     void ruleChanged();
+    void settingsChanged();
     // The worlds or what each screen shows of them changed: views look up their placement again.
     void layoutChanged();
     // A world has a new snapshot (a generation or an edit).
     void published(int group);
-    // New worlds were made, empty (the first screens, or a layout that changed a world's size): time to fill them.
-    void worldsMade();
 
 private:
     void replan();
+    void fill();
+    void updateRunning();
+    void settle(int group);
     void forEach(const std::function<void(World &)> &edit);
+    QString fileOf(int group) const;
+    Place placeOf(int group) const;
 
     QVariantList m_screens;
     QStringList m_ownWorld;
@@ -99,11 +129,24 @@ private:
     int m_speed = 10;
     int m_trail = 0;
     Rule m_rule = Rule::conway();
+    QString m_start = QStringLiteral("last");
+    double m_density = 0.3;
+    QString m_primaryScreen;
+    QString m_stateDir;
+    QString m_settled = QStringLiteral("add");
+    int m_settledDelay = 30;
 
     std::vector<ScreenRect> m_rects;
     LayoutPlan m_plan;
-    std::vector<Runner *> m_runners;   // one per group of m_plan, living on m_thread
+    int m_planCell = 0;                    // the cell size m_plan was made with
+    std::vector<Runner *> m_runners;       // one per group of m_plan, living on m_thread
+    std::vector<bool> m_running;           // what each runner was last told
+    std::vector<uint8_t> m_toFill;         // made empty, to be filled once the settings are all in (Fill, Rinne.cpp)
+    std::vector<uint64_t> m_settledSince;  // the generation a group was first seen repeating, NotSettled when it is not
+    bool m_filledOnce = false;             // the first worlds were filled: later ones carry the old cells over
+    QHash<const QObject *, QString> m_drawing;   // views drawing, and their screen
     QList<QObject *> m_holders;
+    QTimer m_saveTimer;
     QThread m_thread;
 };
 

@@ -38,6 +38,19 @@ RinneView::RinneView(QQuickItem *parent)
     connect(this, &RinneView::lookChanged, this, &QQuickItem::update);
 }
 
+RinneView::~RinneView()
+{
+    if (m_rinne)
+        m_rinne->setViewDrawing(this, {}, false);
+}
+
+// The worlds run only while some view of them draws.
+void RinneView::report()
+{
+    if (m_rinne)
+        m_rinne->setViewDrawing(this, m_screen, m_drawing);
+}
+
 void RinneView::setScreen(const QString &screen)
 {
     if (screen == m_screen)
@@ -53,6 +66,7 @@ void RinneView::setDrawing(bool on)
     if (on == m_drawing)
         return;
     m_drawing = on;
+    report();
     refresh();
     emit drawingChanged();
 }
@@ -92,6 +106,7 @@ QRect RinneView::area() const
 void RinneView::place()
 {
     m_place = m_rinne ? m_rinne->placement(m_screen) : Placement {};
+    report();
     m_remake = true;
     m_dirty = QRect();
     m_snapshot.reset();

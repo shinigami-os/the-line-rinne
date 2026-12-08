@@ -11,7 +11,7 @@ if(THELINERINNE_SANITIZE)
     add_link_options(-fsanitize=address,undefined)
 endif()
 
-# The engine: plain C++, no Qt in the hot loop. The runner, the QML module (P2), the tests and the bench build on it.
+# The engine: plain C++, no Qt in the hot loop. The runner, the QML module, the tests and the bench build on it.
 add_library(rinne_engine STATIC
     src/World.h src/World.cpp
     src/Pattern.h src/Pattern.cpp
@@ -32,6 +32,36 @@ target_link_libraries(rinne_runner PUBLIC rinne_engine Qt6::Core)
 target_compile_options(rinne_runner PRIVATE -Wall -Wextra)
 set_target_properties(rinne_runner PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# The QML module TheLine.Rinne: the worlds (Rinne) and the view of a screen (RinneView), drawn by one shader. The cell
+# texture is a QRhi one (one byte a cell, written by rectangles): QRhi is Qt GUI's semi-public API, so the plugin is
+# rebuilt with each Qt minor release, as the recipe does anyway.
+set(QT_NO_PRIVATE_MODULE_WARNING ON)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick ShaderTools)
+qt_add_qml_module(thelinerinne
+    URI TheLine.Rinne
+    VERSION 1.0
+    PLUGIN_TARGET thelinerinne
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/TheLine/Rinne
+    SOURCES
+        src/Rinne.h src/Rinne.cpp
+        src/RinneView.h src/RinneView.cpp
+        src/Material.h src/Material.cpp
+)
+qt_add_shaders(thelinerinne "thelinerinne_shaders"
+    PREFIX "/TheLine/Rinne"
+    FILES shaders/rinne.vert shaders/rinne.frag
+)
+target_link_libraries(thelinerinne PRIVATE rinne_runner Qt6::Qml Qt6::Quick Qt6::GuiPrivate)
+target_compile_options(thelinerinne PRIVATE -Wall -Wextra)
+
+# Installed where Qt looks for QML modules, as the-line-core does (and with no run path of its own, for the same reason).
+set(QML_DIR ${QT6_INSTALL_QML}/TheLine/Rinne)
+set_target_properties(thelinerinne PROPERTIES INSTALL_RPATH "")
+install(TARGETS thelinerinne LIBRARY DESTINATION ${QML_DIR})
+install(FILES ${CMAKE_BINARY_DIR}/TheLine/Rinne/qmldir
+              ${CMAKE_BINARY_DIR}/TheLine/Rinne/thelinerinne.qmltypes
+        DESTINATION ${QML_DIR})
+
 option(THELINERINNE_TESTS "Build the tests" OFF)
 if(THELINERINNE_TESTS)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
@@ -41,6 +71,10 @@ if(THELINERINNE_TESTS)
         target_link_libraries(tst_${name} PRIVATE rinne_runner Qt6::Test)
         add_test(NAME ${name} COMMAND tst_${name})
     endforeach()
+    # the singleton without a QML engine: its sources are built into the test, as the-line-core does
+    qt_add_executable(tst_rinne tests/tst_rinne.cpp src/Rinne.h src/Rinne.cpp)
+    target_link_libraries(tst_rinne PRIVATE rinne_runner Qt6::Qml Qt6::Test)
+    add_test(NAME rinne COMMAND tst_rinne)
 endif()
 
 # The bench (step times, line lengths) and the probe (a window drawing a world: frames, render time, CPU).

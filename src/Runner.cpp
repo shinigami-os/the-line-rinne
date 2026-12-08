@@ -34,6 +34,19 @@ bool worldFromRle(World &world, const std::string &text)
     return true;
 }
 
+QRect changedCells(const Snapshot &snapshot, const QRect &area, uint64_t since)
+{
+    const QRect inside = area & QRect(0, 0, snapshot.width, snapshot.height);
+    if (inside.isEmpty())
+        return {};
+    QRect out;
+    for (int ty = inside.top() / World::Tile; ty <= inside.bottom() / World::Tile; ++ty)
+        for (int tx = inside.left() / World::Tile; tx <= inside.right() / World::Tile; ++tx)
+            if (snapshot.tileVersion[size_t(ty) * snapshot.tilesX + tx] > since)
+                out |= QRect(tx * World::Tile, ty * World::Tile, World::Tile, World::Tile);
+    return out & inside;
+}
+
 Runner::Runner(int width, int height, QThread *thread)
     : m_world(width, height)
     , m_timer(new QTimer(this))

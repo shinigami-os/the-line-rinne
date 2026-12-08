@@ -1,5 +1,5 @@
 // The runner: a world on its worker thread, edits queued to it, play / pause / one step, snapshots that never change
-// once held, the settle period in them, and saving and loading the world.
+// once held, the settle period in them, what a view uploads, and saving and loading the world.
 #include "Runner.h"
 
 #include <QTemporaryDir>
@@ -110,6 +110,26 @@ private slots:
         QVERIFY(!ok);
         a->deleteLater();
         b->deleteLater();
+    }
+
+    // What a view uploads: the tiles that changed since its last upload, cut to what it shows.
+    void changedCellsOfAView()
+    {
+        auto *r = new Runner(100, 70, &m_thread);   // tiles of 32: 4 x 3, the last ones cut
+        const uint64_t start = r->latest()->version;
+        const QRect view(20, 10, 60, 40);
+        QCOMPARE(changedCells(*r->latest(), view, 0), view);   // never uploaded: all of it
+        QCOMPARE(changedCells(*r->latest(), view, start), QRect());
+        r->post([](World &w) { w.set(70, 45, true); });   // tile (2, 1): cells 64..95 x 32..63
+        QTRY_VERIFY(r->latest()->version > start);
+        QCOMPARE(changedCells(*r->latest(), view, start), QRect(64, 32, 16, 18));
+        QCOMPARE(changedCells(*r->latest(), QRect(0, 0, 30, 30), start), QRect());   // another view: nothing new
+        const uint64_t edited = r->latest()->version;
+        r->post([](World &w) { w.set(5, 65, true); });   // tile (0, 2), outside the view
+        QTRY_VERIFY(r->latest()->version > edited);
+        QCOMPARE(changedCells(*r->latest(), view, edited), QRect());
+        QCOMPARE(changedCells(*r->latest(), QRect(0, 60, 100, 10), edited), QRect(0, 64, 32, 6));
+        r->deleteLater();
     }
 
     void worldTextKeepsCellsAndGeneration()

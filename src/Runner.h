@@ -4,6 +4,7 @@
 #include "World.h"
 
 #include <QObject>
+#include <QRect>
 #include <QString>
 #include <atomic>
 #include <functional>
@@ -29,6 +30,10 @@ struct Snapshot {
     int visiblePeriod = 0;   // what the screens show of it repeats with this one
     double stepMs = 0;       // how long the last step took
 };
+
+// The cells of `area` (world cells) in tiles that changed after version `since`, as one rectangle inside `area`: what a
+// view showing `area` uploads when it last uploaded at `since`. Empty when nothing it shows changed.
+QRect changedCells(const Snapshot &snapshot, const QRect &area, uint64_t since);
 
 // One world on a worker thread (several Runners can share one): its clock, the edits queued to it, and the latest
 // snapshot. Made on any thread, then it lives on `thread`; destroy it with deleteLater(), before the thread ends.

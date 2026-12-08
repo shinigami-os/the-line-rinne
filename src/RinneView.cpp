@@ -4,6 +4,7 @@
 
 #include <QQmlEngine>
 #include <QQuickWindow>
+#include <algorithm>
 #include <cstring>
 
 namespace rinne {
@@ -149,7 +150,7 @@ QSGNode *RinneView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
 
     // The item stands for the whole screen: lengths are the screen's, scaled to the item.
     const double sx = width() / m_place.screen.width(), sy = height() / m_place.screen.height();
-    const double gap = m_gap / (window() ? window()->effectiveDevicePixelRatio() : 1.0);
+    const double gap = std::max(m_gap, m_grid ? 1 : 0) / (window() ? window()->effectiveDevicePixelRatio() : 1.0);
     CellUniforms &u = node->cellMaterial()->uniforms;
     u.trail = float(m_rinne->trail());
     u.cell[0] = float(m_rinne->cell() * sx);
@@ -161,6 +162,7 @@ QSGNode *RinneView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     u.cells[0] = float(cells.width());
     u.cells[1] = float(cells.height());
     premultiplied(m_background, u.background);
+    premultiplied(m_grid ? m_gridColor : m_background, u.grid);
     premultiplied(m_alive, u.alive);
     premultiplied(m_born, u.born);
     premultiplied(m_trail, u.fading);

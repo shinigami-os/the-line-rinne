@@ -6,8 +6,8 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-08):** P0 (the numbers), P1 (the engine) and P2 (drawing a screen) are done; the look of the cells
-waits for the owner's verdict in the probe window (section 6). Next: P3, the shell hooks.
+**Status (2026-12-08):** P0 (the numbers), P1 (the engine) and P2 (drawing a screen) are done; the colour modes are
+set (section 6). Now: P3, the shell hooks, on the-line's branch `rinne`.
 
 ## Contents
 
@@ -135,7 +135,18 @@ Added on 2026-12-08:
 | Editor | Opening it **pauses** the world (a setting, "Pause while editing", on by default). See 8.2. |
 | Favourites | The defaults of 8.4 are confirmed. |
 | Catalogue base | The **Life Lexicon**, Release 29 (the copy Golly ships), credited in the README. Its licence is CC BY-SA 3.0 (section 10), so the imported patterns keep it in `patterns/lexicon/`, apart from the GPL code. |
-| Repos | `shinigami-os/the-line-rinne` (private for now): every commit is pushed. The-line's hooks (P3) go on main and are pushed as usual. |
+| Repos | `shinigami-os/the-line-rinne` (private for now): every commit is pushed. The-line's hooks: see the evening's table below (a branch). |
+
+Added on the evening of 2026-12-08, after the P2 probe:
+
+| Question | Decision |
+|---|---|
+| Colours | **Black and white** by default. The page offers two other modes: **Greys** (the theme's greys, no accent) and **Accent** (the accent marks births). Section 6. |
+| Trail | **None** by default (still a setting, 0 to 15). |
+| Grid | A setting to **show the grid** (every cell's gap drawn in a faint colour), off by default. |
+| Accent from the wallpaper | When the primary screen shows Rinne, "accent from the wallpaper" gives **Kira violet**, the shell's default accent. |
+| A value changed by a key | Shown where the shell shows a level today: **the clock tile** gives way to its name and value, as for volume and brightness (owner's suggestion). The shell offers it to add-ons as a hook (P3); Rinne uses it for play / pause and the editor's speed keys. |
+| The-line's hooks | On a **branch, `rinne`**, pushed, merged into main once Rinne is complete. It lives in its own worktree, `Kira-Linux/the-line.rinne`, so the main checkout (the live shell, other work) stays on main. |
 
 Defaults picked while planning, all changeable in the page:
 
@@ -443,18 +454,22 @@ maps the display byte to colours.
 - The gap is on each cell's top and left sides, so a cell cut by a seam keeps its size across both screens.
 - The trail: a cell that just died has the trail colour; each generation after, it fades by 1 / trail towards the
   background.
-- Colours are view properties (`backgroundColor`, `aliveColor`, `bornColor`, `trailColor`) and `gap` (device px); the
-  shell binds them to the theme in P3.
+- Colours are view properties (`backgroundColor`, `aliveColor`, `bornColor`, `trailColor`, `gridColor`), with `gap`
+  (device px) and `grid`; the shell binds them to the theme in P3.
 - Checked in the probe: square cells, the exact theme colours (7 colours on screen, no blending), still lifes steady, no
   row shear at an odd width (237 cells).
 
-**The looks to choose from** (in the probe, key L; the owner picks one, or asks for another):
+**The colour modes** (owner, 2026-12-08: black and white by default, the other two offered in the page; in the probe,
+key L):
 
-| Look | Alive | Born | Trail |
-|---|---|---|---|
-| 1. The accent marks births (the proposal) | `muted` #9C968C | accent #9A5CFF | `borderStrong` #5A544C |
-| 2. Quiet, no accent | `faint` #77716A | `read` #B8B1A6 | `border` #3A3631 |
-| 3. Accent everywhere | accent #9A5CFF | `text` #ECE8E1 | the accent at 40 % #3E2566 |
+| Mode | Alive | Born | Trail | Grid |
+|---|---|---|---|---|
+| **Black and white** (default) | #FFFFFF | #FFFFFF | #808080 | #262626 |
+| Greys (no accent) | `muted` #9C968C | `text` #ECE8E1 | `borderStrong` #5A544C | `surface` #1B1A18 |
+| Accent | `muted` #9C968C | the accent | `borderStrong` #5A544C | `surface` #1B1A18 |
+
+The background is black in every mode. The view's own defaults are black and white; the shell binds the other modes to
+the theme. The grid (off by default) draws every cell's gap, 1 px at least, in the grid colour.
 
 ## 7. When it plays
 
@@ -914,7 +929,9 @@ A toggle, on by default.
 | `speed` | `10` | 1 to 30 generations per second |
 | `cell` | `8` | 4 to 32 logical px |
 | `gap` | `1` | 0 to 2 px |
-| `trail` | `4` | 0 to 15 generations |
+| `grid` | `false` | the gaps drawn in the grid's colour |
+| `colors` | `"mono"` | `mono` (black and white), `greys`, `accent` |
+| `trail` | `0` | 0 to 15 generations |
 | `rule` | `"B3/S23"` | `B.../S...` |
 | `start` | `"last"` | `last`, `random`, `empty` |
 | `density` | `0.3` | random soup |
@@ -953,7 +970,7 @@ from the Add-ons page) once `shinigami-os/the-line-rinne` is public.
 ## 15. Phases
 
 Each phase ends with its tests and a check by the owner. Commits follow the usual rules (`<type>[scope]: <desc>`, no
-attribution). Every commit of this repo is pushed. The-line's hook commits (P3) go on main and are pushed as usual
+attribution). Every commit of this repo is pushed. The-line's hook commits (P3) go on the branch `rinne`, pushed
 (owner, 2026-12-08).
 
 | Phase | Work | The owner checks |

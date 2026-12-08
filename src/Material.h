@@ -49,11 +49,12 @@ struct CellUniforms {
     float cells[2] = {1, 1};    // the texture's size
     float pad[2] = {0, 0};
     float background[4] = {0, 0, 0, 1};
+    float grid[4] = {0, 0, 0, 1};   // the gaps (the background when the grid is off)
     float alive[4] = {1, 1, 1, 1};
     float born[4] = {1, 1, 1, 1};
     float fading[4] = {1, 1, 1, 1};   // a cell that just died; older ones fade from it to the background
 };
-static_assert(sizeof(CellUniforms) == 112);
+static_assert(sizeof(CellUniforms) == 128);
 
 class CellMaterial : public QSGMaterial {
 public:

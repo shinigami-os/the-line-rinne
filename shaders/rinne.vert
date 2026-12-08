@@ -13,6 +13,7 @@ layout(std140, binding = 0) uniform buf {
     vec2 offset;
     vec2 cells;
     vec4 background;
+    vec4 grid;
     vec4 alive;
     vec4 born;
     vec4 fading;

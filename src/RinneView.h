@@ -12,7 +12,7 @@ namespace rinne {
 
 // One screen's part of a world, drawn as one textured quad that fills the item (the item stands for the whole screen:
 // a smaller one, a preview, scales the cells down). It asks for a frame only when a cell it shows changed, and only while
-// `drawing`; otherwise it keeps its last frame and catches up when it draws again.
+// `drawing`; otherwise it keeps its last frame and catches up when it draws again. Black and white unless told otherwise.
 class RinneView : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
@@ -20,6 +20,8 @@ class RinneView : public QQuickItem {
     Q_PROPERTY(QString screen READ screen WRITE setScreen NOTIFY screenChanged)
     Q_PROPERTY(bool drawing READ drawing WRITE setDrawing NOTIFY drawingChanged)
     Q_PROPERTY(int gap MEMBER m_gap NOTIFY lookChanged)   // device px between cells, 0 .. 2
+    Q_PROPERTY(bool grid MEMBER m_grid NOTIFY lookChanged)   // the gaps of every cell drawn in gridColor (1 px at least)
+    Q_PROPERTY(QColor gridColor MEMBER m_gridColor NOTIFY lookChanged)
     Q_PROPERTY(QColor backgroundColor MEMBER m_background NOTIFY lookChanged)
     Q_PROPERTY(QColor aliveColor MEMBER m_alive NOTIFY lookChanged)
     Q_PROPERTY(QColor bornColor MEMBER m_born NOTIFY lookChanged)
@@ -51,10 +53,12 @@ private:
     QString m_screen;
     bool m_drawing = true;
     int m_gap = 1;
+    bool m_grid = false;
+    QColor m_gridColor = QColor(0x26, 0x26, 0x26);
     QColor m_background = QColor(0x00, 0x00, 0x00);
-    QColor m_alive = QColor(0x9C, 0x96, 0x8C);
-    QColor m_born = QColor(0x9A, 0x5C, 0xFF);
-    QColor m_trail = QColor(0x5A, 0x54, 0x4C);
+    QColor m_alive = QColor(0xFF, 0xFF, 0xFF);
+    QColor m_born = QColor(0xFF, 0xFF, 0xFF);
+    QColor m_trail = QColor(0x80, 0x80, 0x80);
 
     QPointer<Rinne> m_rinne;
     Placement m_place;

@@ -43,8 +43,9 @@ With the address and undefined-behaviour sanitizers:
     QSG_RENDER_LOOP=basic build/rinne-probe --cell 8 --rate 10 --seconds 60   # frames, render time, CPU, then quits
 
 `rinne-probe` shows the module's own view over its whole window. Without `--seconds` it runs until closed, and its keys
-compare the looks: L the next look, +/- the cell size, G the gap, T the trail, [ ] the speed, Space play or pause,
-N one generation, S a new soup, C clear, H hide the help, Q quit. `--density 0` starts with an empty world.
+compare the colour modes and the settings, each change showing its value for a moment: L the colours, G the grid,
+P the gap, T the trail, +/- the cell size, [ ] the speed, Space play or pause, N one generation, S a new soup, C clear,
+H the keys, Q quit. `--density 0` starts with an empty world.
 
 ## Credits
 

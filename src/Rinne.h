@@ -90,7 +90,7 @@ private:
     int m_cell = 8;
     bool m_playing = false;
     int m_speed = 10;
-    int m_trail = 4;
+    int m_trail = 0;
     Rule m_rule = Rule::conway();
 
     std::vector<ScreenRect> m_rects;

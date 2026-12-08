@@ -6,8 +6,8 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-08):** P0 (the numbers), P1 (the engine), P2 (drawing a screen) and P3 (the shell hooks, on
-the-line's branch `rinne`) are done. Next: P4, linked worlds and the gates.
+**Status (2026-12-08):** P0 to P4 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
+shell hooks, linked worlds and the gates. Next: P5, the interaction (drawing, the editor, the compass).
 
 ## Contents
 
@@ -147,6 +147,14 @@ Added on the evening of 2026-12-08, after the P2 probe:
 | Accent from the wallpaper | When the primary screen shows Rinne, "accent from the wallpaper" gives **Kira violet**, the shell's default accent. |
 | A value changed by a key | Shown where the shell shows a level today: **the clock tile** gives way to its name and value, as for volume and brightness (owner's suggestion). The shell offers it to add-ons as a hook (P3); Rinne uses it for play / pause and the editor's speed keys. |
 | The-line's hooks | On a **branch, `rinne`**, pushed, merged into main once Rinne is complete. It lives in its own worktree, `Kira-Linux/the-line.rinne`, so the main checkout (the live shell, other work) stays on main. |
+
+Added late on 2026-12-08, after P3:
+
+| Question | Decision |
+|---|---|
+| Speed against the CPU target | **Keep 10 generations a second** (about 1.5 % of a core above idle on one drawing screen, section 9). |
+| The Accent mode | **The cells in the accent** (section 6). |
+| A test lock | Allowed for Rinne's checks (`ipc call line lockTest`, with `THE_LINE_DEV=1`). |
 
 Defaults picked while planning, all changeable in the page:
 
@@ -397,6 +405,10 @@ the screens set to "own world" in the page.
 
 **Starting over.** An edit, a stamp, a layout change or a new rule resets both detectors.
 
+**As built (P4).** The delay is counted in the world's own generations (`settledDelay` x speed), so it only runs while
+the world runs. The methuselahs are R-pentomino, acorn, B-heptomino, pi-heptomino and rabbits (`methuselahs()`, a test
+checks each one lives). The box is the emptiest of 64 random places in the drawing screens' areas.
+
 ### 5.4 Edits
 
 **The operations.**
@@ -425,6 +437,17 @@ primary screen (`Config.primaryScreen`). It dissolves into a living soup as soon
 - It is written on pause, at the lock, at shell exit, and every 10 minutes while it runs.
 
 **Loading.** At start, the world is read back. If the layout has changed, the overlapping part is kept, as in 5.1.
+
+**As built (P4).**
+- Each world is a file: `linked.rle` for the linked screens, `<screen>.rle` for a screen with a world of its own. Its
+  `#C` lines keep the generation and the world's place (`place <x> <y> <cell>`: its top-left in logical px, its cell
+  size). Read back into another layout with the same cell size, the cells land where they were on the screens.
+- "Nothing saved yet" means no `.rle` in the folder: that is the first world. It lands on the primary screen's world
+  (or the first one), scaled so the text spans about half the screen; the other worlds get a soup.
+- A world whose cell size changes while the shell runs gets a soup (what was saved no longer fits); with `start`
+  "empty", nothing.
+- The settings come from QML bindings in no set order, so new worlds are filled one event later, once all are in.
+- The last save as the shell ends waits for the worker (a blocking call), so it is on disk before the thread stops.
 
 ## 6. Drawing a screen (RinneView)
 
@@ -473,7 +496,7 @@ key L):
 |---|---|---|---|---|
 | **Black and white** (default) | #FFFFFF | #FFFFFF | #808080 | #262626 |
 | Greys (no accent) | `muted` #9C968C | `text` #ECE8E1 | `borderStrong` #5A544C | `surface` #1B1A18 |
-| Accent | `muted` #9C968C | the accent | `borderStrong` #5A544C | `surface` #1B1A18 |
+| Accent (owner: the cells in the accent) | the accent | `accentSoft` (the accent, lighter) | the accent, darker (`Qt.darker`, 2.2) | `surface` #1B1A18 |
 
 The background is black in every mode. The view's own defaults are black and white; the shell binds the other modes to
 the theme. The grid (off by default) draws every cell's gap, 1 px at least, in the grid colour.
@@ -505,6 +528,25 @@ the cost, because each frame makes Hyprland redraw that screen, so drawing is ga
   - one of its screens draws (with "Only the focused desktop": the focused screen draws);
   - the editor is open on it;
   - the idle corruption runs.
+
+**As built (P4).**
+- Each `RinneWallpaper` decides whether its screen draws. It reads its monitor's active workspace from
+  `Quickshell.Hyprland`: the toplevels' `floating` and `fullscreen`, read again on `changefloatingmode` (the shell already
+  does it on the other window events). A window not read yet counts as tiled.
+- The views tell the `Rinne` singleton whether they draw (`setViewDrawing`). A world runs while it plays and at least one
+  view of it draws, so the editor (P5) and the corruption (P8) will only need a view that draws.
+- **DPMS is not gated.** The Line never turns screens off (its idle steps are dim, lock, suspend), and a Wayland surface
+  that gets no frame callbacks is not drawn by Qt anyway.
+- Checked live on the laptop, all three screens Rinne:
+  - "Kira Linux" on DP-2 as the first world, burning once played;
+  - a spaceship from eDP-1 into DP-2, one leaving HDMI-A-1 back on eDP-1's left edge, a glider through the hidden strip
+    back on HDMI-A-1's top;
+  - commits per second (`WAYLAND_DEBUG`): HDMI-A-1 at 10, then 0 for the 9 s a tiled terminal covered it, then 10
+    again; DP-2 under VS Code only its first frame; eDP-1 at 10 throughout;
+  - the world saved by IPC and read back after a restart;
+  - the test lock showing the frozen, softened world;
+  - Add life on a cleared world after the 10 s delay, on a drawing screen;
+  - HDMI-A-1 given a world of its own: a spaceship leaving its right edge came back at its own left edge.
 
 **Covered screens and edits.**
 - A covered screen keeps its last frame while its world runs elsewhere, and catches up when it is uncovered.
@@ -658,7 +700,7 @@ the owner on 2026-12-08):
 **IPC**, target `rinne`:
 - `play`, `pause`, `toggle`, `step`, `clear`, `random`, `editor`;
 - `speed(n)`;
-- `stamp(name, screen, x, y)`;
+- `stamp(pattern, screen, x, y)` (P4: an RLE text, `\n` for a new line; P6 adds catalogue names), `save()`;
 - `figures()`.
 
 **Cheat sheet.** A "Rinne" tab with the editor's keys and the bare desktop's mouse actions.
@@ -1003,7 +1045,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P1** engine. **Done 2026-12-08.** | World, rules, topology, hidden space, tiles, hashes and both settle detectors, edit ops, undo, the pattern reader and writer, the Kira font, the runner on its worker thread, persistence. ctest: 43 test functions, clean under ASan and UBSan. | nothing visible yet |
 | **P2** drawing. **Done 2026-12-08.** | RinneView, the shader, the QML module (`TheLine.Rinne` with the `Rinne` singleton), the dev bridge (`the-line-ui/TheLine/Rinne`). The probe shows the real view, with three looks to compare. ctest: 49 test functions. | the look of the cells, in the probe (`build/rinne-probe`, key L) |
 | **P3** shell hooks. **Done 2026-12-08** (the-line branch `rinne`). | In the-line: `Addons.qml` (discovery, the `shell` interface, shell objects, `hypr/addons.lua`), the wallpaper kind `addon:<id>` and its previous picture, the lock still, Kira violet as the accent, the "Living" lane in both pickers and the live preview, the clock tile's readout, IPC `addonRefresh` / `addonUnload`, the launcher's add-on tools. In the add-on: `RinneConfig`, `RinneShell` (play / pause, its key, IPC `rinne`, tools) and `RinneWallpaper`, in the module `TheLine.Rinne.Addon`. The overlay, cheat sheet, settings and dashboard hooks come with their first users (P5, P7, P8). | Checked live on HDMI-A-1: the shell without the add-on is unchanged; with it, Rinne runs there alone (picked in SUPER+T, its live preview first); removing the user-folder link and refreshing falls back to the picture, and the worlds stop; putting it back brings Rinne back. |
-| **P4** worlds and gates | Linked worlds over all three screens, the per-screen gates, battery, DPMS, saving and restoring the world, settled detection and Add life. | a glider crossing the seams; covered screens stop committing |
+| **P4** worlds and gates. **Done 2026-12-08.** | Linked worlds over all three screens, the per-screen gates ("when it plays"), own worlds, battery (P3), saving and restoring the world in place, the first world, settled detection and Add life; DPMS needs no gate (7). ctest: 59 test functions. | Checked live (section 7, "As built"): the crossings, covered screens at 0 commits, the lock, Add life, the first world. |
 | **P5** interaction | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. | the compass's form and motion, live |
 | **P6** catalogue | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. | the families and their order |
 | **P7** settings | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. | the pages |

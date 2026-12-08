@@ -5,8 +5,8 @@ Conway's Game of Life as a living wallpaper. One world runs across linked screen
 the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
 than a video wallpaper.
 
-Work in progress: the engine, the drawing and the shell's hooks are done (The Line's side is on its branch `rinne`);
-linked screens, the editor and the settings follow. `PLAN.md` has the whole plan, every decision and the measured
+Work in progress: the engine, the drawing, the shell's hooks and linked worlds are done (The Line's side is on its
+branch `rinne`); the editor, the pattern catalogue and the settings page follow. `PLAN.md` has the whole plan, every decision and the measured
 numbers.
 
 ## Build
@@ -28,6 +28,10 @@ QML import path (restart the shell after each rebuild):
 
     ln -s "$PWD/addon" ~/.local/share/the-line-addons/rinne
     QML_IMPORT_PATH="$PWD/build" qs -p /usr/share/the-line
+
+Its settings are `~/.config/the-line/addons/rinne.json` (until the settings page exists, edit it by hand: the shell
+reads it again at once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
+`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|speed N|stamp RLE SCREEN X Y>`.
 
 ## Tests
 

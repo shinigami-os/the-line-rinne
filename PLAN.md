@@ -6,6 +6,8 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
+**Status (2026-12-08):** P0 (the numbers) and P1 (the engine, with its tests) are done. Next: P2, drawing a screen.
+
 ## Contents
 
 1. Goals
@@ -153,15 +155,18 @@ Repo `the-line-rinne` (`git@github.com:shinigami-os/the-line-rinne.git`, private
 GPL-3.0-or-later like The Line; the patterns imported from the Lexicon keep CC BY-SA 3.0 (`patterns/lexicon/LICENSE`).
 
 ```
-CMakeLists.txt             qt_add_qml_module(URI TheLine.Rinne) + qt_add_shaders (qsb at build time)
-src/World.{h,cpp}          the grid, the rule, a step, tiles, hashes (no Qt in the hot loop)
-src/Worker.{h,cpp}         the worker QThread: steps, edits, snapshots, one timer per running world
-src/Rinne.{h,cpp}          QML singleton: the worlds (one per link group), play state, figures, edit ops
-src/RinneView.{h,cpp}      QQuickItem: one screen's rectangle of a world, drawn as one textured quad
-src/Material.{h,cpp}       QSGMaterial and its shader (shaders/rinne.vert, shaders/rinne.frag)
-src/Patterns.{h,cpp}       RLE and plaintext reader and writer, the catalogue index, the 8 symmetries
-src/Font.{h,cpp}           the Kira font (our own glyphs): text as a sign or burning, for the Kira patterns and T
-src/PatternImage.{h,cpp}   QQuickItem: a pattern's still thumbnail (one upload, then nothing)
+CMakeLists.txt             the engine and runner libraries; qt_add_qml_module(URI TheLine.Rinne) and qt_add_shaders
+                           (qsb at build time) from P2
+src/World.{h,cpp}          engine (plain C++, no Qt): the grid, the rule, a step, tiles, edits and undo, hashes
+src/Pattern.{h,cpp}        engine: RLE and plaintext reader and writer, the 8 symmetries, a line
+src/Font.{h,cpp}           engine: the Kira font (our own glyphs), text as a sign or burning, for the Kira patterns and T
+src/Settle.{h,cpp}         engine: repeats over the last 1024 generations
+src/Layout.{h,cpp}         engine: link groups, world sizes, what each screen shows
+src/Runner.{h,cpp}         Qt Core: one world on the worker QThread, its clock, queued edits, snapshots, save and load
+src/Rinne.{h,cpp}          P2: QML singleton: the worlds (one Runner per link group), play state, figures, edit ops
+src/RinneView.{h,cpp}      P2: QQuickItem, one screen's rectangle of a world, drawn as one textured quad
+src/Material.{h,cpp}       P2: QSGMaterial and its shader (shaders/rinne.vert, shaders/rinne.frag)
+src/PatternImage.{h,cpp}   P5: QQuickItem, a pattern's still thumbnail (one upload, then nothing)
 qml/RinneShell.qml         hook "shell": one per shell (IPC, gates, idle monitor, notification gliders, tools)
 qml/RinneWallpaper.qml     hook "wallpaper" (and its `still` form for the lock)
 qml/RinneOverlay.qml       hook "overlay": editor, ghost, compass, corruption (per screen, on the line's surface)
@@ -313,7 +318,7 @@ the screens set to "own world" in the page.
 | 0 | empty |
 | 1 to 15 | dead for that many generations: the trail, fading |
 | 128 | born this generation |
-| 129 to 255 | alive for n generations (capped) |
+| 129 | alive for longer. Not counted further, so a still life stops changing after one generation and costs no more uploads. |
 
 **Tiles of 32 x 32 cells.**
 - A tile is stepped only if it or one of its neighbours changed in the last generation.
@@ -722,9 +727,20 @@ Checked on 2026-12-07, the Lexicon corrected on 2026-12-08.
   life by construction, whatever the letters. (A 3-cell pitch fails: an L of three blocks gives a birth in its corner.)
   At 8 px cells, "Kira Linux" is about 240 x 28 cells, 1920 px wide.
 - **Burning**: each font pixel is one cell. The letters burst into life at the first generation.
-- Entries: "Kira Linux" and "The Line", each as a sign and burning; "The real line" (`Patterns::line(n)`), 1 cell
+- Entries: "Kira Linux" and "The Line", each as a sign and burning; "The real line" (`Pattern::line(n)`), 1 cell
   thick, its length chosen among the lengths that unfold symmetrically and live long (a bench mode lists them; the
   owner picks among 2 or 3, live).
+- `rinne-bench lines` (2026-12-08), lengths 2 to 80, in an empty world. Every line stays mirror-symmetric (Life keeps
+  symmetry). Candidates:
+
+  | Length | What it does | Settles after about | Peak cells | Left at the end |
+  |---|---|---|---|---|
+  | 10 | becomes a pentadecathlon at once | 2 generations | 40 | 18, blinking for ever (p15) |
+  | 33 | a long show | 580 generations | 656 | 272 |
+  | 72 | the longest up to 80 | 2,255 generations | 1,304 | 668 |
+  | 75 and 78 | long-lived | about 1,516 generations | 1,560 and 1,286 | 332 and 364 |
+
+  Lines as wide as a screen (240 to 320 cells at 8 px) are not measured yet.
 - The text tool (T) and the very first world use the same font.
 
 ## 11. Settings
@@ -898,8 +914,8 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 
 | Phase | Work | The owner checks |
 |---|---|---|
-| **P0** numbers (on main; the bench stays as a tool) | A benchmark binary: step times at 800 x 180 and 1600 x 360, dense soup and settled world, tiles on and off. A standalone Qt Quick window (not the shell) with a first RinneView at 10 generations per second: frames, upload time. If a target is missed, bit-packed cells (64 per word) replace bytes. | the numbers against section 9 |
-| **P1** engine | World, rules, topology, hidden space, tiles, hashes and both settle detectors, edit ops, undo, the pattern reader and writer, persistence. ctest. | nothing visible yet |
+| **P0** numbers (on main; the bench stays as a tool). **Done 2026-12-08.** | A benchmark binary: step times at 800 x 180 and 1600 x 360, dense soup and settled world, tiles on and off. A standalone Qt Quick window (not the shell) with a first RinneView at 10 generations per second: frames, upload time. If a target is missed, bit-packed cells (64 per word) replace bytes. | the numbers against section 9 |
+| **P1** engine. **Done 2026-12-08.** | World, rules, topology, hidden space, tiles, hashes and both settle detectors, edit ops, undo, the pattern reader and writer, the Kira font, the runner on its worker thread, persistence. ctest: 43 test functions, clean under ASan and UBSan. | nothing visible yet |
 | **P2** drawing | RinneView, the shader, the QML module, the dev bridge. | the look of the cells (in the test window first) |
 | **P3** shell hooks | In the-line: `Addons.qml`, the wallpaper kind and its fallbacks, the lock still, the accent skip, the pickers' lane and the live preview, the overlay hook, the keys file, IPC, the launcher and cheat sheet slots. In the add-on: `RinneShell` and `RinneWallpaper`. | The shell without the add-on is unchanged. With it, Rinne runs on HDMI-A-1 alone. Removing the user-folder link live falls back to the picture. |
 | **P4** worlds and gates | Linked worlds over all three screens, the per-screen gates, battery, DPMS, saving and restoring the world, settled detection and Add life. | a glider crossing the seams; covered screens stop committing |

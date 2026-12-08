@@ -6,7 +6,8 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-08):** P0 (the numbers) and P1 (the engine, with its tests) are done. Next: P2, drawing a screen.
+**Status (2026-12-08):** P0 (the numbers), P1 (the engine) and P2 (drawing a screen) are done; the look of the cells
+waits for the owner's verdict in the probe window (section 6). Next: P3, the shell hooks.
 
 ## Contents
 
@@ -163,9 +164,11 @@ src/Font.{h,cpp}           engine: the Kira font (our own glyphs), text as a sig
 src/Settle.{h,cpp}         engine: repeats over the last 1024 generations
 src/Layout.{h,cpp}         engine: link groups, world sizes, what each screen shows
 src/Runner.{h,cpp}         Qt Core: one world on the worker QThread, its clock, queued edits, snapshots, save and load
-src/Rinne.{h,cpp}          P2: QML singleton: the worlds (one Runner per link group), play state, figures, edit ops
-src/RinneView.{h,cpp}      P2: QQuickItem, one screen's rectangle of a world, drawn as one textured quad
-src/Material.{h,cpp}       P2: QSGMaterial and its shader (shaders/rinne.vert, shaders/rinne.frag)
+src/Rinne.{h,cpp}          QML singleton: the screens, the worlds (one Runner per link group) and their settings, play,
+                           edits on every world; each screen's placement for the views. P4 adds the gates and figures.
+src/RinneView.{h,cpp}      QQuickItem, one screen's rectangle of a world, drawn as one textured quad
+src/Material.{h,cpp}       the cell texture (R8, through QRhi), the material and its shader (shaders/rinne.vert,
+                           shaders/rinne.frag, built by qsb), the quad's node
 src/PatternImage.{h,cpp}   P5: QQuickItem, a pattern's still thumbnail (one upload, then nothing)
 qml/RinneShell.qml         hook "shell": one per shell (IPC, gates, idle monitor, notification gliders, tools)
 qml/RinneWallpaper.qml     hook "wallpaper" (and its `still` form for the lock)
@@ -179,7 +182,8 @@ addon/hypr.lua             its two key binds
 addon/thumbnail.png        for the wallpaper pickers
 patterns/lexicon/          the imported catalogue (<family>/*.rle, index.json), CC BY-SA 3.0, its own LICENSE
 tools/import-patterns.py   run by hand; its output is committed (a build never downloads anything)
-bench/                     step timings and a probe window (kept as a tool, THELINERINNE_BENCH)
+bench/                     step timings; the probe window (Probe.qml: the module's view, the looks to compare, the
+                           frame and CPU figures), kept as a tool (THELINERINNE_BENCH)
 tests/                     ctest
 ```
 
@@ -430,6 +434,28 @@ maps the display byte to colours.
 - It keeps its last frame: nothing is drawn and nothing is committed.
 - When it opens again, it uploads the current generation once: a jump, with no transition.
 
+**As built (P2, 2026-12-08).**
+- `RinneView { screen: "HDMI-A-1"; drawing: <gate> }` finds its part of a world through the `Rinne` singleton
+  (`placement`). The item stands for the whole screen: a smaller item (a preview) scales the cells down.
+- The texture is an R8 `QRhiTexture`, one byte a cell. A view uploads the bounding rectangle of the tiles it shows that
+  changed since its last upload (`changedCells`), then calls `update()` once. A world whose visible tiles did not change
+  asks for no frame at all.
+- The gap is on each cell's top and left sides, so a cell cut by a seam keeps its size across both screens.
+- The trail: a cell that just died has the trail colour; each generation after, it fades by 1 / trail towards the
+  background.
+- Colours are view properties (`backgroundColor`, `aliveColor`, `bornColor`, `trailColor`) and `gap` (device px); the
+  shell binds them to the theme in P3.
+- Checked in the probe: square cells, the exact theme colours (7 colours on screen, no blending), still lifes steady, no
+  row shear at an odd width (237 cells).
+
+**The looks to choose from** (in the probe, key L; the owner picks one, or asks for another):
+
+| Look | Alive | Born | Trail |
+|---|---|---|---|
+| 1. The accent marks births (the proposal) | `muted` #9C968C | accent #9A5CFF | `borderStrong` #5A544C |
+| 2. Quiet, no accent | `faint` #77716A | `read` #B8B1A6 | `border` #3A3631 |
+| 3. Accent everywhere | accent #9A5CFF | `text` #ECE8E1 | the accent at 40 % #3E2566 |
+
 ## 7. When it plays
 
 There are two levels: whether a world runs, and whether each screen draws. Computing is cheap (section 9). Drawing is
@@ -678,6 +704,24 @@ These are estimates until P0 measures them.
   bytes a cell; the real view (P2) keeps one R8 texture and uploads only the changed tiles. It is measured again in P2
   and P3.
 
+**Measured in P2** (2026-12-08, the module's own view in `rinne-probe`, 60 s on HDMI-A-1, 1894 x 1002 px, cells of
+8 px, OpenGL on the Intel iGPU through Mesa, the shell's GPU too):
+
+| Case | Generations/s | Frames/s | Sync + render of a frame | Process CPU |
+|---|---|---|---|---|
+| P0 probe (a new RGBA texture each generation) | 9.99 | 9.99 | 0.39 ms | 1.70 % |
+| the real view, a living soup | 10.02 | 10.00 | **0.118 ms** | 1.35 % |
+| the real view, an empty world (ticking, nothing to draw) | 10.02 | 0 | | 0.20 % |
+
+- One frame per generation, never more; none when nothing shown changed.
+- Drawing costs about 1 % of a core for 10 frames a second, so about 1 ms of CPU per frame. Only 0.12 ms of it is Qt's
+  sync and render: the rest is the buffer swap and the driver. That floor is paid by any surface that redraws, so a video
+  wallpaper at 30 frames a second pays it three times over before decoding anything.
+- So the shell target (1 % above idle) is tight at 10 generations a second on one drawing screen; three drawing screens
+  would be about three times that. P3 and P4 measure it inside the shell, where the gates keep covered screens at 0.
+- Without an alpha channel this GPU gives Qt a 16-bit (565) surface. The probe asks for one, as the shell's surfaces
+  have, so the colours it shows are exact.
+
 **Costs that cannot be removed:**
 - Qt Quick damages the whole surface on each frame, so Hyprland redraws the whole screen at each generation. That is
   the same cost per frame as a video, but 10 frames per second instead of 30 to 60.
@@ -916,7 +960,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 |---|---|---|
 | **P0** numbers (on main; the bench stays as a tool). **Done 2026-12-08.** | A benchmark binary: step times at 800 x 180 and 1600 x 360, dense soup and settled world, tiles on and off. A standalone Qt Quick window (not the shell) with a first RinneView at 10 generations per second: frames, upload time. If a target is missed, bit-packed cells (64 per word) replace bytes. | the numbers against section 9 |
 | **P1** engine. **Done 2026-12-08.** | World, rules, topology, hidden space, tiles, hashes and both settle detectors, edit ops, undo, the pattern reader and writer, the Kira font, the runner on its worker thread, persistence. ctest: 43 test functions, clean under ASan and UBSan. | nothing visible yet |
-| **P2** drawing | RinneView, the shader, the QML module, the dev bridge. | the look of the cells (in the test window first) |
+| **P2** drawing. **Done 2026-12-08.** | RinneView, the shader, the QML module (`TheLine.Rinne` with the `Rinne` singleton), the dev bridge (`the-line-ui/TheLine/Rinne`). The probe shows the real view, with three looks to compare. ctest: 49 test functions. | the look of the cells, in the probe (`build/rinne-probe`, key L) |
 | **P3** shell hooks | In the-line: `Addons.qml`, the wallpaper kind and its fallbacks, the lock still, the accent skip, the pickers' lane and the live preview, the overlay hook, the keys file, IPC, the launcher and cheat sheet slots. In the add-on: `RinneShell` and `RinneWallpaper`. | The shell without the add-on is unchanged. With it, Rinne runs on HDMI-A-1 alone. Removing the user-folder link live falls back to the picture. |
 | **P4** worlds and gates | Linked worlds over all three screens, the per-screen gates, battery, DPMS, saving and restoring the world, settled detection and Add life. | a glider crossing the seams; covered screens stop committing |
 | **P5** interaction | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. | the compass's form and motion, live |
@@ -985,7 +1029,7 @@ The targets of section 9, before and after each phase from P2 on.
 | A crash in the plugin takes the shell down | Tests with sanitizers, bounds-checked ops, the random-input pass on the reader. |
 | `Qt.createComponent(uri, type)` with a missing module, inside Quickshell | Checked first in P3, before anything depends on it. |
 | Hyprland's Lua may have no `io.popen` | Way (b) of 4.2. |
-| The plugin must match the Qt the shell runs (as Core does) | The rolling recipe rebuilds; a Qt upgrade needs a rebuild, which `flux upgrade` does. |
+| The plugin must match the Qt the shell runs (as Core does). The cell texture uses QRhi, Qt GUI's semi-public API (five functions, versioned `Qt_6_PRIVATE_API`, so a newer Qt still loads the plugin), which promises no compatibility across minor releases. | The rolling recipe rebuilds; a Qt upgrade needs a rebuild, which `flux upgrade` does. |
 | Pointer input on a Background surface | Check in P3 that Hyprland gives it pointer focus and that a click there does not take the keyboard from the focused window. |
 | `flux remove kira-kokuin` while `kira-desktop-apps` lists it | Check what flux does before offering Remove for Kokuin. |
 | The kagemusha and the-line-rinne repos are private | Installing them from the page fails for everyone else until they are public. |

@@ -87,15 +87,15 @@ QRect RinneView::area() const
     return QRect(m_place.view.cellX, m_place.view.cellY, m_place.view.cols, m_place.view.rows);
 }
 
-// A new world, a new part of it, or a new screen: the whole texture is made again at the next frame.
+// A new world, a new part of it, or a new screen: the whole texture is made again, and drawn once even while not
+// drawing (the last frame would show the wrong cells; a still shows its first one).
 void RinneView::place()
 {
     m_place = m_rinne ? m_rinne->placement(m_screen) : Placement {};
     m_remake = true;
     m_dirty = QRect();
     m_snapshot.reset();
-    if (m_drawing || m_place.group < 0)
-        update();
+    update();
 }
 
 void RinneView::refresh()

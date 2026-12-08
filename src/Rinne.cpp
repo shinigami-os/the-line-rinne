@@ -90,6 +90,20 @@ void Rinne::setRule(const QString &text)
     emit ruleChanged();
 }
 
+void Rinne::hold(QObject *by)
+{
+    if (!by || m_holders.contains(by))
+        return;
+    m_holders.append(by);
+    connect(by, &QObject::destroyed, this, [this, by] {
+        m_holders.removeAll(by);
+        if (m_holders.isEmpty()) {
+            setPlaying(false);
+            setScreens({});
+        }
+    });
+}
+
 void Rinne::soup(double density)
 {
     for (Runner *r : m_runners) {
@@ -183,6 +197,8 @@ void Rinne::replan()
     m_rects = std::move(rects);
     m_plan = std::move(plan);
     emit layoutChanged();
+    if (!same && !m_runners.empty())
+        emit worldsMade();
 }
 
 } // namespace rinne

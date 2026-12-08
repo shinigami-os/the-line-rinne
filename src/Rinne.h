@@ -3,6 +3,7 @@
 #include "Layout.h"
 #include "Runner.h"
 
+#include <QList>
 #include <QObject>
 #include <QSize>
 #include <QStringList>
@@ -58,6 +59,10 @@ public:
     QString rule() const { return QString::fromStdString(m_rule.text()); }
     void setRule(const QString &text);
 
+    // `by` drives the worlds (the add-on's shell object). When the last one holding them is gone (the add-on let go of),
+    // every world stops and leaves its screens. A shell reload makes the new one before it destroys the old one.
+    Q_INVOKABLE void hold(QObject *by);
+
     // Every world: a random soup over all of it, nothing at all, one generation.
     Q_INVOKABLE void soup(double density);
     Q_INVOKABLE void clear();
@@ -80,6 +85,8 @@ signals:
     void layoutChanged();
     // A world has a new snapshot (a generation or an edit).
     void published(int group);
+    // New worlds were made, empty (the first screens, or a layout that changed a world's size): time to fill them.
+    void worldsMade();
 
 private:
     void replan();
@@ -96,6 +103,7 @@ private:
     std::vector<ScreenRect> m_rects;
     LayoutPlan m_plan;
     std::vector<Runner *> m_runners;   // one per group of m_plan, living on m_thread
+    QList<QObject *> m_holders;
     QThread m_thread;
 };
 

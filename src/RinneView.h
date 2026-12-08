@@ -12,7 +12,8 @@ namespace rinne {
 
 // One screen's part of a world, drawn as one textured quad that fills the item (the item stands for the whole screen:
 // a smaller one, a preview, scales the cells down). It asks for a frame only when a cell it shows changed, and only while
-// `drawing`; otherwise it keeps its last frame and catches up when it draws again. Black and white unless told otherwise.
+// `drawing`; otherwise it keeps its last frame and catches up when it draws again. A view that has drawn nothing yet draws
+// once anyway (a still: the lock's frozen world). Black and white unless told otherwise.
 class RinneView : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT

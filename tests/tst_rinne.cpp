@@ -95,6 +95,24 @@ private slots:
         QTRY_COMPARE(r.snapshot(0)->generation, g + 1);
     }
 
+    // The worlds stop and leave their screens when the last object holding them goes, not before.
+    void stopsWhenTheLastHolderGoes()
+    {
+        Rinne r;
+        auto *a = new QObject, *b = new QObject;
+        r.hold(a);
+        r.hold(b);
+        r.setScreens(Laptop);
+        r.setPlaying(true);
+        delete a;
+        QVERIFY(r.playing());
+        QCOMPARE(r.screens().size(), 3);
+        delete b;
+        QVERIFY(!r.playing());
+        QVERIFY(r.screens().isEmpty());
+        QCOMPARE(r.placement("DP-2").group, -1);
+    }
+
     // A rule and a trail set before the screens reach the worlds made later; a bad rule is refused.
     void settingsReachNewWorlds()
     {

@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # The engine: plain C++, no Qt in the hot loop. The QML module (P2), the tests and the bench all build on it.
 add_library(rinne_engine STATIC
     src/World.h src/World.cpp
+    src/Pattern.h src/Pattern.cpp
+    src/Font.h src/Font.cpp
 )
 target_include_directories(rinne_engine PUBLIC src)
 target_compile_options(rinne_engine PRIVATE -Wall -Wextra)

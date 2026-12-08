@@ -77,13 +77,21 @@ if(THELINERINNE_TESTS)
     add_test(NAME rinne COMMAND tst_rinne)
 endif()
 
-# The bench (step times, line lengths) and the probe (a window drawing a world: frames, render time, CPU).
+# The bench (step times, line lengths) and the probe (a window showing the module's view: frames, render time, CPU, and
+# the looks to compare).
 option(THELINERINNE_BENCH "Build the bench and the probe window" OFF)
 if(THELINERINNE_BENCH)
     add_executable(rinne-bench bench/bench.cpp)
     target_link_libraries(rinne-bench PRIVATE rinne_engine)
 
-    find_package(Qt6 6.5 REQUIRED COMPONENTS Gui Quick)
+    qt_policy(SET QTP0004 NEW)
     qt_add_executable(rinne-probe bench/probe.cpp)
-    target_link_libraries(rinne-probe PRIVATE rinne_engine Qt6::Gui Qt6::Quick)
+    qt_add_qml_module(rinne-probe
+        URI RinneProbe
+        VERSION 1.0
+        QML_FILES bench/Probe.qml
+        IMPORT_PATH ${CMAKE_BINARY_DIR}
+    )
+    target_link_libraries(rinne-probe PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick)
+    add_dependencies(rinne-probe thelinerinne)
 endif()

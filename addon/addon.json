@@ -1,0 +1,10 @@
+{
+  "id": "rinne",
+  "api": 1,
+  "name": "Rinne",
+  "about": "Conway's Game of Life as a living wallpaper",
+  "module": "TheLine.Rinne.Addon",
+  "shell": "RinneShell",
+  "wallpaper": { "component": "RinneWallpaper", "label": "Rinne", "thumbnail": "thumbnail.png" },
+  "hypr": "hypr.lua"
+}

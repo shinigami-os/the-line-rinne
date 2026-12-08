@@ -37,6 +37,7 @@ set_target_properties(rinne_runner PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # rebuilt with each Qt minor release, as the recipe does anyway.
 set(QT_NO_PRIVATE_MODULE_WARNING ON)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Gui GuiPrivate Qml Quick ShaderTools)
+qt_policy(SET QTP0004 NEW)   # a qmldir in each folder of QML files (qml/, bench/)
 qt_add_qml_module(thelinerinne
     URI TheLine.Rinne
     VERSION 1.0
@@ -54,13 +55,38 @@ qt_add_shaders(thelinerinne "thelinerinne_shaders"
 target_link_libraries(thelinerinne PRIVATE rinne_runner Qt6::Qml Qt6::Quick Qt6::GuiPrivate)
 target_compile_options(thelinerinne PRIVATE -Wall -Wextra)
 
-# Installed where Qt looks for QML modules, as the-line-core does (and with no run path of its own, for the same reason).
+# The add-on's hooks (addon/addon.json names this module): its settings file, the shell object and the wallpaper. QML
+# over Quickshell, which only exists inside the shell, so apart from the engine's module: the probe and anything else
+# load TheLine.Rinne without Quickshell.
+set_source_files_properties(qml/RinneConfig.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+qt_add_qml_module(thelinerinneaddon
+    URI TheLine.Rinne.Addon
+    VERSION 1.0
+    PLUGIN_TARGET thelinerinneaddon
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/TheLine/Rinne/Addon
+    IMPORT_PATH ${CMAKE_BINARY_DIR}
+    QML_FILES
+        qml/RinneConfig.qml
+        qml/RinneShell.qml
+        qml/RinneWallpaper.qml
+)
+add_dependencies(thelinerinneaddon thelinerinne)
+
+# Installed where Qt looks for QML modules, as the-line-core does (and with no run path of their own, for the same
+# reason).
 set(QML_DIR ${QT6_INSTALL_QML}/TheLine/Rinne)
-set_target_properties(thelinerinne PROPERTIES INSTALL_RPATH "")
+set_target_properties(thelinerinne thelinerinneaddon PROPERTIES INSTALL_RPATH "")
 install(TARGETS thelinerinne LIBRARY DESTINATION ${QML_DIR})
 install(FILES ${CMAKE_BINARY_DIR}/TheLine/Rinne/qmldir
               ${CMAKE_BINARY_DIR}/TheLine/Rinne/thelinerinne.qmltypes
         DESTINATION ${QML_DIR})
+install(TARGETS thelinerinneaddon LIBRARY DESTINATION ${QML_DIR}/Addon)
+install(FILES ${CMAKE_BINARY_DIR}/TheLine/Rinne/Addon/qmldir
+              ${CMAKE_BINARY_DIR}/TheLine/Rinne/Addon/thelinerinneaddon.qmltypes
+        DESTINATION ${QML_DIR}/Addon)
+# The add-on itself, where The Line looks for add-ons: its manifest, its keys and its picker thumbnail.
+include(GNUInstallDirs)
+install(FILES addon/addon.json addon/hypr.lua addon/thumbnail.png DESTINATION ${CMAKE_INSTALL_DATADIR}/the-line-addons/rinne)
 
 option(THELINERINNE_TESTS "Build the tests" OFF)
 if(THELINERINNE_TESTS)
@@ -84,7 +110,6 @@ if(THELINERINNE_BENCH)
     add_executable(rinne-bench bench/bench.cpp)
     target_link_libraries(rinne-bench PRIVATE rinne_engine)
 
-    qt_policy(SET QTP0004 NEW)
     qt_add_executable(rinne-probe bench/probe.cpp)
     qt_add_qml_module(rinne-probe
         URI RinneProbe

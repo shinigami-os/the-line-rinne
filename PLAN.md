@@ -6,8 +6,8 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-08):** P0 (the numbers), P1 (the engine) and P2 (drawing a screen) are done; the colour modes are
-set (section 6). Now: P3, the shell hooks, on the-line's branch `rinne`.
+**Status (2026-12-08):** P0 (the numbers), P1 (the engine), P2 (drawing a screen) and P3 (the shell hooks, on
+the-line's branch `rinne`) are done. Next: P4, linked worlds and the gates.
 
 ## Contents
 
@@ -181,6 +181,8 @@ src/RinneView.{h,cpp}      QQuickItem, one screen's rectangle of a world, drawn 
 src/Material.{h,cpp}       the cell texture (R8, through QRhi), the material and its shader (shaders/rinne.vert,
                            shaders/rinne.frag, built by qsb), the quad's node
 src/PatternImage.{h,cpp}   P5: QQuickItem, a pattern's still thumbnail (one upload, then nothing)
+qml/                       module TheLine.Rinne.Addon (QML over Quickshell, apart from the engine's module so the probe
+                           and anything else load TheLine.Rinne without Quickshell):
 qml/RinneShell.qml         hook "shell": one per shell (IPC, gates, idle monitor, notification gliders, tools)
 qml/RinneWallpaper.qml     hook "wallpaper" (and its `still` form for the lock)
 qml/RinneOverlay.qml       hook "overlay": editor, ghost, compass, corruption (per screen, on the line's surface)
@@ -199,16 +201,22 @@ tests/                     ctest
 ```
 
 **Where it installs.**
-- The QML module goes to `${QT6_INSTALL_QML}/TheLine/Rinne`, like Core.
+- The QML modules go to `${QT6_INSTALL_QML}/TheLine/Rinne` and `.../TheLine/Rinne/Addon`, like Core.
 - The add-on data goes to `/usr/share/the-line-addons/rinne/` (`$XDG_DATA_DIRS/the-line-addons/` on other
   distributions).
 - Never under `/usr/share/the-line/`: on the laptop that path is a symlink to the the-line checkout.
 
 **Development on the laptop.**
-- A bridge symlink `the-line-ui/TheLine/Rinne -> ../../the-line-rinne/build/TheLine/Rinne`, like Core, excluded in that
-  repo's `.git/info/exclude`.
+- The shell loads TheLine.Ui and Core from the installed `/usr/lib/qt6/qml/TheLine` (real folders since the packages of
+  2026-12-06), not from the-line-ui: the P2 bridge symlink there was never seen, and is gone.
+- So a shell that should load Rinne is started with `QML_IMPORT_PATH=<the-line-rinne>/build` (that folder holds only
+  `TheLine/Rinne`; Ui and Core still come from the system).
 - A user add-on folder `~/.local/share/the-line-addons/rinne -> the-line-rinne/addon`, which needs no root.
-- The shell is restarted after each plugin rebuild.
+- The shell is restarted after each plugin rebuild (the hooks' QML is compiled into the plugin too).
+- A live test of the branch: stop the session's shell loop and its `qs`, start
+  `THE_LINE_DIR=<the-line.rinne> QML_IMPORT_PATH=<the-line-rinne>/build <the-line.rinne>/session/the-line-shell` through
+  `hyprctl dispatch 'hl.dsp.exec_cmd(...)'`, then put back `config.json`'s wallpapers (main does not know `addon:`) and
+  start `/usr/share/the-line/session/the-line-shell` the same way.
 
 ### 4.2 The add-on hooks in the shell
 
@@ -220,7 +228,7 @@ Manifest, `addon.json`:
   "api": 1,
   "name": "Rinne",
   "about": "Conway's Game of Life as a living wallpaper",
-  "module": "TheLine.Rinne",
+  "module": "TheLine.Rinne.Addon",
   "shell": "RinneShell",
   "wallpaper": { "component": "RinneWallpaper", "label": "Rinne", "thumbnail": "thumbnail.png" },
   "overlay": "RinneOverlay",
@@ -251,11 +259,10 @@ takes a module URI. A missing or broken module gives a component in the Error st
 counts as absent. No QML file of The Line ever `import`s an add-on module, so none of them can fail to load because
 the add-on is gone.
 
-**Bringing the keys to Hyprland.** `io.open` cannot list a folder. Two ways, to be settled in P3 with a
-`--verify-config` test:
-- (a) Hyprland's Lua has `io.popen`: `hyprland.lua` lists the add-on folders itself.
-- (b) It does not: the shell writes `~/.config/the-line/hypr/addons.lua` (the `hypr.lua` paths, each loaded only if it
-  still exists) when the list changes, then reloads Hyprland, as it already does for `keys.lua`.
+**Bringing the keys to Hyprland.** `io.open` cannot list a folder. Way (b) was built in P3, so `io.popen` is not
+needed: the shell writes `~/.config/the-line/hypr/addons.lua` (the `hypr.lua` paths, each loaded only if it still
+exists) when the list changes, then reloads Hyprland, as it does for `keys.lua`. `hyprland.lua` sets
+`the_line_bind = bind` and loads it after The Line's own binds.
 
 **Removal while the shell runs.**
 1. The Add-ons page first asks the shell to let the add-on go (`ipc call line addonUnload rinne`).
@@ -719,6 +726,20 @@ These are estimates until P0 measures them.
   bytes a cell; the real view (P2) keeps one R8 texture and uploads only the changed tiles. It is measured again in P2
   and P3.
 
+**Measured in P3** (2026-12-08, the branch's shell, Rinne on HDMI-A-1 alone, 1920 x 1080, cells of 8 px, 10
+generations a second, a fresh soup; the other two screens on pictures, music playing):
+
+| | Shell CPU (one core) |
+|---|---|
+| without Rinne | 0.87 % |
+| with Rinne on HDMI-A-1 | **2.37 %**, so about 1.5 % above idle (the target was 1 %) |
+| the add-on removed live | 0.93 % (its worlds stop) |
+
+- HDMI-A-1's wallpaper surface committed 10.03 frames a second (`WAYLAND_DEBUG=client`), the other wallpapers none.
+- The shell's memory stayed at 289 MB over a minute of Rinne (its growth from before Rinne was not measured).
+- The 1 % target is missed by about half a percent, as the probe foretold (about 1 ms of CPU per frame, mostly swap and
+  driver). The owner decides: keep 10 generations a second, take 6 (about 0.9 %), or look for a cheaper frame.
+
 **Measured in P2** (2026-12-08, the module's own view in `rinne-probe`, 60 s on HDMI-A-1, 1894 x 1002 px, cells of
 8 px, OpenGL on the Intel iGPU through Mesa, the shell's GPU too):
 
@@ -853,8 +874,8 @@ Checked on 2026-12-07, the Lexicon corrected on 2026-12-08.
 - In SUPER+T, the full-screen preview shows the live world.
 - Picking it keeps the screen's previous picture in `wallpaperPrevious`; that picture is what shows if the add-on is
   removed.
-- "Accent from the wallpaper" skips add-on wallpapers: matugen has no picture to read, and Rinne's cells already follow
-  the accent.
+- "Accent from the wallpaper" with an add-on's wallpaper on the primary screen gives Kira violet (owner, 2026-12-08):
+  matugen has no picture to read.
 
 ## 12. Extras
 
@@ -864,6 +885,9 @@ Automatic whenever at least one screen is a Rinne screen.
 - Today the lock shows each screen's wallpaper as a still, softened and dimmed; for a Rinne screen that still is the
   world as it stopped (`RinneWallpaper { still: true }`: one upload, nothing runs).
 - The world pauses while locked.
+- Built in P3 (`LockBackdrop.qml`): the still form, hidden, is the source of the same blur and dim as a picture. Checked
+  in a test window with the same `MultiEffect`; not on the real lock, whose test (`lockTest`) starts a real PAM
+  conversation.
 
 ### 12.2 Figures on the dashboard (SUPER+P)
 
@@ -978,7 +1002,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P0** numbers (on main; the bench stays as a tool). **Done 2026-12-08.** | A benchmark binary: step times at 800 x 180 and 1600 x 360, dense soup and settled world, tiles on and off. A standalone Qt Quick window (not the shell) with a first RinneView at 10 generations per second: frames, upload time. If a target is missed, bit-packed cells (64 per word) replace bytes. | the numbers against section 9 |
 | **P1** engine. **Done 2026-12-08.** | World, rules, topology, hidden space, tiles, hashes and both settle detectors, edit ops, undo, the pattern reader and writer, the Kira font, the runner on its worker thread, persistence. ctest: 43 test functions, clean under ASan and UBSan. | nothing visible yet |
 | **P2** drawing. **Done 2026-12-08.** | RinneView, the shader, the QML module (`TheLine.Rinne` with the `Rinne` singleton), the dev bridge (`the-line-ui/TheLine/Rinne`). The probe shows the real view, with three looks to compare. ctest: 49 test functions. | the look of the cells, in the probe (`build/rinne-probe`, key L) |
-| **P3** shell hooks | In the-line: `Addons.qml`, the wallpaper kind and its fallbacks, the lock still, the accent skip, the pickers' lane and the live preview, the overlay hook, the keys file, IPC, the launcher and cheat sheet slots. In the add-on: `RinneShell` and `RinneWallpaper`. | The shell without the add-on is unchanged. With it, Rinne runs on HDMI-A-1 alone. Removing the user-folder link live falls back to the picture. |
+| **P3** shell hooks. **Done 2026-12-08** (the-line branch `rinne`). | In the-line: `Addons.qml` (discovery, the `shell` interface, shell objects, `hypr/addons.lua`), the wallpaper kind `addon:<id>` and its previous picture, the lock still, Kira violet as the accent, the "Living" lane in both pickers and the live preview, the clock tile's readout, IPC `addonRefresh` / `addonUnload`, the launcher's add-on tools. In the add-on: `RinneConfig`, `RinneShell` (play / pause, its key, IPC `rinne`, tools) and `RinneWallpaper`, in the module `TheLine.Rinne.Addon`. The overlay, cheat sheet, settings and dashboard hooks come with their first users (P5, P7, P8). | Checked live on HDMI-A-1: the shell without the add-on is unchanged; with it, Rinne runs there alone (picked in SUPER+T, its live preview first); removing the user-folder link and refreshing falls back to the picture, and the worlds stop; putting it back brings Rinne back. |
 | **P4** worlds and gates | Linked worlds over all three screens, the per-screen gates, battery, DPMS, saving and restoring the world, settled detection and Add life. | a glider crossing the seams; covered screens stop committing |
 | **P5** interaction | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. | the compass's form and motion, live |
 | **P6** catalogue | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. | the families and their order |
@@ -1044,8 +1068,9 @@ The targets of section 9, before and after each phase from P2 on.
 | With the basic render loop every surface renders on the GUI thread. If Hyprland stops sending frame callbacks to a covered Background surface that still asks to draw, Qt can wait on it. | The gates close covered views, so no frame is asked for by default. "Always" is measured in P3. |
 | Blur recomputed at each generation under transparent windows | Measured in P0 and P3; the default gate avoids it for tiled windows. |
 | A crash in the plugin takes the shell down | Tests with sanitizers, bounds-checked ops, the random-input pass on the reader. |
-| `Qt.createComponent(uri, type)` with a missing module, inside Quickshell | Checked first in P3, before anything depends on it. |
-| Hyprland's Lua may have no `io.popen` | Way (b) of 4.2. |
+| `Qt.createComponent(uri, type)` with a missing module | Checked in P3: an Error state with a clear message ("No module named ..."), logged once; the add-on counts as absent. |
+| Hyprland's Lua may have no `io.popen` | Not needed: way (b) of 4.2 is built. |
+| A shell reload makes the new hook objects before it destroys the old ones | Found in P3: the old `RinneShell`'s clean-up stopped the new one's worlds. Now the worlds stop only when the last object holding them (`Rinne.hold`) is gone, and the bindings restore nothing. |
 | The plugin must match the Qt the shell runs (as Core does). The cell texture uses QRhi, Qt GUI's semi-public API (five functions, versioned `Qt_6_PRIVATE_API`, so a newer Qt still loads the plugin), which promises no compatibility across minor releases. | The rolling recipe rebuilds; a Qt upgrade needs a rebuild, which `flux upgrade` does. |
 | Pointer input on a Background surface | Check in P3 that Hyprland gives it pointer focus and that a click there does not take the keyboard from the focused window. |
 | `flux remove kira-kokuin` while `kira-desktop-apps` lists it | Check what flux does before offering Remove for Kokuin. |
@@ -1057,8 +1082,7 @@ The targets of section 9, before and after each phase from P2 on.
 
 - Every performance number of section 9: they are estimates until P0.
 - Whether Hyprland stops frame callbacks for covered layer surfaces.
-- Whether Hyprland's Lua has `io.popen`.
-- What `Qt.createComponent(uri, type)` does inside Quickshell with a missing module.
+- Whether Hyprland's Lua has `io.popen` (no longer needed).
 - The terms of Golly's and LifeWiki's pattern files.
 - `IdleMonitor`'s exact properties in Quickshell 0.3.2: the type is in the binary, its API was not read.
 - Behaviour on a real battery discharge.

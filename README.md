@@ -5,8 +5,9 @@ Conway's Game of Life as a living wallpaper. One world runs across linked screen
 the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
 than a video wallpaper.
 
-Work in progress: the engine and the drawing are done; the shell hooks and the settings follow. `PLAN.md` has the
-whole plan, every decision and the measured numbers.
+Work in progress: the engine, the drawing and the shell's hooks are done (The Line's side is on its branch `rinne`);
+linked screens, the editor and the settings follow. `PLAN.md` has the whole plan, every decision and the measured
+numbers.
 
 ## Build
 
@@ -15,15 +16,18 @@ Quick and ShaderTools (`qsb`); Test for the tests.
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build
-    sudo cmake --install build --prefix /usr    # the QML module TheLine.Rinne, into Qt's QML folder
+    sudo cmake --install build --prefix /usr    # the QML modules into Qt's QML folder, the add-on into the-line-addons
 
-The module is built in `build/TheLine/Rinne`. It uses QRhi, which promises no compatibility across Qt minor releases:
-rebuild it after a Qt upgrade.
+Two QML modules: `TheLine.Rinne` (the engine and the view, C++, built in `build/TheLine/Rinne`) and
+`TheLine.Rinne.Addon` (the hooks The Line loads: QML over Quickshell). The view uses QRhi, which promises no
+compatibility across Qt minor releases: rebuild after a Qt upgrade. The add-on itself (`addon/`: its manifest, its keys,
+its picker thumbnail) installs to `/usr/share/the-line-addons/rinne`.
 
-To run it in The Line from this checkout, link the module next to TheLine.Ui (and restart the shell after each
-rebuild):
+To try it from this checkout without installing: link the add-on as yours, and start The Line with this build on its
+QML import path (restart the shell after each rebuild):
 
-    ln -s ../../the-line-rinne/build/TheLine/Rinne ../the-line-ui/TheLine/Rinne
+    ln -s "$PWD/addon" ~/.local/share/the-line-addons/rinne
+    QML_IMPORT_PATH="$PWD/build" qs -p /usr/share/the-line
 
 ## Tests
 

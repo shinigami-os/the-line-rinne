@@ -3,8 +3,8 @@
 Rinne (輪廻, the cycle of death and rebirth) is an add-on for The Line: Conway's Game of Life as a living wallpaper,
 one world across linked screens, that you draw on, stamp known patterns into, and play or pause at any time.
 
-This is the plan agreed with the owner on 2026-12-07. Nothing is built yet. Section 3 lists every decision taken;
-section 18 lists what could not be checked while planning.
+This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
+taken; section 18 lists what could not be checked while planning.
 
 ## Contents
 
@@ -122,6 +122,18 @@ Owner's choices, 2026-12-07.
 | Keys | **SUPER+G** opens and closes the editor. **SUPER+SHIFT+G** plays and pauses. |
 | Extras | All four of section 12: figures on the dashboard; notification gliders (a toggle); the lock shows the frozen world (automatic with a Rinne screen, as the lock already does with any wallpaper); an idle "corruption" in the seconds before the dim (a toggle, rolled back fast by any input). |
 
+Added on 2026-12-08:
+
+| Question | Decision |
+|---|---|
+| Special patterns | "Kira Linux" and "The Line", in **both styles**. A **sign**: each font pixel is a 2x2 block on a 4-cell pitch, so the text is a still life that stays until something hits it. **Burning**: solid 1-cell letters that dissolve into life when played. |
+| Their place | **First in "Yours"**, under a "Kira" label at the head of that ruler. |
+| Kira extras | A **text tool** (T in the editor): any text, in either style, with the same font. **"The Line" as a real line**: a 1-cell line of live cells under the real line, with a length picked so it unfolds symmetrically. **First world**: a fresh install starts with "Kira Linux" burning in the middle of the primary screen. |
+| Editor | Opening it **pauses** the world (a setting, "Pause while editing", on by default). See 8.2. |
+| Favourites | The defaults of 8.4 are confirmed. |
+| Catalogue base | The **Life Lexicon**, Release 29 (the copy Golly ships), credited in the README. Its licence is CC BY-SA 3.0 (section 10), so the imported patterns keep it in `patterns/lexicon/`, apart from the GPL code. |
+| Repos | `shinigami-os/the-line-rinne` (private for now): every commit is pushed. The-line's hooks (P3) go on main and are pushed as usual. |
+
 Defaults picked while planning, all changeable in the page:
 
 | Setting | Default |
@@ -131,14 +143,14 @@ Defaults picked while planning, all changeable in the page:
 | Cell size | 8 logical px |
 | Notification gliders | on |
 | Idle corruption | on, over the last 45 s before the dim |
-| Favourites | see 8.4 |
+| Favourites | see 8.4 (confirmed) |
 
 ## 4. Architecture
 
 ### 4.1 Pieces and where they live
 
-Repo `the-line-rinne` (to be created on GitHub as `shinigami-os/the-line-rinne` by the owner), GPL-3.0-or-later like
-The Line:
+Repo `the-line-rinne` (`git@github.com:shinigami-os/the-line-rinne.git`, private for now). The code is
+GPL-3.0-or-later like The Line; the patterns imported from the Lexicon keep CC BY-SA 3.0 (`patterns/lexicon/LICENSE`).
 
 ```
 CMakeLists.txt             qt_add_qml_module(URI TheLine.Rinne) + qt_add_shaders (qsb at build time)
@@ -148,6 +160,7 @@ src/Rinne.{h,cpp}          QML singleton: the worlds (one per link group), play 
 src/RinneView.{h,cpp}      QQuickItem: one screen's rectangle of a world, drawn as one textured quad
 src/Material.{h,cpp}       QSGMaterial and its shader (shaders/rinne.vert, shaders/rinne.frag)
 src/Patterns.{h,cpp}       RLE and plaintext reader and writer, the catalogue index, the 8 symmetries
+src/Font.{h,cpp}           the Kira font (our own glyphs): text as a sign or burning, for the Kira patterns and T
 src/PatternImage.{h,cpp}   QQuickItem: a pattern's still thumbnail (one upload, then nothing)
 qml/RinneShell.qml         hook "shell": one per shell (IPC, gates, idle monitor, notification gliders, tools)
 qml/RinneWallpaper.qml     hook "wallpaper" (and its `still` form for the lock)
@@ -159,8 +172,9 @@ qml/RinneFigures.qml       hook "dashboard"
 addon/addon.json           the manifest
 addon/hypr.lua             its two key binds
 addon/thumbnail.png        for the wallpaper pickers
-patterns/<family>/*.rle    the catalogue, and patterns/index.json
+patterns/lexicon/          the imported catalogue (<family>/*.rle, index.json), CC BY-SA 3.0, its own LICENSE
 tools/import-patterns.py   run by hand; its output is committed (a build never downloads anything)
+bench/                     step timings and a probe window (kept as a tool, THELINERINNE_BENCH)
 tests/                     ctest
 ```
 
@@ -376,6 +390,9 @@ kept.
 
 **Start with:** the last world (default), a random soup, or an empty world.
 
+**The very first world** (a fresh install, nothing saved yet): "Kira Linux" in the burning style, in the middle of the
+primary screen (`Config.primaryScreen`). It dissolves into a living soup as soon as the world plays.
+
 **Saving.**
 - The world is written to `~/.cache/the-line/rinne/<group>.rle`: the live cells as RLE, plus the generation.
 - It is written on pause, at the lock, at shell exit, and every 10 minutes while it runs.
@@ -475,7 +492,11 @@ only to the surface that has it. So nothing on the bare desktop depends on a mod
   it.
 - One `HyprlandFocusGrab` covers all those surfaces, so a click on any of them keeps the editor open. A click elsewhere,
   Esc or SUPER+G closes it.
-- It keeps the play state: drawing into a running world works.
+
+**Pause while editing** (a setting, on by default, owner 2026-12-08).
+- Opening the editor pauses the world.
+- Closing it plays again only if the world was playing when the editor opened and Space was not pressed meanwhile.
+- With the setting off, the editor keeps the play state, and drawing into a running world works.
 
 | Key | In the editor |
 |---|---|
@@ -492,6 +513,7 @@ only to the surface that has it. So nothing on the bare desktop depends on a mod
 | N or Right | one generation (while paused) |
 | + / - | faster / slower |
 | X | a random soup in a 32 x 32 square under the pointer |
+| T | type a text, arm it as a pattern (Tab switches sign and burning, Enter arms it) |
 | C, held 1 s | clear the world (the line fills while it is held, like the kit's HoldButton) |
 | CTRL+Z / CTRL+SHIFT+Z | undo / redo |
 | CTRL+C | copy the selection as RLE (pastes into Golly, LifeWiki, the forums) |
@@ -558,7 +580,8 @@ circle and no rounded corner (style guide, rule 1).
 
 ### 8.4 Favourites, launcher, IPC, cheat sheet
 
-**Favourites 1 to 9.** Set in the page (a picker of the catalogue, by family, with search). Defaults:
+**Favourites 1 to 9.** Set in the page (a picker of the catalogue, by family, with search). Defaults (confirmed by
+the owner on 2026-12-08):
 
 | Key | Pattern |
 |---|---|
@@ -635,12 +658,13 @@ These are estimates until P0 measures them.
 
 ### Sources and their terms
 
-Checked on 2026-12-07.
+Checked on 2026-12-07, the Lexicon corrected on 2026-12-08.
 
 | Source | Terms | How it is used |
 |---|---|---|
 | The classics (glider, blinker, block, the small spaceships, ...) | Mathematical facts, written here by hand. | Bundled. |
-| **The Life Lexicon** (Stephen Silver, 1997 to 2005; the copy bundled with Golly 3.3) | "It may be freely copied and/or modified as long as due credit is given." Each entry has a name, a description that says what it is (p2, c/4, ...) and an ASCII picture. | **The main source.** `tools/import-patterns.py` turns it into RLE files, credited in the README and in each file's `#C` lines. |
+| **Kira patterns** ("Kira Linux", "The Line", the real line) | Ours, GPL-3.0-or-later like the code. | Built from the Kira font when the catalogue loads (no files). |
+| **The Life Lexicon**, Release 29, 2018 July 2 (compiled 1997 to 2006 by Stephen A. Silver, updated in 2016-18 by Dave Greene and David Bell; the copy Golly 3.3 ships, `Help/Lexicon/lex.htm`) | "This lexicon is copyright (C) Stephen Silver, 1997-2018. It may be freely copied, modified and distributed under the terms of the Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0), as long as due credit is given." (Debian's `debian/copyright` for golly still quotes an older, looser sentence: the page itself wins.) Each entry has a name, a description that says what it is (p2, c/4, ...) and an ASCII picture. | **The main source.** `tools/import-patterns.py` turns it into RLE files in `patterns/lexicon/`, which keeps CC BY-SA 3.0: its own LICENSE file, the credit in the README and in each file's `#C` lines. CC BY-SA 3.0 cannot become GPL, so those files never mix into the code; the program only reads them. |
 | **Golly's `Patterns/Life`** (Golly is GPL-2.0-or-later). Folders: Breeders, Guns, Methuselahs, Miscellaneous, Oscillators, Puffers, Rakes, Signal-Circuitry, Spaceships, Still-Lifes, Syntheses, Bounded-Grids; about 90 files in the eight main ones. | No licence is written for the pattern files themselves, only thanks to their authors "who allowed us to distribute" them. | Only after the owner checks (or asks the Golly team). |
 | **LifeWiki's pattern collection** (2,200+ RLE files, according to a third-party package) | Unknown: conwaylife.com refused automated reading. | Not bundled. If its terms allow, a later "Get LifeWiki's patterns" button downloads it into the user's own folder, so nothing is redistributed. |
 
@@ -653,7 +677,7 @@ Checked on 2026-12-07.
 | Puffers & rakes | speed, then period |
 | Growth (breeders, spacefillers, infinite growth, sawtooths) | size |
 | Methuselahs | lifespan |
-| Yours | newest first |
+| Yours | the Kira patterns first, under a "Kira" label; then your files, newest first |
 | Still lifes & eaters | eaters first (the useful ones), then population |
 | Oscillators & reflectors | period, then population |
 
@@ -663,6 +687,19 @@ Checked on 2026-12-07.
 - A pattern bigger than the world is shown dimmed, with its size.
 - "Yours" is `~/.local/share/the-line/rinne/patterns/`. Any `.rle` or plaintext `.cells` file works there, so files
   from Golly and LifeWiki work too. CTRL+S and CTRL+V in the editor save there.
+
+### The Kira patterns
+
+- One small pixel font of our own (A to Z, 0 to 9, a few signs), in `src/Font.cpp`.
+- **Sign**: each font pixel is a 2x2 block, and blocks sit on a 4-cell pitch (2 empty cells between them). A dead cell
+  then touches at most one block, so it never has 3 neighbours, and every block keeps its own 3: the text is a still
+  life by construction, whatever the letters. (A 3-cell pitch fails: an L of three blocks gives a birth in its corner.)
+  At 8 px cells, "Kira Linux" is about 240 x 28 cells, 1920 px wide.
+- **Burning**: each font pixel is one cell. The letters burst into life at the first generation.
+- Entries: "Kira Linux" and "The Line", each as a sign and burning; "The real line" (`Patterns::line(n)`), 1 cell
+  thick, its length chosen among the lengths that unfold symmetrically and live long (a bench mode lists them; the
+  owner picks among 2 or 3, live).
+- The text tool (T) and the very first world use the same font.
 
 ## 11. Settings
 
@@ -801,6 +838,7 @@ A toggle, on by default.
 | `settledDelay` | `30` | 10 to 120 s, step 5 |
 | `ownWorld` | `[]` | names of screens with a world of their own |
 | `desktopDraw` | `true` | |
+| `editPause` | `true` | the editor pauses the world while it is open |
 | `favourites` | see 8.4 | nine pattern ids |
 | `notifGliders` | `true` | |
 | `corruption` | `true` | |
@@ -815,6 +853,9 @@ A toggle, on by default.
 - `kira-the-line-rinne` and `kira-kagemusha` go to `optional`, and `kira-kagemusha` leaves `runtime`.
 - Rolling recipes: installed machines pick this up at their next upgrade, and nothing is removed from them.
 
+**The repo is private for now.** Like kagemusha, `kira-the-line-rinne` can only be built by others (and installed
+from the Add-ons page) once `shinigami-os/the-line-rinne` is public.
+
 **Other distributions.** The-line's `install.sh` mentions the add-ons; the add-on installs with
 `cmake --install build --prefix /usr`.
 
@@ -826,12 +867,12 @@ A toggle, on by default.
 ## 15. Phases
 
 Each phase ends with its tests and a check by the owner. Commits follow the usual rules (`<type>[scope]: <desc>`, no
-attribution). Whether the-line hook commits go to main and are pushed as usual, or go on a branch, is asked at the
-start of P3. This planning session pushes nothing.
+attribution). Every commit of this repo is pushed. The-line's hook commits (P3) go on main and are pushed as usual
+(owner, 2026-12-08).
 
 | Phase | Work | The owner checks |
 |---|---|---|
-| **P0** spike and numbers (branch `spike`, not merged) | A benchmark binary: step times at 800 x 180 and 1600 x 360, dense soup and settled world, tiles on and off. A standalone Qt Quick window (not the shell) with a first RinneView at 10 generations per second: frames, upload time. If a target is missed, bit-packed cells (64 per word) replace bytes. | the numbers against section 9 |
+| **P0** numbers (on main; the bench stays as a tool) | A benchmark binary: step times at 800 x 180 and 1600 x 360, dense soup and settled world, tiles on and off. A standalone Qt Quick window (not the shell) with a first RinneView at 10 generations per second: frames, upload time. If a target is missed, bit-packed cells (64 per word) replace bytes. | the numbers against section 9 |
 | **P1** engine | World, rules, topology, hidden space, tiles, hashes and both settle detectors, edit ops, undo, the pattern reader and writer, persistence. ctest. | nothing visible yet |
 | **P2** drawing | RinneView, the shader, the QML module, the dev bridge. | the look of the cells (in the test window first) |
 | **P3** shell hooks | In the-line: `Addons.qml`, the wallpaper kind and its fallbacks, the lock still, the accent skip, the pickers' lane and the live preview, the overlay hook, the keys file, IPC, the launcher and cheat sheet slots. In the add-on: `RinneShell` and `RinneWallpaper`. | The shell without the add-on is unchanged. With it, Rinne runs on HDMI-A-1 alone. Removing the user-folder link live falls back to the picture. |
@@ -870,7 +911,10 @@ start of P3. This planning session pushes nothing.
 - Patterns:
   - RLE read and write round-trip;
   - the 8 symmetries;
-  - random bytes never crash the reader and are refused.
+  - random bytes never crash the reader and are refused;
+  - every pattern tagged still really is still (one step changes nothing);
+  - every sign text, and every pair of glyphs side by side, is unchanged after one step; a burning text changes;
+  - an unknown character in a text is skipped.
 - Undo and redo restore exactly.
 - A layout change keeps the overlapping cells.
 
@@ -902,7 +946,7 @@ The targets of section 9, before and after each phase from P2 on.
 | The plugin must match the Qt the shell runs (as Core does) | The rolling recipe rebuilds; a Qt upgrade needs a rebuild, which `flux upgrade` does. |
 | Pointer input on a Background surface | Check in P3 that Hyprland gives it pointer focus and that a click there does not take the keyboard from the focused window. |
 | `flux remove kira-kokuin` while `kira-desktop-apps` lists it | Check what flux does before offering Remove for Kokuin. |
-| The kagemusha repo is private | Installing it from the page fails for everyone else until it is public. |
+| The kagemusha and the-line-rinne repos are private | Installing them from the page fails for everyone else until they are public. |
 | Mixed fractional scales give uneven cell widths | The page suggests the sizes that land on whole device pixels. |
 | The owner runs the shell from the the-line checkout | Every hook edit reloads the live shell on all screens. A new singleton needs a restart. Before deleting a QML file, remove its last use first. |
 

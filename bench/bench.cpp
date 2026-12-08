@@ -4,11 +4,14 @@
 //   aged      the same soup 3000 generations later, what a wallpaper mostly shows
 //   settled   blocks on a 4-cell pitch over the whole world: nothing ever changes
 // Median and 95th percentile of 500 generations, each timed alone.
+//   rinne-bench lines   what a 1-cell line of each length from 2 to 80 becomes (for "The real line" of the Kira patterns)
+#include "Settle.h"
 #include "World.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 using namespace rinne;
@@ -43,10 +46,41 @@ void blocks(World &w)
                     w.set(x + dx, y + dy, true);
 }
 
+// Each length in a big empty world (so nothing wraps back onto it): how long it lives, how far it grows, what is left.
+int lines()
+{
+    std::printf("%-6s %-28s %10s %10s\n", "length", "becomes", "most alive", "left");
+    for (int n = 2; n <= 80; ++n) {
+        World w(1200, 700);
+        w.setTrail(0);
+        w.stamp(Pattern::line(n), (w.width() - n) / 2, w.height() / 2);
+        Settle settle;
+        int most = n, period = 0;
+        uint64_t end = 0;
+        for (int g = 0; g < 6000 && w.population() > 0 && period == 0; ++g) {
+            w.step();
+            most = std::max(most, w.population());
+            period = settle.feed(w.generation(), w.hash());
+            end = w.generation();
+        }
+        char what[64];
+        if (w.population() == 0)
+            std::snprintf(what, sizeof what, "dies at %llu", static_cast<unsigned long long>(end));
+        else if (period > 0)
+            std::snprintf(what, sizeof what, "p%d from about %llu", period, static_cast<unsigned long long>(end - 2 * period));
+        else
+            std::snprintf(what, sizeof what, "still changing at %llu", static_cast<unsigned long long>(end));
+        std::printf("%-6d %-28s %10d %10d\n", n, what, most, w.population());
+    }
+    return 0;
+}
+
 } // namespace
 
-int main()
+int main(int argc, char **argv)
 {
+    if (argc > 1 && std::strcmp(argv[1], "lines") == 0)
+        return lines();
     const int sizes[][2] = {{800, 180}, {1600, 360}};
     std::printf("%-10s %-8s %-6s %10s %10s %12s %10s\n", "world", "case", "tiles", "median ms", "p95 ms", "ns per cell", "alive");
     for (const auto &size : sizes) {

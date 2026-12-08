@@ -647,6 +647,32 @@ These are estimates until P0 measures them.
 - the dashboard's own figures (12.2);
 - `intel_gpu_top` or `nvidia-smi` on the host, for the GPU that drives the screen.
 
+**Measured in P0** (2026-12-08, this laptop, Release build, `bench/`):
+
+| World | Case | Tiles | Median | p95 | ns per cell |
+|---|---|---|---|---|---|
+| 800 x 180 | fresh 30 % soup | on | 0.299 ms | 0.397 ms | 2.07 |
+| 800 x 180 | soup 3000 generations later | on | 0.220 ms | 0.226 ms | 1.53 |
+| 800 x 180 | settled (blocks everywhere) | on | **0.002 ms** | 0.002 ms | 0.01 |
+| 800 x 180 | settled | off | 0.162 ms | 0.170 ms | 1.12 |
+| 1600 x 360 | fresh 30 % soup | on | 1.206 ms | 1.608 ms | 2.09 |
+| 1600 x 360 | soup 3000 generations later | on | 0.933 ms | 0.962 ms | 1.62 |
+| 1600 x 360 | settled | on | **0.006 ms** | 0.006 ms | 0.01 |
+
+- Both step targets are met with bytes, so the cells stay one byte each (no bit-packing).
+- A live soup keeps almost every tile busy, so tiles only pay off once parts of the world settle. There they bring a
+  step down to almost nothing.
+- The probe window (`rinne-probe`, 60 s on HDMI-A-1, 1894 x 1002 px, 237 x 126 cells of 8 px, `QSG_RENDER_LOOP=basic`)
+  gave:
+  - 9.99 generations and 9.99 frames per second: one frame per generation, never more;
+  - 0.39 ms to sync and render a frame;
+  - a step of 0.22 ms, so about 7 ns per cell at 10 Hz (a mostly idle CPU at low clock with cold caches, against
+    1.5 to 2 ns in the back-to-back bench);
+  - 1.70 % of one core for the whole process.
+- That 1.70 % is an upper bound. The probe makes a new texture every generation and Qt widens its grey image to 4
+  bytes a cell; the real view (P2) keeps one R8 texture and uploads only the changed tiles. It is measured again in P2
+  and P3.
+
 **Costs that cannot be removed:**
 - Qt Quick damages the whole surface on each frame, so Hyprland redraws the whole screen at each generation. That is
   the same cost per frame as a video, but 10 frames per second instead of 30 to 60.

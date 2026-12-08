@@ -21,8 +21,8 @@ Window {
         { name: "Black and white", alive: "#FFFFFF", born: "#FFFFFF", trail: "#808080", grid: "#262626" },
         { name: "Greys (alive muted, born text, trail borderStrong)",
           alive: "#9C968C", born: "#ECE8E1", trail: "#5A544C", grid: "#1B1A18" },
-        { name: "Accent (alive muted, born accent, trail borderStrong)",
-          alive: "#9C968C", born: "#9A5CFF", trail: "#5A544C", grid: "#1B1A18" }
+        { name: "Accent (alive accent, born accentSoft, trail the accent darker)",
+          alive: "#9A5CFF", born: "#B88DFF", trail: "#46297A", grid: "#1B1A18" }
     ]
 
     width: 1280

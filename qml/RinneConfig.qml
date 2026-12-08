@@ -19,6 +19,11 @@ Singleton {
     readonly property string rule: adapter.rule
     readonly property real density: adapter.density
     readonly property string battery: adapter.battery
+    readonly property string when: adapter.when
+    readonly property string start: adapter.start
+    readonly property string settled: adapter.settled
+    readonly property int settledDelay: adapter.settledDelay
+    readonly property var ownWorld: adapter.ownWorld
 
     function set(key, value) {
         if (adapter[key] === value)
@@ -49,6 +54,11 @@ Singleton {
             property string rule: "B3/S23"
             property real density: 0.3      // of a random soup
             property string battery: "pause"   // pause, slow, keep
+            property string when: "visible"    // a screen draws: always, visible (no tiled or maximized window), empty, focused
+            property string start: "last"      // last, random, empty
+            property string settled: "add"     // add (a methuselah), keep
+            property int settledDelay: 30      // seconds, 10 .. 120
+            property var ownWorld: []          // screens with a world of their own
         }
     }
 }

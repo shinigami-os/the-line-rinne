@@ -709,6 +709,8 @@ P5): its look can change without touching the wiring.
   ruler's title says which ones show ("1–8 of 193"); the slide speeds up the longer the pointer rests (260, then 130,
   then 60 ms a pattern) and stops while the pointer is off the screen; a sub-group's label also shows over the first
   slot shown; the emblem is the family's first classic (else its first pattern), shrunk to fit its box.
+- The wheel slides the ruler one pattern a notch, also while the right button is held on the bare desktop: the press
+  keeps the pointer on the wallpaper, which passes the wheel on (`RinneEditor.compassScroll`).
 
 ### 8.4 Favourites, launcher, IPC, cheat sheet
 

@@ -5,8 +5,9 @@ Conway's Game of Life as a living wallpaper. One world runs across linked screen
 the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
 than a video wallpaper.
 
-Work in progress: the engine, the drawing, the shell's hooks, linked worlds, the editor and the pattern catalogue are
-done (The Line's side is on its branch `rinne`); the settings page follows. `PLAN.md` has the whole plan, every decision
+Work in progress: the engine, the drawing, the shell's hooks, linked worlds, the editor, the pattern catalogue, the
+settings page and the extras (dashboard figures, notification gliders, the idle corruption) are done (The Line's side
+is on its branch `rinne`); the release follows. `PLAN.md` has the whole plan, every decision
 and the measured numbers.
 
 ## Build

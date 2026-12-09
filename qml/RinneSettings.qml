@@ -27,6 +27,8 @@ QtObject {
     readonly property int trail: RinneConfig.trail
     readonly property bool desktopDraw: RinneConfig.desktopDraw
     readonly property bool editPause: RinneConfig.editPause
+    readonly property bool notifGliders: RinneConfig.notifGliders
+    readonly property bool corruption: RinneConfig.corruption
     readonly property string patternsFolder: Catalogue.yoursDir
 
     function set(key, value) {
@@ -94,6 +96,11 @@ QtObject {
           sub: "The editor (SUPER+G) stops the world while it is open", keywords: "editor pause edit" },
         { group: "Drawing", key: "favourites", kind: "addon", component: "RinneFavourites", label: "Favourites",
           sub: "Keys 1 to 9 in the editor arm these", keywords: "favourites favorites keys 1 9 patterns" },
+
+        { group: "Extras", key: "notifGliders", kind: "toggle", label: "Notification gliders",
+          sub: "A toast sends a glider in under the line", keywords: "notification toast glider" },
+        { group: "Extras", key: "corruption", kind: "toggle", label: "Idle corruption",
+          sub: "Before the idle dim, blocks of the world break through the windows", keywords: "idle corruption dim glitch blocks" },
 
         { group: "Patterns", key: "patternsFolder", kind: "link", url: "file://" + Catalogue.yoursDir, label: "Your patterns",
           sub: ".rle and .cells files: the editor's Ctrl+S saves there", keywords: "patterns folder yours files rle cells" },

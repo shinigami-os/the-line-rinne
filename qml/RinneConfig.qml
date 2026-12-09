@@ -28,6 +28,8 @@ Singleton {
     readonly property bool desktopDraw: adapter.desktopDraw
     readonly property bool editPause: adapter.editPause
     readonly property var favourites: adapter.favourites
+    readonly property bool notifGliders: adapter.notifGliders
+    readonly property bool corruption: adapter.corruption
 
     // The colour modes (black and white by default); the background is black in all of them.
     readonly property var look: ({
@@ -72,6 +74,8 @@ Singleton {
             property var ownWorld: []          // screens with a world of their own
             property bool desktopDraw: true    // the left button draws on the bare desktop
             property bool editPause: true      // the editor holds the world still while it is open
+            property bool notifGliders: true   // a toast sends a glider in under the line
+            property bool corruption: true     // the 45 s before the idle dim: blocks of the world break through
             // keys 1 to 9 in the editor (catalogue ids)
             property var favourites: ["classics/glider", "classics/lwss", "classics/pulsar", "classics/pentadecathlon",
                 "classics/gosper-glider-gun", "classics/r-pentomino", "classics/acorn", "classics/eater-1", "classics/block"]

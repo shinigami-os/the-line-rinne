@@ -78,6 +78,7 @@ qt_add_qml_module(thelinerinneaddon
         qml/RinneScreens.qml
         qml/RinneWorlds.qml
         qml/RinneFavourites.qml
+        qml/RinneFigures.qml
 )
 add_dependencies(thelinerinneaddon thelinerinne)
 

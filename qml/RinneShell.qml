@@ -3,6 +3,7 @@ import TheLine.Rinne
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 
 // One per shell (hook "shell"): the worlds over the screens that show Rinne (a mirrored screen has no picture of its
 // own and is left out), their settings, play and pause, the key, the IPC target `rinne` and the launcher's tools.
@@ -77,6 +78,74 @@ Scope {
         onTriggered: Hyprland.refreshToplevels()
     }
 
+    // ------------------------------------------------------------------ a glider for each toast (PLAN 12.3)
+    // It enters under the line at the screen's middle, where the toast grows, heading down and to one side. One stamp:
+    // the next generation draws it. Only into a world that plays (a still world would keep it frozen there).
+    Connections {
+        target: root.shell ?? null
+
+        function onToastShown(screen) {
+            if (!RinneConfig.notifGliders || !root.running || Rinne.groupOf(screen) < 0)
+                return;
+            const s = Quickshell.screens.find(q => q.name === screen);
+            const glider = Catalogue.pattern("classics/glider").rle ?? "";
+            if (!s || glider === "")
+                return;
+            const c = Rinne.cellAt(screen, s.width / 2 + (Math.random() - 0.5) * 160, 2);
+            Rinne.stamp(glider, screen, c.x - 1, Math.max(0, c.y), Math.random() < 0.5 ? 4 : 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ the idle corruption (PLAN 12.4)
+    // The 45 s before the idle dim (before the lock when there is no dim; never when neither comes), blocks of the world
+    // break through the windows; any input ends it. An idle inhibitor (a video, Keep awake) holds it off, as it holds
+    // off the dim. At the dim the picture holds; the lock ends it.
+    readonly property int idleBefore: (shell?.idleDim ?? 0) > 0 ? shell.idleDim * 60 : (shell?.idleLock ?? 0) * 60
+    property bool idleTesting: false   // IPC idleTest: no dim follows, so it ends by itself
+
+    IdleMonitor {
+        enabled: RinneConfig.corruption && root.idleBefore > 45 && Rinne.screens.length > 0
+        timeout: Math.max(1, root.idleBefore - 45)
+        respectInhibitors: true
+        onIsIdleChanged: {
+            if (isIdle)
+                RinneEditor.corruptStart();
+            else
+                RinneEditor.corruptStop(false);
+        }
+    }
+    // the test's input: once still for a second, the first movement ends it
+    IdleMonitor {
+        id: touch
+        enabled: root.idleTesting
+        timeout: 1
+        respectInhibitors: false
+        onIsIdleChanged: if (!isIdle && root.idleTesting) root.endTest()
+    }
+    Timer {
+        interval: 45000
+        running: RinneEditor.corruptSince > 0 && !RinneEditor.corruptFrozen
+        onTriggered: RinneEditor.corruptFrozen = true
+    }
+    Timer {
+        interval: 45000 + 5000
+        running: root.idleTesting
+        onTriggered: root.endTest()
+    }
+    Connections {
+        target: root.shell ?? null
+
+        function onLockedChanged() {
+            if (root.shell.locked)
+                RinneEditor.corruptStop(true);
+        }
+    }
+
+    function endTest() {
+        idleTesting = false;
+        RinneEditor.corruptStop(false);
+    }
+
     GlobalShortcut {
         appid: "the-line"
         name: "rinneEditor"
@@ -129,6 +198,11 @@ Scope {
         // the pattern picker in the middle of a screen
         function compass(screen: string): void {
             RinneEditor.compassOpen(screen, -1, -1);
+        }
+        // The idle corruption now, as if the dim came in 45 s (to judge it): stay still; a movement ends it, as in real.
+        function idleTest(): void {
+            root.idleTesting = true;
+            RinneEditor.corruptStart();
         }
     }
 

@@ -122,6 +122,22 @@ private slots:
         QCOMPARE(all.last().toMap().value("group").toString(), QString("saved"));
         QVERIFY(c.saveYours("nothing", "not a pattern").isEmpty());
     }
+
+    void textInTheKiraFont()
+    {
+        Catalogue c;
+        Pattern sign, burning;
+        QVERIFY(readPattern(c.text("Rinne", "sign").toStdString(), sign));
+        QVERIFY(readPattern(c.text("Rinne", "burning").toStdString(), burning));
+        QCOMPARE(sign.name, std::string("Rinne"));
+        QVERIFY(sign.width > burning.width);   // 2x2 blocks on a 4-cell pitch
+        World w(sign.width + 4, sign.height + 4);
+        w.stamp(sign, 2, 2);
+        const Pattern before = w.toPattern();
+        w.step();
+        QVERIFY(w.toPattern().sameCells(before));   // the sign is still
+        QVERIFY(c.text("~~~", "sign").isEmpty());
+    }
 };
 
 QTEST_GUILESS_MAIN(TestCatalogue)

@@ -2,6 +2,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QSize>
 #include <QStringList>
 #include <QVariantList>
 #include <QVariantMap>
@@ -40,6 +41,10 @@ public:
     Q_INVOKABLE QVariantMap pattern(const QString &id) const;
     // A pattern saved to yours under `name` (made unique); its id, or "" when the text is not a pattern.
     Q_INVOKABLE QString saveYours(const QString &name, const QString &rle);
+    // Text in the Kira font as RLE: `style` "sign" (a still life) or "burning"; "" when no character can be drawn.
+    Q_INVOKABLE QString text(const QString &text, const QString &style) const;
+    // A pattern's size in cells (0 x 0 when it is not one).
+    Q_INVOKABLE QSize size(const QString &pattern) const;
     Q_INVOKABLE void reload();
 
 signals:

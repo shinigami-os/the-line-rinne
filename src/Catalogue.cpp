@@ -147,6 +147,19 @@ void Catalogue::reload()
     emit changed();
 }
 
+QString Catalogue::text(const QString &text, const QString &style) const
+{
+    Pattern p = textPattern(text.toStdString(), style == QLatin1String("burning") ? TextStyle::Burning : TextStyle::Sign);
+    p.name = text.toStdString();
+    return p.width == 0 ? QString() : QString::fromStdString(writeRle(p));
+}
+
+QSize Catalogue::size(const QString &pattern) const
+{
+    Pattern p;
+    return readPattern(pattern.toStdString(), p) ? QSize(p.width, p.height) : QSize();
+}
+
 QString Catalogue::saveYours(const QString &name, const QString &rle)
 {
     Pattern p;

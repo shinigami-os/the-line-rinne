@@ -5,8 +5,8 @@ Conway's Game of Life as a living wallpaper. One world runs across linked screen
 the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
 than a video wallpaper.
 
-Work in progress: the engine, the drawing, the shell's hooks and linked worlds are done (The Line's side is on its
-branch `rinne`); the editor, the pattern catalogue and the settings page follow. `PLAN.md` has the whole plan, every decision and the measured
+Work in progress: the engine, the drawing, the shell's hooks, linked worlds and the editor are done (The Line's side is
+on its branch `rinne`); the full pattern catalogue (the Lexicon) and the settings page follow. `PLAN.md` has the whole plan, every decision and the measured
 numbers.
 
 ## Build
@@ -31,7 +31,11 @@ QML import path (restart the shell after each rebuild):
 
 Its settings are `~/.config/the-line/addons/rinne.json` (until the settings page exists, edit it by hand: the shell
 reads it again at once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
-`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|speed N|stamp RLE SCREEN X Y>`.
+`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp RLE SCREEN X Y>`.
+
+Its keys: SUPER+G opens the editor, SUPER+SHIFT+G plays or pauses; the cheat sheet (SUPER+F1) has a "Rinne" tab with
+the editor's keys and the desktop's mouse. The patterns: `addon/patterns/<source>/index.json` and its RLE files (the
+classics now, the Lexicon next), the Kira patterns built from the font, and yours in `~/.local/share/the-line/rinne/yours`.
 
 ## Tests
 

@@ -6,8 +6,9 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-08):** P0 to P4 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
-shell hooks, linked worlds and the gates. Next: P5, the interaction (drawing, the editor, the compass).
+**Status (2026-12-09):** P0 to P5 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
+shell hooks, linked worlds and gates, and the interaction (the editor, drawing on the desktop, the compass). The
+compass's form and motion wait for the owner's verdict (8.3). Next: P6, the catalogue (the Lexicon).
 
 ## Contents
 
@@ -213,6 +214,10 @@ tests/                     ctest
 - The add-on data goes to `/usr/share/the-line-addons/rinne/` (`$XDG_DATA_DIRS/the-line-addons/` on other
   distributions).
 - Never under `/usr/share/the-line/`: on the laptop that path is a symlink to the the-line checkout.
+
+**Testing on the laptop.** Drags need real motion (`ydotool mousemove`, `ydotoold` running); a `cursor.move` warp
+reaches the surface as its last point only. Close shell surfaces through IPC, never with a typed Escape (it reaches VS
+Code once a grab ends).
 
 **Development on the laptop.**
 - The shell loads TheLine.Ui and Core from the installed `/usr/lib/qt6/qml/TheLine` (real folders since the packages of
@@ -671,7 +676,19 @@ circle and no rounded corner (style guide, rule 1).
   while the ruler is shown.
 - The compass costs frames only while it is open.
 
-**Verdict.** It is shown live on HDMI-A-1 for the owner's verdict before it is wired to anything else (P5).
+**Verdict.** It is shown live on HDMI-A-1 for the owner's verdict (P5). It was wired at once (the owner asked to finish
+P5): its look can change without touching the wiring.
+
+**As built (P5, 2026-12-09).**
+- `qml/Compass.qml`, drawn by the overlay on the line's surface (over the windows), with the screen behind it darkened
+  (black at 60 %) so the names read over any world.
+- A ruler goes towards its family's own side (east, west, the corners); north and south go towards the side with more
+  room; a side with fewer than three slots flips. Its patterns start beside the square, not over it. An open ruler
+  stays while the pointer travels to it, until the pointer comes back near the centre.
+- The pointer resting on the last slot shown (or the first) slides the ruler, one pattern at a time.
+- Held from the bare desktop, the wallpaper keeps the pointer until the release: the overlay takes no input and no
+  keyboard grab meanwhile (taking them moved the pointer to the overlay mid-press, and the release was lost).
+- Families with no pattern yet say "none yet" (puffers and growth, until P6).
 
 ### 8.4 Favourites, launcher, IPC, cheat sheet
 
@@ -1046,7 +1063,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P2** drawing. **Done 2026-12-08.** | RinneView, the shader, the QML module (`TheLine.Rinne` with the `Rinne` singleton), the dev bridge (`the-line-ui/TheLine/Rinne`). The probe shows the real view, with three looks to compare. ctest: 49 test functions. | the look of the cells, in the probe (`build/rinne-probe`, key L) |
 | **P3** shell hooks. **Done 2026-12-08** (the-line branch `rinne`). | In the-line: `Addons.qml` (discovery, the `shell` interface, shell objects, `hypr/addons.lua`), the wallpaper kind `addon:<id>` and its previous picture, the lock still, Kira violet as the accent, the "Living" lane in both pickers and the live preview, the clock tile's readout, IPC `addonRefresh` / `addonUnload`, the launcher's add-on tools. In the add-on: `RinneConfig`, `RinneShell` (play / pause, its key, IPC `rinne`, tools) and `RinneWallpaper`, in the module `TheLine.Rinne.Addon`. The overlay, cheat sheet, settings and dashboard hooks come with their first users (P5, P7, P8). | Checked live on HDMI-A-1: the shell without the add-on is unchanged; with it, Rinne runs there alone (picked in SUPER+T, its live preview first); removing the user-folder link and refreshing falls back to the picture, and the worlds stop; putting it back brings Rinne back. |
 | **P4** worlds and gates. **Done 2026-12-08.** | Linked worlds over all three screens, the per-screen gates ("when it plays"), own worlds, battery (P3), saving and restoring the world in place, the first world, settled detection and Add life; DPMS needs no gate (7). ctest: 59 test functions. | Checked live (section 7, "As built"): the crossings, covered screens at 0 commits, the lock, Add life, the first world. |
-| **P5** interaction | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. | the compass's form and motion, live |
+| **P5** interaction. **Done 2026-12-09.** | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. Also: the catalogue's first source (24 hand-written classics, each checked by a test: period, speed, growth, death), the Kira patterns and "Yours" (`~/.local/share/the-line/rinne/yours`), pattern thumbnails, the overlay hook with one focus grab over the editor's screens, and The Line's desktop focus fix (main). ctest: 6 suites. | the compass's form and motion, live (waiting) |
 | **P6** catalogue | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. | the families and their order |
 | **P7** settings | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. | the pages |
 | **P8** extras | Dashboard figures, notification gliders, the idle corruption. | the corruption's timing and look, live |
@@ -1114,7 +1131,7 @@ The targets of section 9, before and after each phase from P2 on.
 | Hyprland's Lua may have no `io.popen` | Not needed: way (b) of 4.2 is built. |
 | A shell reload makes the new hook objects before it destroys the old ones | Found in P3: the old `RinneShell`'s clean-up stopped the new one's worlds. Now the worlds stop only when the last object holding them (`Rinne.hold`) is gone, and the bindings restore nothing. |
 | The plugin must match the Qt the shell runs (as Core does). The cell texture uses QRhi, Qt GUI's semi-public API (five functions, versioned `Qt_6_PRIVATE_API`, so a newer Qt still loads the plugin), which promises no compatibility across minor releases. | The rolling recipe rebuilds; a Qt upgrade needs a rebuild, which `flux upgrade` does. |
-| Pointer input on a Background surface | Check in P3 that Hyprland gives it pointer focus and that a click there does not take the keyboard from the focused window. |
+| Pointer input on a Background surface | Checked: Hyprland gives it the pointer. Since The Line's focus fix (2026-12-09) the wallpaper also takes the keyboard on demand: the pointer over the bare desktop (or a click there) gives it the keyboard, a window under the pointer takes it back. |
 | `flux remove kira-kokuin` while `kira-desktop-apps` lists it | Check what flux does before offering Remove for Kokuin. |
 | The kagemusha and the-line-rinne repos are private | Installing them from the page fails for everyone else until they are public. |
 | Mixed fractional scales give uneven cell widths | The page suggests the sizes that land on whole device pixels. |

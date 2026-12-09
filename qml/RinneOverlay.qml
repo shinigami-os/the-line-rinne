@@ -8,7 +8,7 @@ import TheLine.Ui
 //   left drag   draw (a drag that starts on a live cell erases); with SHIFT it erases, with CTRL it selects
 //   left click  with a pattern armed: stamp it (it stays armed)
 //   right       the compass: held, release on a pattern to arm it; clicked, it stays open and a click picks
-//   middle click flip the armed pattern    wheel  turn it
+//   middle click flip the armed pattern    wheel  turn it (with the compass open: slide its ruler)
 // The compass also opens here from the bare desktop (RinneWallpaper's right button), over the windows.
 Item {
     id: root
@@ -188,6 +188,10 @@ Item {
         function onCompassRelease() {
             if (root.compassHere)
                 RinneEditor.compassPicked(compass.release());
+        }
+        function onCompassScroll(by) {
+            if (root.compassHere)
+                compass.scroll(by);
         }
     }
 

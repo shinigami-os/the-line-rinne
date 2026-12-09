@@ -12,7 +12,9 @@ import Quickshell.Hyprland
 // `still`: the lock's frozen world, one frame and nothing after.
 // On the bare desktop (the setting, on by default; The Line's wallpaper takes the clicks where no window and no tile is):
 //   left drag   draw, as in the editor (a drag that starts on a live cell erases)
-//   right       the compass (drawn over the windows by the overlay): held, release on a pattern to arm it
+//   right       the compass (drawn over the windows by the overlay): held, release on a pattern to arm it; the wheel
+//               slides its ruler meanwhile (the press keeps the pointer here, so the overlay hears of it by
+//               RinneEditor.compassScroll)
 //   with a pattern armed, its ghost follows the pointer: left click stamps it, the wheel turns it, the middle button
 //   flips it, a right click drops it. (No keyboard here: nothing depends on a modifier.)
 Item {
@@ -97,7 +99,9 @@ Item {
             RinneEditor.strokeEnd();
         }
         onWheel: w => {
-            if (RinneEditor.armed)
+            if (RinneEditor.compass?.screen === root.screenName)
+                RinneEditor.compassScroll(w.angleDelta.y > 0 ? -1 : 1);
+            else if (RinneEditor.armed)
                 RinneEditor.turn(w.angleDelta.y > 0 ? -1 : 1);
         }
     }

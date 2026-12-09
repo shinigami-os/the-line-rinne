@@ -42,6 +42,8 @@ Singleton {
     property real compassSince: 0
     // the right button let go after a hold: the overlay picks what is under it
     signal compassRelease()
+    // the wheel turned where the compass's overlay does not get it (held from the bare desktop): one pattern along
+    signal compassScroll(int by)
 
     // (how it is held is set first: the overlay reads it the moment `compass` is set)
     function compassOpen(screen, x, y, held, fromDesktop) {

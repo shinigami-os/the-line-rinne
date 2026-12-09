@@ -617,6 +617,11 @@ only to the surface that has it. So nothing on the bare desktop depends on a mod
 | C, held 1 s | clear the world (the line fills while it is held, like the kit's HoldButton) |
 | CTRL+Z / CTRL+SHIFT+Z | undo / redo |
 | CTRL+C | copy the selection as RLE (pastes into Golly, LifeWiki, the forums) |
+| Delete, Backspace | clear the selection (one step of the history) |
+| CTRL+X | cut the selection (copied as RLE, then cleared) |
+| Enter | pick up a copy of the selection (armed: stamp it elsewhere, turn and flip it) |
+| M | move the selection (picked up, cleared where it was) |
+| X, with a selection | fill the selection with a random soup |
 | CTRL+V | arm the clipboard's RLE as a pattern (also saved to "Yours") |
 | CTRL+S | save the selection to "Yours" (asks for a name) |
 | Esc | drop the armed pattern or the selection; pressed again, leave |
@@ -679,15 +684,24 @@ circle and no rounded corner (style guide, rule 1).
 **Verdict.** It is shown live on HDMI-A-1 for the owner's verdict (P5). It was wired at once (the owner asked to finish
 P5): its look can change without touching the wiring.
 
-**As built (P5, 2026-12-09).**
-- `qml/Compass.qml`, drawn by the overlay on the line's surface (over the windows), with the screen behind it darkened
-  (black at 60 %) so the names read over any world.
-- A ruler goes towards its family's own side (east, west, the corners); north and south go towards the side with more
-  room; a side with fewer than three slots flips. Its patterns start beside the square, not over it. An open ruler
-  stays while the pointer travels to it, until the pointer comes back near the centre.
-- The pointer resting on the last slot shown (or the first) slides the ruler, one pattern at a time.
+**As built (P5, reworked after the owner's first look, 2026-12-09).**
+- `qml/Compass.qml`, drawn by the overlay on the line's surface (over the windows), the screen behind it darkened
+  (black at 60 %).
+- Every ruler lies outside the square, so the pointer reaches it without crossing the square: east and west run
+  outward from their point, the corners outward from theirs (towards their own side; a side with fewer than three
+  slots flips), north and south hang above and below the square from a short stem. The line is as long as the
+  patterns shown, and carries the family's name over its start ("SPACESHIPS · 4", as the lanes of SUPER+T).
+- Choosing: inside the square the direction picks; resting 250 ms or pushing out opens the ruler; outside, resting
+  250 ms on another family changes to it; back inside the square starts over. While a ruler is out, the families'
+  names and emblems step back (the spokes stay, the chosen one lit).
+- Motion: the square opens from its centre, the spokes draw out, the families arrive one after another round the
+  compass; a ruler draws from its point (north and south: the stem first), then its patterns hang in one by one; the
+  marker and the scrolling slide; colours ease on hover.
+- The pointer resting on the last slot shown (or the first) slides the ruler one pattern at a time.
 - Held from the bare desktop, the wallpaper keeps the pointer until the release: the overlay takes no input and no
   keyboard grab meanwhile (taking them moved the pointer to the overlay mid-press, and the release was lost).
+- `track()` runs after the pointer's bindings have caught up (`Qt.callLater`): read in the change handler itself,
+  `family` was still the previous one.
 - Families with no pattern yet say "none yet" (puffers and growth, until P6).
 
 ### 8.4 Favourites, launcher, IPC, cheat sheet

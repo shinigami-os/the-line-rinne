@@ -1026,9 +1026,10 @@ changes:
 **Checked live** (the branch's settings app on HDMI-A-1's empty workspace, `QML_IMPORT_PATH` on this build): the
 Add-ons page with the three add-ons in their real state, the Rinne page and its values, the link map, the favourites
 picker (key 1 set to Copperhead and back; the config file it made was removed after, as it did not exist before),
-Esc back to the Add-ons row, the search finding Rinne, the Kagemusha page. **Not checked:** Install and Remove (they
-install packages for real, and `kira-the-line-rinne` does not exist before P9), Open on Kokuin, the link map's clicks,
-"On which screens" turning a screen on or off.
+Esc back to the Add-ons row, the search finding Rinne, the Kagemusha page, "On which screens" turning eDP-1 on and off
+(its own picture kept in `wallpaperPrevious` and given back; `config.json` restored from a backup after). **Not
+checked:** Install and Remove (they install packages for real, and `kira-the-line-rinne` does not exist before P9),
+Open on Kokuin, the link map's clicks.
 
 **Left for the merge (P9).** `kira-kagemusha` leaves `kira-the-line`'s hard dependencies when the branch is merged
 (the page that installs it lives on the branch).

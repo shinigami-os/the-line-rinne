@@ -32,7 +32,9 @@ void main()
     vec2 inside = (c - floor(c)) * cell;
     float v = texture(states, (texel + 0.5) / cells).r * 255.0;
     vec4 color = grid;
-    if (inside.x >= gap.x && inside.y >= gap.y) {
+    if (any(lessThan(c, vec2(0.0))) || any(greaterThanEqual(c, cells))) {
+        color = background;   // past the cells (a pattern smaller than its item): nothing
+    } else if (inside.x >= gap.x && inside.y >= gap.y) {
         color = background;
         if (v > 128.5)
             color = alive;

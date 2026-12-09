@@ -135,7 +135,7 @@ Scope {
             { group: "Editor (Super+G)", rows: [
                 { keys: [["Left drag"]], text: "Draw (from a live cell: erase)" },
                 { keys: [["Shift", "Left drag"]], text: "Erase" },
-                { keys: [["Ctrl", "Left drag"]], text: "Select" },
+                { keys: [["Ctrl", "Left drag"]], text: "Select a rectangle" },
                 { keys: [["Right held"], ["Right click"]], text: "The compass: pick a pattern" },
                 { keys: [["1 – 9"]], text: "Arm a favourite pattern" },
                 { keys: [["0"]], text: "Arm the last pattern again" },
@@ -149,10 +149,17 @@ Scope {
                 { keys: [["T"]], text: "Type a text (Tab: sign or burning)" },
                 { keys: [["C"]], text: "Held 1 s: clear the world" },
                 { keys: [["Ctrl", "Z"], ["Ctrl", "Shift", "Z"]], text: "Undo / redo" },
-                { keys: [["Ctrl", "C"]], text: "Copy the selection as RLE" },
                 { keys: [["Ctrl", "V"]], text: "Arm the clipboard's RLE (kept in Yours)" },
-                { keys: [["Ctrl", "S"]], text: "Save the selection to Yours" },
                 { keys: [["Esc"]], text: "Drop the pattern or the selection; again: leave" }
+            ] },
+            { group: "A selection (Ctrl + Left drag)", rows: [
+                { keys: [["Delete"], ["Backspace"]], text: "Clear it" },
+                { keys: [["Ctrl", "X"]], text: "Cut it (copied as RLE)" },
+                { keys: [["Ctrl", "C"]], text: "Copy it as RLE" },
+                { keys: [["Enter"]], text: "Pick up a copy, to stamp elsewhere" },
+                { keys: [["M"]], text: "Move it (picked up, cleared where it was)" },
+                { keys: [["X"]], text: "Fill it with a random soup" },
+                { keys: [["Ctrl", "S"]], text: "Save it to Yours" }
             ] },
             { group: "On the bare desktop", rows: [
                 { keys: [["Left drag"]], text: "Draw (from a live cell: erase)" },

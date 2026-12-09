@@ -9,7 +9,9 @@ import Quickshell.Io
 // Rinne screen when that one isn't). Its state, its keys, and the strokes the bare desktop shares with it.
 //   holding    "Pause while editing": the world held still while it is open, until Space plays it
 //   armed      the pattern a click stamps ({ id, name, rle }), turned by `symmetry`
-//   selection  { screen, x, y, w, h } in that screen's cells (CTRL + drag)
+//   selection  { screen, x, y, w, h } in that screen's cells (CTRL + drag): Del clears it, CTRL+X cuts it, Enter picks up a
+//              copy (armed), M moves it (picks it up and clears it), X fills it with a soup, CTRL+C copies it as RLE,
+//              CTRL+S saves it to "Yours"
 //   typing     the text tool (T): `text` in `textStyle` ("sign" or "burning")
 //   naming     CTRL+S: the name the selection is saved to "Yours" under
 Singleton {
@@ -170,6 +172,33 @@ Singleton {
         Rinne.stamp(armed.rle, screen, x - Math.floor(w / 2), y - Math.floor(h / 2), symmetry, true);
     }
 
+    // ------------------------------------------------------------------ the selection
+    function selectionRle() {
+        return selection ? Rinne.copy(selection.screen, selection.x, selection.y, selection.w, selection.h) : "";
+    }
+    // its cells cleared, as one step of the history (an empty pattern of its size, stamped over it)
+    function clearSelection() {
+        Rinne.stamp("x = " + selection.w + ", y = " + selection.h + "\n!", selection.screen, selection.x, selection.y, 0, true);
+    }
+    function copySelection() {
+        const rle = selectionRle();
+        if (rle !== "")
+            Quickshell.execDetached(["wl-copy", "--", rle]);
+        return rle;
+    }
+    // picked up as the armed pattern; `move` clears where it was
+    function pickUp(move) {
+        const rle = selectionRle();
+        if (rle === "") {
+            readout("Rinne", "nothing alive in the selection");
+            return;
+        }
+        if (move)
+            clearSelection();
+        selection = null;
+        arm({ id: "", name: move ? "Moving the selection" : "The selection", rle: rle });
+    }
+
     // ------------------------------------------------------------------ keys
     // Returns whether the key was the editor's.
     function key(event, screen) {
@@ -199,11 +228,15 @@ Singleton {
                 return true;
             }
             if (k === Qt.Key_C && selection) {
-                const rle = Rinne.copy(selection.screen, selection.x, selection.y, selection.w, selection.h);
-                if (rle !== "") {
-                    Quickshell.execDetached(["wl-copy", "--", rle]);
+                if (copySelection() !== "")
                     readout("Rinne", "copied as RLE");
-                }
+                return true;
+            }
+            if (k === Qt.Key_X && selection) {
+                copySelection();
+                clearSelection();
+                selection = null;
+                readout("Rinne", "cut (Ctrl+V arms it, Ctrl+Z puts it back)");
                 return true;
             }
             if (k === Qt.Key_V) {
@@ -222,6 +255,19 @@ Singleton {
             return true;
         if (k === Qt.Key_Space) {
             setPlaying(!seenPlaying);
+            return true;
+        }
+        if (selection && (k === Qt.Key_Delete || k === Qt.Key_Backspace)) {
+            clearSelection();
+            selection = null;
+            return true;
+        }
+        if (selection && (k === Qt.Key_Return || k === Qt.Key_Enter)) {
+            pickUp(false);
+            return true;
+        }
+        if (selection && k === Qt.Key_M) {
+            pickUp(true);
             return true;
         }
         if (k === Qt.Key_N || k === Qt.Key_Right) {
@@ -256,7 +302,9 @@ Singleton {
             return true;
         }
         if (k === Qt.Key_X) {
-            if (pointer)
+            if (selection)
+                Rinne.soupAt(selection.screen, selection.x, selection.y, selection.w, selection.h);
+            else if (pointer)
                 Rinne.soupAt(pointer.screen, pointer.x - 16, pointer.y - 16, 32, 32);
             return true;
         }

@@ -29,7 +29,14 @@ Item {
     visible: here || compassHere
 
     onHereChanged: if (here) keys.forceActiveFocus()
-    onCompassHereChanged: if (compassHere) keys.forceActiveFocus()
+    onCompassHereChanged: {
+        if (!compassHere)
+            return;
+        keys.forceActiveFocus();
+        // opened in the screen's middle (x < 0): the pointer starts there, in the dead zone
+        if (RinneEditor.compass.x < 0)
+            RinneEditor.compassPointer = Qt.point(width / 2, height / 2);
+    }
 
     Connections {
         target: root.shell ?? null
@@ -231,6 +238,7 @@ Item {
         text: RinneEditor.typing ? "› " + RinneEditor.text + "▏   " + RinneEditor.textStyle + " (Tab)   Enter arm   Esc"
             : RinneEditor.naming ? "save as › " + RinneEditor.name + "▏   Enter save   Esc"
             : RinneEditor.armed ? RinneEditor.armed.name + "   click stamp   R turn   F flip   Esc drop"
+            : RinneEditor.selection ? RinneEditor.selection.w + " × " + RinneEditor.selection.h + " selected   Del clear   Ctrl+X cut   Ctrl+C copy   Enter pick up   M move   X soup   Ctrl+S save   Esc"
             : "Rinne   " + (RinneEditor.seenPlaying ? "playing" : "paused") + "   Space play   N step   Right patterns   1-9 favourites   T text   Ctrl drag select   Ctrl+Z undo   Esc leave"
     }
 }

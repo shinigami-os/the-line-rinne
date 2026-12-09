@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import TheLine.Ui
 import Quickshell
 import Quickshell.Io
 
@@ -24,6 +25,16 @@ Singleton {
     readonly property string settled: adapter.settled
     readonly property int settledDelay: adapter.settledDelay
     readonly property var ownWorld: adapter.ownWorld
+    readonly property bool desktopDraw: adapter.desktopDraw
+    readonly property bool editPause: adapter.editPause
+    readonly property var favourites: adapter.favourites
+
+    // The colour modes (black and white by default); the background is black in all of them.
+    readonly property var look: ({
+        "mono": { alive: "#FFFFFF", born: "#FFFFFF", trail: "#808080", grid: "#262626" },
+        "greys": { alive: Theme.muted, born: Theme.text, trail: Theme.borderStrong, grid: Theme.surface },
+        "accent": { alive: Theme.accent, born: Theme.accentSoft, trail: Qt.darker(Theme.accent, 2.2), grid: Theme.surface }
+    })[colors] ?? ({ alive: "#FFFFFF", born: "#FFFFFF", trail: "#808080", grid: "#262626" })
 
     function set(key, value) {
         if (adapter[key] === value)
@@ -59,6 +70,11 @@ Singleton {
             property string settled: "add"     // add (a methuselah), keep
             property int settledDelay: 30      // seconds, 10 .. 120
             property var ownWorld: []          // screens with a world of their own
+            property bool desktopDraw: true    // the left button draws on the bare desktop
+            property bool editPause: true      // the editor holds the world still while it is open
+            // keys 1 to 9 in the editor (catalogue ids)
+            property var favourites: ["classics/glider", "classics/lwss", "classics/pulsar", "classics/pentadecathlon",
+                "classics/gosper-glider-gun", "classics/r-pentomino", "classics/acorn", "classics/eater-1", "classics/block"]
         }
     }
 }

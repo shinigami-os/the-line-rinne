@@ -1,0 +1,342 @@
+pragma Singleton
+
+import QtQuick
+import TheLine.Rinne
+import Quickshell
+import Quickshell.Io
+
+// The editor (SUPER+G), one for every screen it is open on: the screens of one world (the focused screen's, or every
+// Rinne screen when that one isn't). Its state, its keys, and the strokes the bare desktop shares with it.
+//   holding    "Pause while editing": the world held still while it is open, until Space plays it
+//   armed      the pattern a click stamps ({ id, name, rle }), turned by `symmetry`
+//   selection  { screen, x, y, w, h } in that screen's cells (CTRL + drag)
+//   typing     the text tool (T): `text` in `textStyle` ("sign" or "burning")
+//   naming     CTRL+S: the name the selection is saved to "Yours" under
+Singleton {
+    id: root
+
+    property var shell
+    property bool open: false
+    property var screens: []
+    property string keyScreen: ""
+    property bool holding: false
+    property var armed: null
+    property int symmetry: 0
+    property var lastArmed: null
+    property var selection: null
+    property var pointer: null     // { screen, x, y }: the cell under the pointer, on an editor screen
+    property bool typing: false
+    property string text: ""
+    property string textStyle: "sign"
+    property bool naming: false
+    property string name: ""
+    property bool clearing: false  // C held: the world is cleared when the hold completes
+    // The pattern picker: { screen, x, y } while it is open (x < 0: the screen's middle), the pointer over it (from the
+    // surface that has the pointer: the overlay, or the wallpaper while the right button is held there).
+    property var compass: null
+    property point compassPointer
+    property bool compassHeld: false
+    property bool compassFromDesktop: false   // held from the wallpaper: the wallpaper keeps the pointer until release
+    property real compassSince: 0
+    // the right button let go after a hold: the overlay picks what is under it
+    signal compassRelease()
+
+    // (how it is held is set first: the overlay reads it the moment `compass` is set)
+    function compassOpen(screen, x, y, held, fromDesktop) {
+        compassHeld = held ?? false;
+        compassFromDesktop = fromDesktop ?? false;
+        compassSince = Date.now();
+        compassPointer = Qt.point(x, y);
+        compass = { screen: screen, x: x, y: y };
+    }
+
+    // The right button let go: after a hold (180 ms) the pattern under the pointer is picked; after a quick click the
+    // compass stays open, and a click picks.
+    function compassUp() {
+        if (!compass || !compassHeld)
+            return;
+        compassHeld = false;
+        if (Date.now() - compassSince >= 180)
+            compassRelease();
+    }
+
+    // A pattern picked in the compass: armed (the editor stamps it), or only named when the editor is closed.
+    function compassPicked(p) {
+        compass = null;
+        if (p)
+            arm(p);
+    }
+
+    readonly property bool seenPlaying: RinneConfig.playing && !holding
+
+    function readout(name, text, level) {
+        shell?.readout(name, text, level ?? -1);
+    }
+
+    function toggle(focused) {
+        if (open)
+            close();
+        else
+            openOn(focused);
+    }
+
+    function openOn(focused) {
+        const group = Rinne.groupOf(focused);
+        const all = Rinne.screens.map(s => s.name);
+        const list = group >= 0 ? Rinne.screensOf(group) : all;
+        if (list.length === 0) {
+            readout("Rinne", "no screen shows it");
+            return;
+        }
+        screens = list;
+        keyScreen = list.includes(focused) ? focused : list[0];
+        holding = RinneConfig.editPause && RinneConfig.playing;
+        open = true;
+    }
+
+    function close() {
+        open = false;
+        holding = false;
+        armed = null;
+        selection = null;
+        typing = false;
+        naming = false;
+        clearing = false;
+        pointer = null;
+        compass = null;
+    }
+
+    function arm(p) {
+        if (!p || !p.rle)
+            return;
+        const size = Catalogue.size(p.rle);
+        armed = Object.assign({}, p, { width: size.width, height: size.height });
+        lastArmed = armed;
+        symmetry = 0;
+        readout("Rinne", p.name);
+    }
+
+    // A quarter turn (clockwise, or back), or a flip left to right, of what is armed, in the pattern's current
+    // orientation: `symmetry` mirrors first (4), then turns (0 .. 3).
+    function turn(by) {
+        symmetry = (symmetry & 4) | ((symmetry + by + 4) & 3);
+    }
+    function flip() {
+        symmetry = ((symmetry & 4) ^ 4) | ((4 - (symmetry & 3)) & 3);
+    }
+
+    function setPlaying(on) {
+        holding = false;
+        RinneConfig.set("playing", on);
+        readout("Rinne", on ? "playing" : "paused");
+    }
+
+    function setSpeed(n) {
+        RinneConfig.set("speed", Math.max(1, Math.min(30, n)));
+        readout("Rinne speed", RinneConfig.speed + " generations/s", RinneConfig.speed / 30);
+    }
+
+    // ------------------------------------------------------------------ strokes (the editor and the bare desktop)
+    // A stroke is one step of the history; one that starts on a live cell erases (or `erase` says so).
+    property string strokeScreen: ""
+    property bool strokeOn: true
+    property point strokeAt
+
+    function strokeStart(screen, x, y, erase) {
+        strokeScreen = screen;
+        strokeOn = !(erase || Rinne.aliveAt(screen, x, y));
+        strokeAt = Qt.point(x, y);
+        Rinne.beginEdit(screen);
+        Rinne.stroke(screen, x, y, x, y, strokeOn);
+    }
+    function strokeTo(x, y) {
+        if (strokeScreen === "" || (x === strokeAt.x && y === strokeAt.y))
+            return;
+        Rinne.stroke(strokeScreen, strokeAt.x, strokeAt.y, x, y, strokeOn);
+        strokeAt = Qt.point(x, y);
+    }
+    function strokeEnd() {
+        if (strokeScreen !== "")
+            Rinne.endEdit(strokeScreen);
+        strokeScreen = "";
+    }
+
+    // The armed pattern, centred on cell (x, y) of `screen`.
+    function stamp(screen, x, y) {
+        if (!armed)
+            return;
+        const turned = (symmetry & 1) === 1;
+        const w = turned ? armed.height : armed.width, h = turned ? armed.width : armed.height;
+        Rinne.stamp(armed.rle, screen, x - Math.floor(w / 2), y - Math.floor(h / 2), symmetry, true);
+    }
+
+    // ------------------------------------------------------------------ keys
+    // Returns whether the key was the editor's.
+    function key(event, screen) {
+        const k = event.key;
+        const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        const where = pointer?.screen ?? keyScreen;
+        if (typing || naming)
+            return field(event);
+        if (k === Qt.Key_Escape && compass) {
+            compass = null;
+            return true;
+        }
+        if (k === Qt.Key_Escape) {
+            if (armed || selection)
+                armed = selection = null;
+            else
+                close();
+            return true;
+        }
+        if (ctrl) {
+            if (k === Qt.Key_Z) {
+                if (shift)
+                    Rinne.redo(where);
+                else
+                    Rinne.undo(where);
+                return true;
+            }
+            if (k === Qt.Key_C && selection) {
+                const rle = Rinne.copy(selection.screen, selection.x, selection.y, selection.w, selection.h);
+                if (rle !== "") {
+                    Quickshell.execDetached(["wl-copy", "--", rle]);
+                    readout("Rinne", "copied as RLE");
+                }
+                return true;
+            }
+            if (k === Qt.Key_V) {
+                paste.running = true;
+                return true;
+            }
+            if (k === Qt.Key_S && selection) {
+                naming = true;
+                name = "";
+                return true;
+            }
+            return false;
+        }
+        if (event.isAutoRepeat && k !== Qt.Key_N && k !== Qt.Key_Right && k !== Qt.Key_Plus && k !== Qt.Key_Minus
+            && k !== Qt.Key_Equal)
+            return true;
+        if (k === Qt.Key_Space) {
+            setPlaying(!seenPlaying);
+            return true;
+        }
+        if (k === Qt.Key_N || k === Qt.Key_Right) {
+            if (!seenPlaying)
+                Rinne.step();
+            return true;
+        }
+        if (k === Qt.Key_Plus || k === Qt.Key_Equal) {
+            setSpeed(RinneConfig.speed + 1);
+            return true;
+        }
+        if (k === Qt.Key_Minus) {
+            setSpeed(RinneConfig.speed - 1);
+            return true;
+        }
+        if (k >= Qt.Key_1 && k <= Qt.Key_9) {
+            arm(Catalogue.pattern(RinneConfig.favourites[k - Qt.Key_1] ?? ""));
+            return true;
+        }
+        if (k === Qt.Key_0) {
+            arm(lastArmed);
+            return true;
+        }
+        if (k === Qt.Key_R) {
+            if (armed)
+                turn(shift ? -1 : 1);
+            return true;
+        }
+        if (k === Qt.Key_F) {
+            if (armed)
+                flip();
+            return true;
+        }
+        if (k === Qt.Key_X) {
+            if (pointer)
+                Rinne.soupAt(pointer.screen, pointer.x - 16, pointer.y - 16, 32, 32);
+            return true;
+        }
+        if (k === Qt.Key_T) {
+            typing = true;
+            text = "";
+            return true;
+        }
+        if (k === Qt.Key_C) {
+            clearing = true;
+            return true;
+        }
+        return false;
+    }
+
+    function keyUp(event) {
+        if (event.key === Qt.Key_C && !event.isAutoRepeat)
+            clearing = false;
+    }
+
+    // C held for a second: the world is cleared (undo brings it back).
+    function cleared() {
+        clearing = false;
+        Rinne.clearWorld(pointer?.screen ?? keyScreen);
+        readout("Rinne", "cleared (Ctrl+Z undoes it)");
+    }
+
+    // The text tool's field and the name field: Tab (text) switches the style, Enter arms or saves, Esc leaves.
+    function field(event) {
+        const k = event.key;
+        if (k === Qt.Key_Escape) {
+            typing = naming = false;
+            return true;
+        }
+        if (k === Qt.Key_Tab && typing) {
+            textStyle = textStyle === "sign" ? "burning" : "sign";
+            return true;
+        }
+        if (k === Qt.Key_Return || k === Qt.Key_Enter) {
+            if (typing) {
+                const rle = Catalogue.text(text, textStyle);
+                typing = false;
+                if (rle !== "")
+                    arm({ id: "", name: text, rle: rle });
+            } else {
+                const rle = Rinne.copy(selection.screen, selection.x, selection.y, selection.w, selection.h);
+                const id = rle !== "" ? Catalogue.saveYours(name, rle) : "";
+                naming = false;
+                readout("Rinne", id !== "" ? "saved to Yours" : "nothing to save");
+            }
+            return true;
+        }
+        if (k === Qt.Key_Backspace) {
+            if (typing)
+                text = text.slice(0, -1);
+            else
+                name = name.slice(0, -1);
+            return true;
+        }
+        if (event.text !== "" && event.text.charCodeAt(0) >= 32) {
+            if (typing)
+                text += event.text;
+            else
+                name += event.text;
+        }
+        return true;
+    }
+
+    // CTRL+V: the clipboard's text, if it is a pattern, armed (and kept in "Yours").
+    Process {
+        id: paste
+        command: ["wl-paste", "--no-newline"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const id = Catalogue.saveYours("Pasted", text);
+                if (id !== "")
+                    root.arm(Catalogue.pattern(id));
+                else
+                    root.readout("Rinne", "the clipboard holds no pattern");
+            }
+        }
+    }
+}

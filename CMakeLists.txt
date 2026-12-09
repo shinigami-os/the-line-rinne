@@ -60,7 +60,7 @@ target_compile_options(thelinerinne PRIVATE -Wall -Wextra)
 # The add-on's hooks (addon/addon.json names this module): its settings file, the shell object and the wallpaper. QML
 # over Quickshell, which only exists inside the shell, so apart from the engine's module: the probe and anything else
 # load TheLine.Rinne without Quickshell.
-set_source_files_properties(qml/RinneConfig.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/RinneConfig.qml qml/RinneEditor.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(thelinerinneaddon
     URI TheLine.Rinne.Addon
     VERSION 1.0
@@ -69,8 +69,11 @@ qt_add_qml_module(thelinerinneaddon
     IMPORT_PATH ${CMAKE_BINARY_DIR}
     QML_FILES
         qml/RinneConfig.qml
+        qml/RinneEditor.qml
         qml/RinneShell.qml
         qml/RinneWallpaper.qml
+        qml/RinneOverlay.qml
+        qml/Compass.qml
 )
 add_dependencies(thelinerinneaddon thelinerinne)
 

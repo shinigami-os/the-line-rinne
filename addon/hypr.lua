@@ -2,4 +2,5 @@
 -- description ("Group: what it does") puts them in the cheat sheet and the launcher.
 local bind = the_line_bind or function(combo, action, opts) hl.bind(combo, action, opts) end
 
+bind("SUPER+G", hl.dsp.global("the-line:rinneEditor"), { desc = "Rinne: open the editor" })
 bind("SUPER+SHIFT+G", hl.dsp.global("the-line:rinneToggle"), { desc = "Rinne: play / pause" })

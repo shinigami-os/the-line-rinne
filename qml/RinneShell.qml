@@ -14,7 +14,7 @@ Scope {
     property var shell
 
     // the world runs while it plays, the session is unlocked, and the battery allows it
-    readonly property bool running: RinneConfig.playing && !(shell?.locked ?? false)
+    readonly property bool running: RinneConfig.playing && !RinneEditor.holding && !(shell?.locked ?? false)
         && !(RinneConfig.battery === "pause" && (shell?.onBattery ?? false))
 
     function toggle() {
@@ -54,6 +54,7 @@ Scope {
     // The worlds stop when the last shell object holding them goes (the add-on let go of). The bindings restore nothing
     // when this one is destroyed: in a shell reload, the new one has already set them.
     Component.onCompleted: {
+        RinneEditor.shell = root.shell;
         Rinne.hold(root);
         Hyprland.refreshToplevels();
     }
@@ -74,6 +75,12 @@ Scope {
         onTriggered: Hyprland.refreshToplevels()
     }
 
+    GlobalShortcut {
+        appid: "the-line"
+        name: "rinneEditor"
+        description: "Rinne: open the editor"
+        onPressed: RinneEditor.toggle(Hyprland.focusedMonitor?.name ?? "")
+    }
     GlobalShortcut {
         appid: "the-line"
         name: "rinneToggle"
@@ -112,10 +119,56 @@ Scope {
         function save(): void {
             Rinne.save();
         }
+        function editor(): void {
+            RinneEditor.toggle(Hyprland.focusedMonitor?.name ?? "");
+        }
+        // the pattern picker in the middle of a screen
+        function compass(screen: string): void {
+            RinneEditor.compassOpen(screen, -1, -1);
+        }
     }
+
+    // The cheat sheet's "Rinne" tab: the editor's keys and the bare desktop's mouse.
+    readonly property var sheet: [{
+        name: "Rinne",
+        groups: [
+            { group: "Editor (Super+G)", rows: [
+                { keys: [["Left drag"]], text: "Draw (from a live cell: erase)" },
+                { keys: [["Shift", "Left drag"]], text: "Erase" },
+                { keys: [["Ctrl", "Left drag"]], text: "Select" },
+                { keys: [["Right held"], ["Right click"]], text: "The compass: pick a pattern" },
+                { keys: [["1 – 9"]], text: "Arm a favourite pattern" },
+                { keys: [["0"]], text: "Arm the last pattern again" },
+                { keys: [["Left click"]], text: "Stamp the armed pattern" },
+                { keys: [["R"], ["Shift", "R"], ["Scroll"]], text: "Turn it" },
+                { keys: [["F"], ["Middle click"]], text: "Flip it" },
+                { keys: [["Space"]], text: "Play / pause" },
+                { keys: [["N"], ["→"]], text: "One generation" },
+                { keys: [["+"], ["−"]], text: "Faster / slower" },
+                { keys: [["X"]], text: "A random soup under the pointer" },
+                { keys: [["T"]], text: "Type a text (Tab: sign or burning)" },
+                { keys: [["C"]], text: "Held 1 s: clear the world" },
+                { keys: [["Ctrl", "Z"], ["Ctrl", "Shift", "Z"]], text: "Undo / redo" },
+                { keys: [["Ctrl", "C"]], text: "Copy the selection as RLE" },
+                { keys: [["Ctrl", "V"]], text: "Arm the clipboard's RLE (kept in Yours)" },
+                { keys: [["Ctrl", "S"]], text: "Save the selection to Yours" },
+                { keys: [["Esc"]], text: "Drop the pattern or the selection; again: leave" }
+            ] },
+            { group: "On the bare desktop", rows: [
+                { keys: [["Left drag"]], text: "Draw (from a live cell: erase)" },
+                { keys: [["Right held"], ["Right click"]], text: "The compass: pick a pattern" },
+                { keys: [["Left click"]], text: "Stamp the armed pattern" },
+                { keys: [["Scroll"]], text: "Turn it" },
+                { keys: [["Middle click"]], text: "Flip it" },
+                { keys: [["Right click"]], text: "Drop it" }
+            ] }
+        ]
+    }]
 
     // The launcher's tools (`bind` is the key's description, so the launcher shows where the key is now).
     readonly property var tools: [
+        { id: "rinneEditor", name: "Rinne editor", about: "draw, stamp patterns, play step by step", bind: "Rinne: open the editor",
+          keywords: "game of life conway cells draw pattern edit", run: s => RinneEditor.toggle(s) },
         { id: "rinne", name: "Rinne", about: "the living wallpaper, playing or paused", bind: "Rinne: play / pause",
           keywords: "game of life conway cells wallpaper play pause", toggle: () => RinneConfig.playing, run: s => root.toggle() },
         { id: "rinneSoup", name: "Rinne: random soup", about: "the world filled again", keywords: "game of life random fill",

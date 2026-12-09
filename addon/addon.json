@@ -6,5 +6,6 @@
   "module": "TheLine.Rinne.Addon",
   "shell": "RinneShell",
   "wallpaper": { "component": "RinneWallpaper", "label": "Rinne", "thumbnail": "thumbnail.png" },
+  "overlay": "RinneOverlay",
   "hypr": "hypr.lua"
 }

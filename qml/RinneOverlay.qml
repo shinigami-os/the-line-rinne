@@ -1,0 +1,236 @@
+import QtQuick
+import TheLine.Rinne
+import TheLine.Ui
+
+// The editor on one screen (hook "overlay", on the line's surface, under the tiles): the world drawn opaque over the
+// windows, with its grid, the ghost of the armed pattern, the selection, and one line of hints. Every click of the
+// screen is the editor's while it is open here; the keyboard comes through the shell's one grab over its screens.
+//   left drag   draw (a drag that starts on a live cell erases); with SHIFT it erases, with CTRL it selects
+//   left click  with a pattern armed: stamp it (it stays armed)
+//   right       the compass: held, release on a pattern to arm it; clicked, it stays open and a click picks
+//   middle click flip the armed pattern    wheel  turn it
+// The compass also opens here from the bare desktop (RinneWallpaper's right button), over the windows.
+Item {
+    id: root
+
+    property var shell
+    property string screenName
+
+    readonly property bool here: RinneEditor.open && RinneEditor.screens.includes(screenName)
+    readonly property bool compassHere: RinneEditor.compass?.screen === screenName
+    // (not while the right button is held on the bare desktop: taking the clicks, or the keyboard through the shell's
+    // grab, would move the pointer here in the middle of the press, and its release would be lost)
+    readonly property bool heldOnDesktop: RinneEditor.compassHeld && RinneEditor.compassFromDesktop
+    readonly property bool wantsInput: here || (compassHere && !heldOnDesktop)
+    readonly property bool wantsKeys: here || (compassHere && !heldOnDesktop)
+    readonly property real cell: Rinne.cell
+    readonly property var pointerHere: RinneEditor.pointer?.screen === screenName ? RinneEditor.pointer : null
+
+    visible: here || compassHere
+
+    onHereChanged: if (here) keys.forceActiveFocus()
+    onCompassHereChanged: if (compassHere) keys.forceActiveFocus()
+
+    Connections {
+        target: root.shell ?? null
+
+        function onKeysLost() {
+            RinneEditor.close();
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.here
+        color: "#000000"
+    }
+
+    RinneView {
+        anchors.fill: parent
+        visible: root.here
+        screen: root.screenName
+        drawing: root.here
+        gap: Math.max(1, RinneConfig.gap)
+        grid: true
+        backgroundColor: "#000000"
+        aliveColor: RinneConfig.look.alive
+        bornColor: RinneConfig.look.born
+        trailColor: RinneConfig.look.trail
+        gridColor: RinneConfig.look.grid
+    }
+
+    // the cell under the pointer, when nothing is armed
+    Rectangle {
+        visible: root.pointerHere !== null && !RinneEditor.armed
+        readonly property point at: root.pointerHere ? Rinne.pointOf(root.screenName, root.pointerHere.x, root.pointerHere.y) : Qt.point(0, 0)
+        x: at.x
+        y: at.y
+        width: root.cell
+        height: root.cell
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.borderStrong
+    }
+
+    // the armed pattern, centred on the pointer's cell, where a click would stamp it
+    PatternImage {
+        visible: root.pointerHere !== null && RinneEditor.armed !== null
+        pattern: RinneEditor.armed?.rle ?? ""
+        symmetry: RinneEditor.symmetry
+        cell: root.cell
+        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
+        readonly property point at: root.pointerHere
+            ? Rinne.pointOf(root.screenName, root.pointerHere.x - Math.floor(cols / 2), root.pointerHere.y - Math.floor(rows / 2))
+            : Qt.point(0, 0)
+        x: at.x
+        y: at.y
+        width: cols * root.cell
+        height: rows * root.cell
+    }
+
+    // the selection
+    Rectangle {
+        readonly property var sel: RinneEditor.selection?.screen === root.screenName ? RinneEditor.selection : null
+        readonly property point at: sel ? Rinne.pointOf(root.screenName, sel.x, sel.y) : Qt.point(0, 0)
+        visible: sel !== null
+        x: at.x
+        y: at.y
+        width: (sel?.w ?? 0) * root.cell
+        height: (sel?.h ?? 0) * root.cell
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.accent
+    }
+
+    MouseArea {
+        id: mouse
+
+        property bool selecting: false
+        property point from
+
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        enabled: root.here || root.compassHere
+
+        function cellOf(m) {
+            return Rinne.cellAt(root.screenName, m.x, m.y);
+        }
+
+        onPositionChanged: m => {
+            if (root.compassHere) {
+                RinneEditor.compassPointer = Qt.point(m.x, m.y);
+                return;
+            }
+            const c = cellOf(m);
+            RinneEditor.pointer = { screen: root.screenName, x: c.x, y: c.y };
+            if (!(pressedButtons & Qt.LeftButton))
+                return;
+            if (selecting)
+                RinneEditor.selection = {
+                    screen: root.screenName, x: Math.min(from.x, c.x), y: Math.min(from.y, c.y),
+                    w: Math.abs(c.x - from.x) + 1, h: Math.abs(c.y - from.y) + 1
+                };
+            else if (!RinneEditor.armed)
+                RinneEditor.strokeTo(c.x, c.y);
+        }
+        onExited: if (RinneEditor.pointer?.screen === root.screenName) RinneEditor.pointer = null
+        onPressed: m => {
+            keys.forceActiveFocus();
+            if (root.compassHere) {
+                RinneEditor.compassPointer = Qt.point(m.x, m.y);
+                RinneEditor.compassPicked(compass.release());
+                return;
+            }
+            const c = cellOf(m);
+            if (m.button === Qt.RightButton) {
+                RinneEditor.compassOpen(root.screenName, m.x, m.y, true);
+            } else if (m.button === Qt.MiddleButton) {
+                if (RinneEditor.armed)
+                    RinneEditor.flip();
+            } else if (RinneEditor.armed) {
+                RinneEditor.stamp(root.screenName, c.x, c.y);
+            } else if (m.modifiers & Qt.ControlModifier) {
+                selecting = true;
+                from = c;
+                RinneEditor.selection = { screen: root.screenName, x: c.x, y: c.y, w: 1, h: 1 };
+            } else {
+                RinneEditor.selection = null;
+                RinneEditor.strokeStart(root.screenName, c.x, c.y, (m.modifiers & Qt.ShiftModifier) !== 0);
+            }
+        }
+        onReleased: m => {
+            if (m.button === Qt.RightButton) {
+                RinneEditor.compassUp();
+                return;
+            }
+            selecting = false;
+            RinneEditor.strokeEnd();
+        }
+        onWheel: w => {
+            if (root.compassHere)
+                compass.scroll(w.angleDelta.y > 0 ? -1 : 1);
+            else if (RinneEditor.armed)
+                RinneEditor.turn(w.angleDelta.y > 0 ? -1 : 1);
+        }
+    }
+
+    Connections {
+        target: RinneEditor
+
+        function onCompassRelease() {
+            if (root.compassHere)
+                RinneEditor.compassPicked(compass.release());
+        }
+    }
+
+    Compass {
+        id: compass
+        anchors.fill: parent
+        shown: root.compassHere
+        pointer: RinneEditor.compassPointer
+        cx: (RinneEditor.compass?.x ?? -1) < 0 ? width / 2 : RinneEditor.compass.x
+        cy: (RinneEditor.compass?.y ?? -1) < 0 ? height / 2 : RinneEditor.compass.y
+    }
+
+    Item {
+        id: keys
+        Keys.onPressed: event => event.accepted = RinneEditor.key(event, root.screenName)
+        Keys.onReleased: event => RinneEditor.keyUp(event)
+    }
+
+    // C held: a line fills under the hints for a second, then the world is cleared
+    Rectangle {
+        id: hold
+        x: hints.x
+        y: hints.y + hints.height + 6
+        height: 1
+        color: Theme.accent
+        width: 0
+        visible: root.here && RinneEditor.clearing && root.screenName === (RinneEditor.pointer?.screen ?? RinneEditor.keyScreen)
+
+        NumberAnimation on width {
+            running: hold.visible
+            from: 0
+            to: hints.width
+            duration: 1000
+            onFinished: if (RinneEditor.clearing) RinneEditor.cleared()
+        }
+    }
+
+    // One line of hints, bottom left, or the field being typed in.
+    Text {
+        id: hints
+        visible: root.here
+        x: 16
+        y: parent.height - 36
+        textFormat: Text.PlainText
+        font.family: Theme.fontMono
+        font.pixelSize: 11
+        color: RinneEditor.typing || RinneEditor.naming ? Theme.text : Theme.muted
+        text: RinneEditor.typing ? "› " + RinneEditor.text + "▏   " + RinneEditor.textStyle + " (Tab)   Enter arm   Esc"
+            : RinneEditor.naming ? "save as › " + RinneEditor.name + "▏   Enter save   Esc"
+            : RinneEditor.armed ? RinneEditor.armed.name + "   click stamp   R turn   F flip   Esc drop"
+            : "Rinne   " + (RinneEditor.seenPlaying ? "playing" : "paused") + "   Space play   N step   Right patterns   1-9 favourites   T text   Ctrl drag select   Ctrl+Z undo   Esc leave"
+    }
+}

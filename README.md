@@ -31,8 +31,9 @@ QML import path (restart the shell after each rebuild):
 
 Its settings are `~/.config/the-line/addons/rinne.json` (until the settings page exists, edit it by hand: the shell
 reads it again at once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
-`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp PATTERN SCREEN X Y>`,
-where PATTERN is a catalogue name or id ("Copperhead", "classics/glider") or an RLE text.
+`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp PATTERN SCREEN X Y|idleTest>`,
+where PATTERN is a catalogue name or id ("Copperhead", "classics/glider") or an RLE text. `idleTest` shows the idle
+corruption now, as if the dim came in 45 s (stay still: a movement ends it).
 
 Its keys: SUPER+G opens the editor, SUPER+SHIFT+G plays or pauses; the cheat sheet (SUPER+F1) has a "Rinne" tab with
 the editor's keys and the desktop's mouse. The patterns: `addon/patterns/<source>/index.json` and its RLE files (24

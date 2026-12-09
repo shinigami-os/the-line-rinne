@@ -6,11 +6,12 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-09):** P0 to P7 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
+**Status (2026-12-09):** P0 to P8 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
 shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass), the catalogue
-(the classics and 347 patterns from the Lexicon) and the settings (Add-ons, Kagemusha's page, Rinne's page). The
-compass's form and motion, the families and their order, and the settings pages wait for the owner's verdict (8.3,
-10, 11). Golly's pattern folders wait for the owner's licence check. Next: P8, the extras.
+(the classics and 347 patterns from the Lexicon), the settings (Add-ons, Kagemusha's page, Rinne's page; the owner
+likes the pages) and the extras (dashboard figures, notification gliders, the idle corruption). Waiting for the
+owner: the compass's form and motion (8.3), the families and their order (10), the corruption's timing and look
+(12.4), Golly's pattern folders (their licence). Next: P9, the release.
 
 ## Contents
 
@@ -267,7 +268,7 @@ Each hook: where it plugs into the-line, what Rinne gives it, and what happens w
 | launcher | `Tools.list` plus each shell object's `tools` | its tools | nothing |
 | cheat sheet | `Cheatsheet` tabs plus each shell object's `sheet` | a "Rinne" tab | nothing |
 | dashboard | a slot in `PerformancePanel.qml` | `RinneFigures` | nothing |
-| events | `Notifs` gets a new `signal shown(screen)`. (The idle monitor lives in the add-on.) | it listens | nothing |
+| events | the shell interface's `toastShown(screen)`, sent by the clock tile of the screen where a toast grows (not `Notifs`: the settings app shares `Addons.qml` and has no `Notifs`); `idleDim` and `idleLock` on the interface. (The idle monitor lives in the add-on.) | it listens | nothing |
 
 **Creating a hook's object.** The shell calls `Qt.createComponent(manifest.module, typeName)`, the Qt 6.5+ form that
 takes a module URI. A missing or broken module gives a component in the Error state: it is logged once, and the add-on
@@ -1020,8 +1021,8 @@ changes:
 - Screens: `RinneWorlds`, the link map (the shared world's box shaded `surface2`, as the page itself is `surface`).
 - Drawing: `RinneFavourites`, keys 1 to 9; Enter opens a field under the key that finds patterns by name.
 - Patterns: "Your patterns" opens the folder (made if missing), "In the compass" counts them by family.
-- Extras (notification gliders, the corruption) come with P8. The whole-device-pixel marks on the cell size are not
-  drawn (every size is whole at scale 1 on this laptop).
+- Extras: "Notification gliders" and "Idle corruption" (P8), both on by default. The whole-device-pixel marks on the
+  cell size are not drawn (every size is whole at scale 1 on this laptop).
 
 **Checked live** (the branch's settings app on HDMI-A-1's empty workspace, `QML_IMPORT_PATH` on this build): the
 Add-ons page with the three add-ons in their real state, the Rinne page and its values, the link map, the favourites
@@ -1106,6 +1107,44 @@ A toggle, on by default.
 - The lock covers it, and it stops.
 - A screen with a fullscreen window gets no corruption (the line's surface is unmapped there).
 
+### 12.5 As built (P8, 2026-12-09)
+
+**Figures** (`RinneFigures`, the manifest's `dashboard`; the-line's `PerformancePanel` loads each add-on's under the
+machine's). Per world: its screens (and "resting" when no screen draws it), the generation, the live cells, the
+generations a second really made, the last step's time, and each screen's frames a second. `Rinne.figures()` measures
+from one call to the next; `RinneView` counts its frames (`frameDrawn`, called while the GUI thread waits for the scene
+graph). Read on `Time.tick`, only while the dashboard is open. Seen live: generation 76,541, 1,133 cells, 9.9 gen/s,
+0.11 ms a step, 10 frames/s on HDMI-A-1.
+
+**Notification gliders.** The clock tile of each screen where a toast grows sends `toastShown(screen)` on the shell
+interface (every new toast, not only the first). RinneShell stamps the classic glider 2 px under the line at the
+screen's middle (up to 80 px to either side), heading down-left or down-right at random, only into a world that plays.
+Seen live: it came out under the toast's edge and hit the debris next to it.
+
+**The idle corruption.**
+- `RinneView.masked` and the shader's mask: one byte per cell of the screen, 0 nothing (fully transparent, blending on
+  for that view only), 1 the cell, 2 .. 9 the cell some cells away (eight fixed tears, mostly sideways). Every other
+  view gets a 1 x 1 mask of 1: no cost, the same pixels. A masked view whose mask does not fit its cells shows none of
+  them. The mask lives on the CPU side (`setBlock`, `clearMask`) and goes up by rectangles.
+- RinneShell: an `IdleMonitor` (`respectInhibitors`) with `idleDim * 60 - 45` s (or `idleLock`, without a dim; off when
+  neither comes, or at 45 s or less) starts it (`RinneEditor.corruptStart`); its end of idleness stops it with the
+  unwinding; 45 s in, the dim: the picture freezes (`corruptFrozen`); the lock ends it at once.
+- RinneOverlay, on each Rinne screen, under everything else: every 100 ms, blocks of 4 to 48 by 1 to 6 cells (one in
+  ten a tear) until the cells really covered reach 0.7 x (t / 45)^3 of the screen (a byte per cell counts them, at most
+  60 blocks a tick); input: the blocks go, the last first, all in 250 ms (at once with reduced motion, or when the lock
+  or the editor comes). Its input mask does not change.
+- IPC `idleTest`: the corruption now, as if the dim came in 45 s: once still for a second, a movement ends it, and it
+  ends by itself 5 s after the freeze.
+- Checked live over a terminal on HDMI-A-1: a few strips at 20 s, more at 35 s, most of the screen at 43 s, gone after.
+  The look (black blocks on a dark terminal read faintly) and the timing wait for the owner.
+
+**Bugs met on the way.** The overlay was visible only when its corruption view was, and an item's `visible` reads
+false while its parent is hidden: neither ever showed (now the block count decides). A first test window went to
+workspace 9, which was DP-2's hidden one after a reboot (HDMI-A-1 showed 7).
+
+**Not checked:** the real idle path (an `IdleMonitor` timeout before the hypridle dim: only the test path ran), the
+freeze at the dim, the lock ending it, reduced motion, tears seen up close, a toast on a screen with its own world.
+
 ## 13. Configuration
 
 **In The Line's `config.json`** (the wallpaper choice stays where it is today):
@@ -1173,8 +1212,8 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P4** worlds and gates. **Done 2026-12-08.** | Linked worlds over all three screens, the per-screen gates ("when it plays"), own worlds, battery (P3), saving and restoring the world in place, the first world, settled detection and Add life; DPMS needs no gate (7). ctest: 59 test functions. | Checked live (section 7, "As built"): the crossings, covered screens at 0 commits, the lock, Add life, the first world. |
 | **P5** interaction. **Done 2026-12-09.** | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. Also: the catalogue's first source (24 hand-written classics, each checked by a test: period, speed, growth, death), the Kira patterns and "Yours" (`~/.local/share/the-line/rinne/yours`), pattern thumbnails, the overlay hook with one focus grab over the editor's screens, and The Line's desktop focus fix (main). ctest: 6 suites. | the compass's form and motion, live (waiting) |
 | **P6** catalogue. **Done 2026-12-09.** | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. As built: section 10. The favourites' picker is the Rinne page's (P7). ctest: 6 suites, 381 catalogue checks (every pattern of every source run against its index). | the families and their order (waiting) |
-| **P7** settings. **Done 2026-12-09** (the-line branch `rinne`). | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. As built: 11.2b. | the pages (waiting) |
-| **P8** extras | Dashboard figures, notification gliders, the idle corruption. | the corruption's timing and look, live |
+| **P7** settings. **Done 2026-12-09** (the-line branch `rinne`). | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. As built: 11.2b. | the pages: liked (2026-12-09) |
+| **P8** extras. **Done 2026-12-09.** | Dashboard figures, notification gliders, the idle corruption. As built: 12.5. | the corruption's timing and look, live (waiting; `ipc call rinne idleTest`) |
 | **P9** release | The `kira-the-line-rinne` recipe, `kira-the-line`'s dependencies, READMEs, notes, the kira-docs proposal. | the user's checklist (repo creation, push, release) |
 
 ## 16. Tests

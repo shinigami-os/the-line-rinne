@@ -6,11 +6,11 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-09):** P0 to P6 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
-shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass) and the
-catalogue (the classics and 347 patterns from the Lexicon). The compass's form and motion, and the families and their
-order, wait for the owner's verdict (8.3, 10). Golly's pattern folders wait for the owner's licence check. Next: P7,
-the settings.
+**Status (2026-12-09):** P0 to P7 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
+shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass), the catalogue
+(the classics and 347 patterns from the Lexicon) and the settings (Add-ons, Kagemusha's page, Rinne's page). The
+compass's form and motion, the families and their order, and the settings pages wait for the owner's verdict (8.3,
+10, 11). Golly's pattern folders wait for the owner's licence check. Next: P8, the extras.
 
 ## Contents
 
@@ -247,7 +247,7 @@ Manifest, `addon.json`:
   "shell": "RinneShell",
   "wallpaper": { "component": "RinneWallpaper", "label": "Rinne", "thumbnail": "thumbnail.png" },
   "overlay": "RinneOverlay",
-  "settings": { "page": "RinnePage", "keywords": "life conway game cells glider pattern wallpaper" },
+  "settings": { "object": "RinneSettings", "keywords": "rinne life conway game of life cells glider pattern wallpaper" },
   "dashboard": "RinneFigures",
   "hypr": "hypr.lua"
 }
@@ -262,7 +262,7 @@ Each hook: where it plugs into the-line, what Rinne gives it, and what happens w
 | wallpaper | `addon:<id>` is a fourth kind in `Config.wallpaperKind`; `Wallpaper.qml` loads its component; a "Living" lane in both pickers; `WallpaperPreview` shows it live | `RinneWallpaper`, thumbnail | the value resolves to the screen's previous picture (`wallpaperPrevious`) or the default one; the config keeps `addon:rinne`, so a reinstall brings it back |
 | still | `LockBackdrop.qml` | `RinneWallpaper { still: true }` | picture fallback |
 | overlay | `TheLine.qml` `content`, between the wallpaper preview and the tiles. Its `wantsKeys` joins `dialogHere` (the focus grab). Its `wantsInput` selects `fullMask`. | `RinneOverlay` | nothing |
-| settings | the Add-ons section; a hidden section per add-on; declarative rows with `source: "addon:rinne"`; custom rows from the module | rows, `RinnePage` | listed as not installed |
+| settings | the Add-ons section; a hidden section per add-on; rows with `source: "addon:rinne"` read and written through the add-on's settings object; custom rows (kind `addon`, a `component` of the module) | `RinneSettings`: its `rows` and the values they use | listed as not installed |
 | keys | `hyprland.lua` loads each add-on's `hypr.lua` with `pcall`. `bind()` is exposed as `the_line_bind`, so Settings > Shortcuts can move add-on keys too. | `hypr.lua` | no binds; the cheat sheet is unchanged |
 | launcher | `Tools.list` plus each shell object's `tools` | its tools | nothing |
 | cheat sheet | `Cheatsheet` tabs plus each shell object's `sheet` | a "Rinne" tab | nothing |
@@ -985,6 +985,54 @@ Methuselahs go from the shortest life (diehard, 130) to the longest (rabbits, 17
 | Extras | notification gliders; idle corruption |
 | Patterns | open my patterns folder; how many patterns there are, by family |
 
+### 11.2b As built (P7, 2026-12-09)
+
+**In the-line (branch `rinne`).**
+- `SettingsSections` (shared with the launcher) has "Add-ons" on the spine, and `hidden` sections: Kagemusha's, and one
+  per add-on whose manifest has `settings` (`addon:<id>`). A hidden section hangs from its parent's tick; its title
+  carries "16 · Add-ons"; Esc goes back to its row on the Add-ons page. Both searches (the app's, the launcher's) find it.
+- `settings/services/AddonStore.qml`: the known add-ons (Rinne, Kagemusha, Kokuin, with their packages and repos),
+  installed or not (`flux list`, the commands `kage` / `kokuin`, or a manifest), the version (flux's, or "your copy" for
+  an add-on in the user's folder), and installing or removing through `pkexec the-line-settings-helper addon
+  install|remove <id>`: flux's last line shows on the page while it works. Removing an add-on the shell runs sends
+  `addonUnload` first; after either, `addonRefresh`.
+- The helper maps the id to packages itself (`rinne` kira-the-line-rinne, `kagemusha` kira-kagemusha, `kokuin`
+  kira-kokuin then kira-kokuin-cli), refuses anything else before touching flux, and says so when there is no flux.
+  The polkit message names add-ons.
+- `AddonEntry.qml`: a row per add-on: installed or not, its version; Open (its page, or Kokuin's app through its
+  desktop entry), Install, Remove (asked twice). Enter does the first, Delete removes. Without flux: the packages and
+  the repo's link.
+- Kagemusha's page: the decoy's size (moved from Displays) and the screen it shows on (it used the screen picked in
+  Displays); its errors show on its page (`Kage.error`).
+- `Addons.type(id, name)` loads any type of an add-on's module (the hooks use it); `settingsOf(id)` makes the settings
+  object once in the settings app, with `shell`; `shell.showWallpaper(id, screen, on)` puts an add-on's wallpaper on a
+  screen or gives the screen back its picture (`Accent.setWallpaper`, so `wallpaperPrevious` is kept).
+- `SettingRow` loads a row of kind `addon` from the add-on's module; `SectionPage` keeps in view what opens under a
+  tall row's cursor (`cursorH`).
+
+**In the add-on.** `RinneSettings` (the manifest's `settings.object`): every value forwarded to RinneConfig (so the
+defaults live in one place and the shell, which watches the file, follows at once), and the rows of 11.2 with these
+changes:
+- Wallpaper: "On which screens" is `RinneScreens` (every screen, then each one; off gives back its picture).
+- World: the cell size is a row of stops (4, 5, 6, 8, 10, 12, 16, 20, 24, 32 px; a new size starts the world again,
+  so no slider sweeping through them); the rule is five named rules (Life, HighLife, Day & Night, Morley, 2x2) plus
+  "Any rule" typed by hand (checked as B.../S...).
+- Screens: `RinneWorlds`, the link map (the shared world's box shaded `surface2`, as the page itself is `surface`).
+- Drawing: `RinneFavourites`, keys 1 to 9; Enter opens a field under the key that finds patterns by name.
+- Patterns: "Your patterns" opens the folder (made if missing), "In the compass" counts them by family.
+- Extras (notification gliders, the corruption) come with P8. The whole-device-pixel marks on the cell size are not
+  drawn (every size is whole at scale 1 on this laptop).
+
+**Checked live** (the branch's settings app on HDMI-A-1's empty workspace, `QML_IMPORT_PATH` on this build): the
+Add-ons page with the three add-ons in their real state, the Rinne page and its values, the link map, the favourites
+picker (key 1 set to Copperhead and back; the config file it made was removed after, as it did not exist before),
+Esc back to the Add-ons row, the search finding Rinne, the Kagemusha page. **Not checked:** Install and Remove (they
+install packages for real, and `kira-the-line-rinne` does not exist before P9), Open on Kokuin, the link map's clicks,
+"On which screens" turning a screen on or off.
+
+**Left for the merge (P9).** `kira-kagemusha` leaves `kira-the-line`'s hard dependencies when the branch is merged
+(the page that installs it lives on the branch).
+
 ### 11.3 The wallpaper pickers
 
 - A third lane, "Living", in SUPER+T, and a tile in Settings > Appearance > Wallpaper, both showing the add-on's
@@ -1124,7 +1172,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P4** worlds and gates. **Done 2026-12-08.** | Linked worlds over all three screens, the per-screen gates ("when it plays"), own worlds, battery (P3), saving and restoring the world in place, the first world, settled detection and Add life; DPMS needs no gate (7). ctest: 59 test functions. | Checked live (section 7, "As built"): the crossings, covered screens at 0 commits, the lock, Add life, the first world. |
 | **P5** interaction. **Done 2026-12-09.** | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. Also: the catalogue's first source (24 hand-written classics, each checked by a test: period, speed, growth, death), the Kira patterns and "Yours" (`~/.local/share/the-line/rinne/yours`), pattern thumbnails, the overlay hook with one focus grab over the editor's screens, and The Line's desktop focus fix (main). ctest: 6 suites. | the compass's form and motion, live (waiting) |
 | **P6** catalogue. **Done 2026-12-09.** | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. As built: section 10. The favourites' picker is the Rinne page's (P7). ctest: 6 suites, 381 catalogue checks (every pattern of every source run against its index). | the families and their order (waiting) |
-| **P7** settings | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. | the pages |
+| **P7** settings. **Done 2026-12-09** (the-line branch `rinne`). | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. As built: 11.2b. | the pages (waiting) |
 | **P8** extras | Dashboard figures, notification gliders, the idle corruption. | the corruption's timing and look, live |
 | **P9** release | The `kira-the-line-rinne` recipe, `kira-the-line`'s dependencies, READMEs, notes, the kira-docs proposal. | the user's checklist (repo creation, push, release) |
 

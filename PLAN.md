@@ -6,9 +6,11 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-09):** P0 to P5 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
-shell hooks, linked worlds and gates, and the interaction (the editor, drawing on the desktop, the compass). The
-compass's form and motion wait for the owner's verdict (8.3). Next: P6, the catalogue (the Lexicon).
+**Status (2026-12-09):** P0 to P6 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
+shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass) and the
+catalogue (the classics and 347 patterns from the Lexicon). The compass's form and motion, and the families and their
+order, wait for the owner's verdict (8.3, 10). Golly's pattern folders wait for the owner's licence check. Next: P7,
+the settings.
 
 ## Contents
 
@@ -702,7 +704,11 @@ P5): its look can change without touching the wiring.
   keyboard grab meanwhile (taking them moved the pointer to the overlay mid-press, and the release was lost).
 - `track()` runs after the pointer's bindings have caught up (`Qt.callLater`): read in the change handler itself,
   `family` was still the previous one.
-- Families with no pattern yet say "none yet" (puffers and growth, until P6).
+- A family with no pattern says "none yet" (since P6 every family has some under B3/S23; another rule can empty them).
+- P6 (2026-12-09), for families of a few hundred patterns: only the slots in view and one on each side are built; the
+  ruler's title says which ones show ("1–8 of 193"); the slide speeds up the longer the pointer rests (260, then 130,
+  then 60 ms a pattern) and stops while the pointer is off the screen; a sub-group's label also shows over the first
+  slot shown; the emblem is the family's first classic (else its first pattern), shrunk to fit its box.
 
 ### 8.4 Favourites, launcher, IPC, cheat sheet
 
@@ -731,7 +737,8 @@ the owner on 2026-12-08):
 **IPC**, target `rinne`:
 - `play`, `pause`, `toggle`, `step`, `clear`, `random`, `editor`;
 - `speed(n)`;
-- `stamp(pattern, screen, x, y)` (P4: an RLE text, `\n` for a new line; P6 adds catalogue names), `save()`;
+- `stamp(pattern, screen, x, y)`: a catalogue id or name, any case ("classics/glider", "Copperhead"), else an RLE text
+  (`\n` for a new line); `save()`;
 - `figures()`.
 
 **Cheat sheet.** A "Rinne" tab with the editor's keys and the bare desktop's mouse actions.
@@ -848,7 +855,7 @@ Checked on 2026-12-07, the Lexicon corrected on 2026-12-08.
 |---|---|---|
 | The classics (glider, blinker, block, the small spaceships, ...) | Mathematical facts, written here by hand. | Bundled. |
 | **Kira patterns** ("Kira Linux", "The Line", the real line) | Ours, GPL-3.0-or-later like the code. | Built from the Kira font when the catalogue loads (no files). |
-| **The Life Lexicon**, Release 29, 2018 July 2 (compiled 1997 to 2006 by Stephen A. Silver, updated in 2016-18 by Dave Greene and David Bell; the copy Golly 3.3 ships, `Help/Lexicon/lex.htm`) | "This lexicon is copyright (C) Stephen Silver, 1997-2018. It may be freely copied, modified and distributed under the terms of the Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0), as long as due credit is given." (Debian's `debian/copyright` for golly still quotes an older, looser sentence: the page itself wins.) Each entry has a name, a description that says what it is (p2, c/4, ...) and an ASCII picture. | **The main source.** `tools/import-patterns.py` turns it into RLE files in `patterns/lexicon/`, which keeps CC BY-SA 3.0: its own LICENSE file, the credit in the README and in each file's `#C` lines. CC BY-SA 3.0 cannot become GPL, so those files never mix into the code; the program only reads them. |
+| **The Life Lexicon**, Release 29, 2018 July 2 (compiled 1997 to 2006 by Stephen A. Silver, updated in 2016-18 by Dave Greene and David Bell; the copy Golly 3.3 ships, `Help/Lexicon/lex.htm`) | "This lexicon is copyright (C) Stephen Silver, 1997-2018. It may be freely copied, modified and distributed under the terms of the Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0), as long as due credit is given." (Debian's `debian/copyright` for golly still quotes an older, looser sentence: the page itself wins.) Each entry has a name, a description that says what it is (p2, c/4, ...) and an ASCII picture. | **The main source.** `tools/import-patterns.py` turns it into RLE files in `addon/patterns/lexicon/`, which keeps CC BY-SA 3.0: its own LICENSE file, the credit in the README and in each file's `#C` lines. CC BY-SA 3.0 cannot become GPL, so those files never mix into the code; the program only reads them. |
 | **Golly's `Patterns/Life`** (Golly is GPL-2.0-or-later). Folders: Breeders, Guns, Methuselahs, Miscellaneous, Oscillators, Puffers, Rakes, Signal-Circuitry, Spaceships, Still-Lifes, Syntheses, Bounded-Grids; about 90 files in the eight main ones. | No licence is written for the pattern files themselves, only thanks to their authors "who allowed us to distribute" them. | Only after the owner checks (or asks the Golly team). |
 | **LifeWiki's pattern collection** (2,200+ RLE files, according to a third-party package) | Unknown: conwaylife.com refused automated reading. | Not bundled. If its terms allow, a later "Get LifeWiki's patterns" button downloads it into the user's own folder, so nothing is redistributed. |
 
@@ -869,8 +876,44 @@ Checked on 2026-12-07, the Lexicon corrected on 2026-12-08.
 
 - Only the patterns of the current rule are listed.
 - A pattern bigger than the world is shown dimmed, with its size.
-- "Yours" is `~/.local/share/the-line/rinne/patterns/`. Any `.rle` or plaintext `.cells` file works there, so files
+- "Yours" is `~/.local/share/the-line/rinne/yours/`. Any `.rle` or plaintext `.cells` file works there, so files
   from Golly and LifeWiki work too. CTRL+S and CTRL+V in the editor save there.
+
+### As built (P6, 2026-12-09)
+
+**The import.** `tools/import-patterns.py <Golly's Help/Lexicon> [addon/patterns/lexicon]`, run by hand, its output
+committed. The Lexicon came from Golly 4.3's source tarball (conwaylife.com answers scripts with 403); its pages are
+`lex_a.htm` to `lex_z.htm` and `lex_1.htm`. Of 1380 entries, 685 have a picture; 347 are kept:
+
+| Family | Kept | | Family | Kept |
+|---|---|---|---|---|
+| Spaceships | 40 | | Methuselahs | 13 |
+| Guns | 25 | | Still lifes & eaters | 66 |
+| Puffers & rakes | 11 | | Oscillators & reflectors | 188 |
+| Growth | 4 | | | |
+
+- **Family.** From the tag ("p2", "c/4 orthogonally, p4", "stabilizes at time 148"), the name and the first sentence
+  only: later sentences talk about other patterns ("See converter", "a glider synthesis was found"), and read whole
+  they sent Gosper's gun to growth and dropped the copperhead. Entries about agar, wicks, fuses, conduits, converters,
+  reactions, syntheses or predecessors, and pictures with marks of their own, are left out (291 have no family).
+- **Checked by simulation** before it is written: a still life or oscillator comes back at exactly its period, a
+  spaceship comes back moved, a gun, puffer or growth pattern grows, a methuselah lives. 20 fail and are left out: the
+  bumpers and bouncers (their picture holds the glider they reflect), the fuses, PPS, slide and switchable guns.
+  Longer checks (a period over 600, more than 3000 cells) are trusted: 4 guns (p184 to p690).
+- **Once.** An entry that is a classic, or an earlier entry, in any phase, turned or mirrored, is left out (24: the
+  classics). The test `noPatternTwice` checks the whole catalogue.
+- Each file: `#N` the name, `#C` the first sentence (cut at a word past 200 characters), `#C` the credit; `index.json`
+  holds the family, group, speed, period, lifespan and the check; `LICENSE` the CC BY-SA 3.0 notice.
+
+**The catalogue.** Sorted as the table above says, an unknown speed, period or lifespan last; the speed comes from
+the group ("c/4", "2c/5", "(2,1)c/6") and the period from the check or the group ("p30") when the index has none.
+Methuselahs go from the shortest life (diehard, 130) to the longest (rabbits, 17,331; the ark, 736,692).
+- **Rule.** `Catalogue.rule` follows `Rinne.rule`. A file that states no rule is B3/S23; "23/3" is read as B3/S23; a
+  rule that is not life-like matches no world. The Kira patterns go with any rule. `pattern()` finds any pattern,
+  whatever its rule.
+- **Too big.** The compass dims a pattern that fits the world (`Rinne.worldSize(screen)`) neither way round, and shows
+  its size. Nothing in the catalogue is over 100 x 240 cells, so at 8 px cells nothing dims.
+- **Yours** lists `.rle` and `.cells` files, newest first, after the Kira patterns.
 
 ### The Kira patterns
 
@@ -1078,7 +1121,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P3** shell hooks. **Done 2026-12-08** (the-line branch `rinne`). | In the-line: `Addons.qml` (discovery, the `shell` interface, shell objects, `hypr/addons.lua`), the wallpaper kind `addon:<id>` and its previous picture, the lock still, Kira violet as the accent, the "Living" lane in both pickers and the live preview, the clock tile's readout, IPC `addonRefresh` / `addonUnload`, the launcher's add-on tools. In the add-on: `RinneConfig`, `RinneShell` (play / pause, its key, IPC `rinne`, tools) and `RinneWallpaper`, in the module `TheLine.Rinne.Addon`. The overlay, cheat sheet, settings and dashboard hooks come with their first users (P5, P7, P8). | Checked live on HDMI-A-1: the shell without the add-on is unchanged; with it, Rinne runs there alone (picked in SUPER+T, its live preview first); removing the user-folder link and refreshing falls back to the picture, and the worlds stop; putting it back brings Rinne back. |
 | **P4** worlds and gates. **Done 2026-12-08.** | Linked worlds over all three screens, the per-screen gates ("when it plays"), own worlds, battery (P3), saving and restoring the world in place, the first world, settled detection and Add life; DPMS needs no gate (7). ctest: 59 test functions. | Checked live (section 7, "As built"): the crossings, covered screens at 0 commits, the lock, Add life, the first world. |
 | **P5** interaction. **Done 2026-12-09.** | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. Also: the catalogue's first source (24 hand-written classics, each checked by a test: period, speed, growth, death), the Kira patterns and "Yours" (`~/.local/share/the-line/rinne/yours`), pattern thumbnails, the overlay hook with one focus grab over the editor's screens, and The Line's desktop focus fix (main). ctest: 6 suites. | the compass's form and motion, live (waiting) |
-| **P6** catalogue | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. | the families and their order |
+| **P6** catalogue. **Done 2026-12-09.** | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. As built: section 10. The favourites' picker is the Rinne page's (P7). ctest: 6 suites, 381 catalogue checks (every pattern of every source run against its index). | the families and their order (waiting) |
 | **P7** settings | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. | the pages |
 | **P8** extras | Dashboard figures, notification gliders, the idle corruption. | the corruption's timing and look, live |
 | **P9** release | The `kira-the-line-rinne` recipe, `kira-the-line`'s dependencies, READMEs, notes, the kira-docs proposal. | the user's checklist (repo creation, push, release) |

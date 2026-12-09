@@ -5,9 +5,9 @@ Conway's Game of Life as a living wallpaper. One world runs across linked screen
 the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
 than a video wallpaper.
 
-Work in progress: the engine, the drawing, the shell's hooks, linked worlds and the editor are done (The Line's side is
-on its branch `rinne`); the full pattern catalogue (the Lexicon) and the settings page follow. `PLAN.md` has the whole plan, every decision and the measured
-numbers.
+Work in progress: the engine, the drawing, the shell's hooks, linked worlds, the editor and the pattern catalogue are
+done (The Line's side is on its branch `rinne`); the settings page follows. `PLAN.md` has the whole plan, every decision
+and the measured numbers.
 
 ## Build
 
@@ -31,11 +31,14 @@ QML import path (restart the shell after each rebuild):
 
 Its settings are `~/.config/the-line/addons/rinne.json` (until the settings page exists, edit it by hand: the shell
 reads it again at once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
-`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp RLE SCREEN X Y>`.
+`qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp PATTERN SCREEN X Y>`,
+where PATTERN is a catalogue name or id ("Copperhead", "classics/glider") or an RLE text.
 
 Its keys: SUPER+G opens the editor, SUPER+SHIFT+G plays or pauses; the cheat sheet (SUPER+F1) has a "Rinne" tab with
-the editor's keys and the desktop's mouse. The patterns: `addon/patterns/<source>/index.json` and its RLE files (the
-classics now, the Lexicon next), the Kira patterns built from the font, and yours in `~/.local/share/the-line/rinne/yours`.
+the editor's keys and the desktop's mouse. The patterns: `addon/patterns/<source>/index.json` and its RLE files (24
+classics written by hand, and 347 patterns from the Lexicon), the Kira patterns built from the font, and yours (`.rle`
+or `.cells`) in `~/.local/share/the-line/rinne/yours`. `tools/import-patterns.py` makes `addon/patterns/lexicon/` from
+the copy of the Lexicon in Golly's source (`Help/Lexicon`); it is run by hand and its output committed.
 
 ## Tests
 
@@ -64,11 +67,12 @@ H the keys, Q quit. `--density 0` starts with an empty world.
 - **The Life Lexicon**, Release 29, compiled by Stephen A. Silver (1997 to 2006), updated by Dave Greene and David Bell
   (2016 to 2018), is where the named patterns come from. It is © Stephen Silver, 1997-2018, and "may be freely copied,
   modified and distributed under the terms of the Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA
-  3.0), as long as due credit is given". The patterns taken from it live in `patterns/lexicon/` under that same licence
-  (its own `LICENSE` file there), apart from the code. The Lexicon: <https://conwaylife.com/ref/lexicon/lex.htm>.
+  3.0), as long as due credit is given". The patterns taken from it live in `addon/patterns/lexicon/` under that same
+  licence (its own `LICENSE` file there, the credit in each file), apart from the code. The Lexicon:
+  <https://conwaylife.com/ref/lexicon/lex.htm>.
 - The Game of Life is John Horton Conway's (1970).
 
 ## Licence
 
 The code, and the Kira patterns drawn with Rinne's own font, are GPL-3.0-or-later (`LICENSE`). The patterns in
-`patterns/lexicon/` are CC BY-SA 3.0.
+`addon/patterns/lexicon/` are CC BY-SA 3.0.

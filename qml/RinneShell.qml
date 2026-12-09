@@ -49,6 +49,8 @@ Scope {
     Binding { target: Rinne; property: "settled"; restoreMode: Binding.RestoreNone; value: RinneConfig.settled }
     Binding { target: Rinne; property: "settledDelay"; restoreMode: Binding.RestoreNone; value: Math.max(10, Math.min(120, RinneConfig.settledDelay)) }
     Binding { target: Rinne; property: "primaryScreen"; restoreMode: Binding.RestoreNone; value: root.shell?.primaryScreen ?? "" }
+    // the compass lists the patterns of the world's rule
+    Binding { target: Catalogue; property: "rule"; restoreMode: Binding.RestoreNone; value: Rinne.rule }
     Binding { target: Rinne; property: "stateDir"; restoreMode: Binding.RestoreNone; value: Quickshell.env("HOME") + "/.cache/the-line/rinne" }
 
     // The worlds stop when the last shell object holding them goes (the add-on let go of). The bindings restore nothing
@@ -113,8 +115,10 @@ Scope {
             root.setSpeed(n);
         }
         // a pattern (RLE, "\n" for a new line) added to a screen's world, its top-left at that screen's cell (x, y)
+        // `pattern`: a catalogue id or name ("classics/glider", "Copperhead"), or an RLE text (\n for a new line)
         function stamp(pattern: string, screen: string, x: int, y: int): bool {
-            return Rinne.stamp(pattern.replace(/\\n/g, "\n"), screen, x, y);
+            const known = Catalogue.pattern(pattern);
+            return Rinne.stamp(known.rle ?? pattern.replace(/\\n/g, "\n"), screen, x, y);
         }
         function save(): void {
             Rinne.save();

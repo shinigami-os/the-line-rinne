@@ -71,8 +71,8 @@ QSGNode *PatternImage::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     u.trail = 0;
     u.cell[0] = u.cell[1] = float(cell);
     u.gap[0] = u.gap[1] = float(cell >= 4 ? 1.0 / dpr : 0.0);
-    u.offset[0] = float(m_cell > 0 ? 0 : std::round((width() - cell * m_cells.width) / 2));
-    u.offset[1] = float(m_cell > 0 ? 0 : std::round((height() - cell * m_cells.height) / 2));
+    u.offset[0] = float(std::round((width() - cell * m_cells.width) / 2));
+    u.offset[1] = float(std::round((height() - cell * m_cells.height) / 2));
     u.cells[0] = float(m_cells.width);
     u.cells[1] = float(m_cells.height);
     const float a = float(m_color.alphaF());

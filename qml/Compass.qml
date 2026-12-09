@@ -3,17 +3,21 @@ import TheLine.Rinne
 import TheLine.Ui
 
 // The pattern picker. A hairline square around the point it opens at, the eight families on its corners and edge
-// midpoints (north first, clockwise: Catalogue.families), each with a 1 px spoke, its emblem (its first pattern, in 2 px
-// cells) and its name. Inside the square the pointer's direction picks a family (beyond a 16 px dead zone); pushing out
+// midpoints (north first, clockwise: Catalogue.families), each with a 1 px spoke, its emblem (its first classic, else its
+// first pattern, in 2 px cells at most) and its name. Inside the square the pointer's direction picks a family (beyond a 16 px dead zone); pushing out
 // of the square, or resting 250 ms, draws its ruler. Every ruler lies outside the square, so the pointer reaches it
 // without crossing the square: east and west run outward from their point, the corners outward from theirs, north and
 // south hang above and below the square from a short stem. The patterns hang under the line on ticks, the accent marker
 // over the one under the pointer, the sub-groups ("p2", "c/4") marked where they start; the line is as long as its
-// patterns, and carries the family's name over its start. While a ruler is out the families' names and emblems step
-// back (the spokes stay, the chosen one lit). Back inside the square, or resting 250 ms on another family outside,
-// changes the family.
+// patterns, and carries the family's name over its start (and which of them show, when not all do). A pattern bigger
+// than the world (`world`, either way round) is dimmed, with its size. Only the slots in view, and one on each side,
+// are built: a family holds a few hundred patterns. While a ruler is out the families' names and emblems step back (the
+// spokes stay, the chosen one lit). Back inside the square, or resting 250 ms on another family outside, changes the
+// family.
 // Only The Line's forms: hairlines, square ends, the accent marker; no circle, no rounded corner.
 //   pointer   where the pointer is (item px); the owner moves it
+//   world     the size of the world in cells (0 x 0: unknown)
+//   hovered   the pointer is on this screen (off it, `pointer` stays where it left, and the ruler stops sliding)
 //   release() the pattern under the marker, or null (the dead zone, off the ruler)
 Item {
     id: root
@@ -21,6 +25,8 @@ Item {
     property real cx
     property real cy
     property point pointer
+    property size world: Qt.size(0, 0)
+    property bool hovered: true
     property bool shown: false
 
     readonly property int size: Theme.u(192)
@@ -128,18 +134,28 @@ Item {
     }
     onRulerFamilyChanged: {
         first = 0;
-        if (rulerFamily >= 0)
+        hung = 0;
+        hanging.stop();
+        if (rulerFamily >= 0) {
             draw.restart();
+            hangAfter.restart();
+        }
     }
 
-    // The pointer resting on the last slot shown (or the first, with more before it): the ruler slides along.
+    // The pointer resting on the last slot shown (or the first, with more before it): the ruler slides along, faster
+    // the longer it rests.
     Timer {
         readonly property int way: root.slot >= root.room - 1 && root.first + root.room < root.patterns.length ? 1
             : root.slot === 0 && root.first > 0 && root.along < root.pitch / 3 ? -1 : 0
-        running: root.shown && root.onRuler && way !== 0
-        interval: Anim.reduce ? 120 : 260
+        property int steps: 0
+        running: root.shown && root.hovered && root.onRuler && way !== 0
+        interval: Anim.reduce ? 120 : steps < 3 ? 260 : steps < 10 ? 130 : 60
         repeat: true
-        onTriggered: root.scroll(way)
+        onRunningChanged: steps = 0
+        onTriggered: {
+            root.scroll(way);
+            ++steps;
+        }
     }
 
     visible: shown || opacity > 0
@@ -194,7 +210,7 @@ Item {
             readonly property real length: root.half * Math.hypot(dir[0], dir[1])
             readonly property real px: root.ox + dir[0] * root.half
             readonly property real py: root.oy + dir[1] * root.half
-            readonly property var emblem: modelData.patterns[0] ?? null
+            readonly property var emblem: modelData.patterns.find(p => p.id.startsWith("classics/")) ?? modelData.patterns[0] ?? null
 
             // arrives after the spokes, one family after another round the compass
             property bool arrived: false
@@ -252,7 +268,7 @@ Item {
                     y: point.py + point.dir[1] * Theme.u(22) - box / 2
                     width: box
                     height: box
-                    cell: 2
+                    cell: Math.min(2, box / Math.max(1, cols, rows))
                     pattern: point.emblem?.rle ?? ""
                     color: point.chosen ? Theme.text : Theme.muted
                 }
@@ -288,6 +304,23 @@ Item {
         easing.type: Anim.easing
     }
 
+    // how many slots hang, one after another once the line is mostly drawn (all of them past 10)
+    property int hung: 0
+    Timer {
+        id: hangAfter
+        interval: Math.round(Anim.panel * 0.9)
+        onTriggered: hanging.start()
+    }
+    Timer {
+        id: hanging
+        interval: Math.max(1, Anim.stagger)
+        repeat: true
+        onTriggered: {
+            if (++root.hung > 10)
+                stop();
+        }
+    }
+
     Item {
         id: ruler
         visible: root.rulerFamily >= 0 && root.count > 0
@@ -310,7 +343,9 @@ Item {
             x: root.side > 0 ? root.at.x : root.at.x - implicitWidth
             y: root.lineY - Theme.u(30)
             textFormat: Text.PlainText
-            text: (root.families[root.rulerFamily]?.name ?? "").toUpperCase() + "  ·  " + root.patterns.length
+            text: (root.families[root.rulerFamily]?.name ?? "").toUpperCase() + "  ·  "
+                + (root.count < root.patterns.length ? (root.first + 1) + "–" + (root.first + root.count) + " of " : "")
+                + root.patterns.length
             font.family: Theme.fontMono
             font.pixelSize: Theme.u(9)
             font.letterSpacing: 1
@@ -340,84 +375,105 @@ Item {
                 required property int index
                 readonly property bool inView: index >= root.first && index < root.first + root.count
                 readonly property bool under: index === root.index && root.onRuler
-                readonly property bool groupStart: (modelData.group ?? "") !== "" && (index === 0 || root.patterns[index - 1].group !== modelData.group)
+                // a sub-group starts here, or is already under way at the first slot shown
+                readonly property bool groupStart: (modelData.group ?? "") !== ""
+                    && (index === 0 || index === root.first || root.patterns[index - 1].group !== modelData.group)
                 readonly property real centre: root.startX + root.side * ((index - root.first) * root.pitch + root.pitch / 2)
-
-                property bool hung: false
-                Timer {
-                    running: true
-                    interval: Math.round(Anim.panel * 0.9) + Math.min(10, slot.index) * Anim.stagger
-                    onTriggered: slot.hung = true
-                }
+                readonly property bool hung: index - root.first < root.hung || root.hung > 10
+                readonly property int w: modelData.width ?? 0
+                readonly property int h: modelData.height ?? 0
+                readonly property bool tooBig: root.world.width > 0
+                    && !(w <= root.world.width && h <= root.world.height) && !(h <= root.world.width && w <= root.world.height)
 
                 x: centre - root.thumbW / 2
                 y: root.lineY
                 width: root.thumbW
                 height: root.block
                 visible: inView
-                opacity: hung ? 1 : 0
                 Behavior on x {
                     NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
                 }
-                Behavior on opacity {
-                    NumberAnimation { duration: Anim.base }
-                }
-                transform: Translate {
-                    y: slot.hung ? 0 : -6
 
-                    Behavior on y {
-                        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+                Loader {
+                    active: slot.index >= root.first - 1 && slot.index <= root.first + root.count
+                    anchors.fill: parent
+                    opacity: slot.hung ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: Anim.base }
                     }
-                }
+                    transform: Translate {
+                        y: slot.hung ? 0 : -6
 
-                // a sub-group starts here: its label on the line
-                Text {
-                    visible: slot.groupStart
-                    x: root.thumbW / 2 - implicitWidth / 2
-                    y: -implicitHeight - Theme.u(4)
-                    textFormat: Text.PlainText
-                    text: slot.modelData.group ?? ""
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.u(9)
-                    color: Theme.muted
-                }
-
-                // the tick it hangs from (accent under the marker)
-                Rectangle {
-                    x: root.thumbW / 2
-                    width: 1
-                    height: root.hang
-                    color: slot.under ? Theme.accent : Theme.borderStrong
-                }
-                Rectangle {
-                    y: root.hang
-                    width: root.thumbW
-                    height: root.thumbH
-                    color: Theme.surface
-                    border.width: 1
-                    border.color: slot.under ? Theme.accent : Theme.border
-
-                    Behavior on border.color {
-                        ColorAnimation { duration: Anim.hover }
+                        Behavior on y {
+                            NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+                        }
                     }
 
-                    PatternImage {
-                        anchors.fill: parent
-                        anchors.margins: Theme.u(5)
-                        pattern: slot.modelData.rle
-                        color: slot.under ? Theme.text : Theme.muted
+                    sourceComponent: Item {
+                        // its sub-group's label on the line
+                        Text {
+                            visible: slot.groupStart
+                            x: root.thumbW / 2 - implicitWidth / 2
+                            y: -implicitHeight - Theme.u(4)
+                            textFormat: Text.PlainText
+                            text: slot.modelData.group ?? ""
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.u(9)
+                            color: Theme.muted
+                        }
+
+                        // the tick it hangs from (accent under the marker)
+                        Rectangle {
+                            x: root.thumbW / 2
+                            width: 1
+                            height: root.hang
+                            color: slot.under ? Theme.accent : Theme.borderStrong
+                        }
+                        Rectangle {
+                            y: root.hang
+                            width: root.thumbW
+                            height: root.thumbH
+                            color: Theme.surface
+                            border.width: 1
+                            border.color: slot.under ? Theme.accent : Theme.border
+
+                            Behavior on border.color {
+                                ColorAnimation { duration: Anim.hover }
+                            }
+
+                            PatternImage {
+                                anchors.fill: parent
+                                anchors.margins: Theme.u(5)
+                                opacity: slot.tooBig ? 0.35 : 1
+                                pattern: slot.modelData.rle
+                                color: slot.under ? Theme.text : Theme.muted
+                            }
+                            // bigger than the world: its size
+                            Text {
+                                visible: slot.tooBig
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.margins: Theme.u(3)
+                                textFormat: Text.PlainText
+                                text: slot.w + "×" + slot.h
+                                font.family: Theme.fontMono
+                                font.pixelSize: Theme.u(8)
+                                color: Theme.text
+                            }
+                        }
+                        Text {
+                            y: root.hang + root.thumbH + Theme.u(4)
+                            width: root.thumbW
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                            text: slot.modelData.name
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.u(9)
+                            color: slot.under ? Theme.text : Theme.muted
+                            opacity: slot.tooBig ? 0.5 : 1
+                        }
                     }
-                }
-                Text {
-                    y: root.hang + root.thumbH + Theme.u(4)
-                    width: root.thumbW
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    textFormat: Text.PlainText
-                    text: slot.modelData.name
-                    font.family: Theme.fontMono
-                    font.pixelSize: Theme.u(9)
-                    color: slot.under ? Theme.text : Theme.muted
                 }
             }
         }

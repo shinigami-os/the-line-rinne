@@ -196,6 +196,9 @@ Item {
         anchors.fill: parent
         shown: root.compassHere
         pointer: RinneEditor.compassPointer
+        world: root.compassHere ? Rinne.worldSize(root.screenName) : Qt.size(0, 0)
+        // (held from the bare desktop, the press keeps the pointer on the wallpaper)
+        hovered: mouse.containsMouse || root.heldOnDesktop
         cx: (RinneEditor.compass?.x ?? -1) < 0 ? width / 2 : RinneEditor.compass.x
         cy: (RinneEditor.compass?.y ?? -1) < 0 ? height / 2 : RinneEditor.compass.y
     }

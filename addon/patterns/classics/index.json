@@ -1,0 +1,30 @@
+{
+  "source": "Classics",
+  "about": "The best known patterns, written by hand (mathematical facts). GPL-3.0-or-later, like Rinne.",
+  "patterns": [
+    { "name": "Glider", "family": "spaceships", "group": "c/4", "file": "glider.rle", "check": { "period": 4, "dx": 1, "dy": 1 } },
+    { "name": "Lightweight spaceship", "family": "spaceships", "group": "c/2", "file": "lwss.rle", "check": { "period": 4, "dx": -2, "dy": 0 } },
+    { "name": "Middleweight spaceship", "family": "spaceships", "group": "c/2", "file": "mwss.rle", "check": { "period": 4, "dx": -2, "dy": 0 } },
+    { "name": "Heavyweight spaceship", "family": "spaceships", "group": "c/2", "file": "hwss.rle", "check": { "period": 4, "dx": -2, "dy": 0 } },
+    { "name": "Gosper glider gun", "family": "guns", "group": "p30", "file": "gosper-glider-gun.rle", "check": { "grows": 150 } },
+    { "name": "R-pentomino", "family": "methuselahs", "file": "r-pentomino.rle", "check": { "lives": 200 } },
+    { "name": "Acorn", "family": "methuselahs", "file": "acorn.rle", "check": { "lives": 200 } },
+    { "name": "B-heptomino", "family": "methuselahs", "file": "b-heptomino.rle", "check": { "lives": 140 } },
+    { "name": "Pi-heptomino", "family": "methuselahs", "file": "pi-heptomino.rle", "check": { "lives": 170 } },
+    { "name": "Rabbits", "family": "methuselahs", "file": "rabbits.rle", "check": { "lives": 200 } },
+    { "name": "Diehard", "family": "methuselahs", "file": "diehard.rle", "check": { "dies": 130 } },
+    { "name": "Block", "family": "still", "group": "still lifes", "file": "block.rle", "check": { "period": 1 } },
+    { "name": "Beehive", "family": "still", "group": "still lifes", "file": "beehive.rle", "check": { "period": 1 } },
+    { "name": "Loaf", "family": "still", "group": "still lifes", "file": "loaf.rle", "check": { "period": 1 } },
+    { "name": "Boat", "family": "still", "group": "still lifes", "file": "boat.rle", "check": { "period": 1 } },
+    { "name": "Ship", "family": "still", "group": "still lifes", "file": "ship.rle", "check": { "period": 1 } },
+    { "name": "Tub", "family": "still", "group": "still lifes", "file": "tub.rle", "check": { "period": 1 } },
+    { "name": "Pond", "family": "still", "group": "still lifes", "file": "pond.rle", "check": { "period": 1 } },
+    { "name": "Eater 1", "family": "still", "group": "eaters", "file": "eater-1.rle", "check": { "period": 1 } },
+    { "name": "Blinker", "family": "oscillators", "group": "p2", "file": "blinker.rle", "check": { "period": 2 } },
+    { "name": "Toad", "family": "oscillators", "group": "p2", "file": "toad.rle", "check": { "period": 2 } },
+    { "name": "Beacon", "family": "oscillators", "group": "p2", "file": "beacon.rle", "check": { "period": 2 } },
+    { "name": "Pulsar", "family": "oscillators", "group": "p3", "file": "pulsar.rle", "check": { "period": 3 } },
+    { "name": "Pentadecathlon", "family": "oscillators", "group": "p15", "file": "pentadecathlon.rle", "check": { "period": 15 } }
+  ]
+}

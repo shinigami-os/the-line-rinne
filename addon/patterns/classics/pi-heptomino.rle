@@ -1,0 +1,4 @@
+#N Pi-heptomino
+#C Settles after 173 generations.
+x = 3, y = 3, rule = B3/S23
+3o$obo$obo!

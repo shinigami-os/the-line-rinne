@@ -1,0 +1,4 @@
+#N Rabbits
+#C Nine cells that settle after 17331 generations.
+x = 7, y = 3, rule = B3/S23
+o3b3o$3o2bob$bo!

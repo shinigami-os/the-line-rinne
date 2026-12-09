@@ -6,6 +6,8 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QPoint>
+#include <QPointF>
 #include <QSize>
 #include <QStringList>
 #include <QThread>
@@ -84,8 +86,27 @@ public:
     Q_INVOKABLE void clear();
     Q_INVOKABLE void step();
     Q_INVOKABLE void save();
-    // A pattern (RLE or plaintext) added to the world a screen shows, its top-left at cell (x, y) of that screen.
-    Q_INVOKABLE bool stamp(const QString &pattern, const QString &screen, int x, int y);
+    // Editing the world a screen shows, in that screen's cells: (0, 0) is its first cell (which the screen's edge may
+    // cut), and cells past its edges are the world's next ones. Edits between beginEdit and endEdit are one step of the
+    // history (undo, redo).
+    Q_INVOKABLE int groupOf(const QString &screen) const { return placement(screen).group; }   // -1: not a Rinne screen
+    Q_INVOKABLE QStringList screensOf(int group) const;
+    Q_INVOKABLE QPoint cellAt(const QString &screen, qreal x, qreal y) const;   // the cell under a point (logical px)
+    Q_INVOKABLE QPointF pointOf(const QString &screen, int x, int y) const;    // where that cell's top-left is drawn
+    Q_INVOKABLE bool aliveAt(const QString &screen, int x, int y) const;
+    Q_INVOKABLE void beginEdit(const QString &screen);
+    Q_INVOKABLE void endEdit(const QString &screen);
+    Q_INVOKABLE void stroke(const QString &screen, int x0, int y0, int x1, int y1, bool on);
+    // A pattern (RLE or plaintext), turned (`symmetry`, 0 .. 7), its top-left at cell (x, y). `overwrite`: its whole
+    // rectangle, dead cells too; otherwise only its live cells are added.
+    Q_INVOKABLE bool stamp(const QString &pattern, const QString &screen, int x, int y, int symmetry = 0,
+        bool overwrite = false);
+    Q_INVOKABLE void undo(const QString &screen);
+    Q_INVOKABLE void redo(const QString &screen);
+    // The live cells of a rectangle as RLE, cut to their bounding box; "" when there are none.
+    Q_INVOKABLE QString copy(const QString &screen, int x, int y, int width, int height) const;
+    Q_INVOKABLE void soupAt(const QString &screen, int x, int y, int width, int height);   // at `density`
+    Q_INVOKABLE void clearWorld(const QString &screen);
     // A methuselah where a world shows the least life (what a settled world gets).
     Q_INVOKABLE void addLife(int group);
 

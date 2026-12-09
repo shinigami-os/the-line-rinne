@@ -1,0 +1,4 @@
+#N Eater 1
+#C The fishhook: eats gliders and spaceships that hit it right.
+x = 4, y = 4, rule = B3/S23
+2o2b$obob$2bob$2b2o!

@@ -252,6 +252,46 @@ private slots:
         QCOMPARE(k.snapshot(0)->population, 0);
     }
 
+    // Editing in a screen's own cells: a stroke, a turned stamp, undo and redo of a whole edit, copying a rectangle.
+    void editsInAScreensCells()
+    {
+        Rinne r;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        QTest::qWait(20);
+        QCOMPARE(r.groupOf("DP-2"), 0);
+        QCOMPARE(r.groupOf("nowhere"), -1);
+        QCOMPARE(r.screensOf(0), QStringList({"eDP-1", "DP-2", "HDMI-A-1"}));
+        QCOMPARE(r.cellAt("DP-2", 17, 9), QPoint(2, 1));
+        QCOMPARE(r.pointOf("DP-2", 2, 1), QPointF(16, 8));
+        r.beginEdit("DP-2");
+        r.stroke("DP-2", 0, 0, 9, 0, true);
+        r.stroke("DP-2", 9, 0, 9, 4, true);
+        r.endEdit("DP-2");
+        QTRY_COMPARE(r.snapshot(0)->population, 14);
+        QVERIFY(r.aliveAt("DP-2", 9, 4) && aliveAt(*r.snapshot(0), 320 + 9, 4));
+        r.undo("DP-2");   // the whole edit at once
+        QTRY_COMPARE(r.snapshot(0)->population, 0);
+        r.redo("DP-2");
+        QTRY_COMPARE(r.snapshot(0)->population, 14);
+        r.clearWorld("DP-2");
+        QTRY_COMPARE(r.snapshot(0)->population, 0);
+        // a glider turned a quarter clockwise, its whole rectangle written
+        QVERIFY(r.stamp("x = 3, y = 3\nbo$2bo$3o!", "HDMI-A-1", 5, 5, 1, true));
+        QTRY_COMPARE(r.snapshot(0)->population, 5);
+        const QString rle = r.copy("HDMI-A-1", 0, 0, 20, 20);
+        Pattern p;
+        QVERIFY(readPattern(rle.toStdString(), p));
+        Pattern glider;
+        QVERIFY(readRle("x = 3, y = 3\nbo$2bo$3o!", glider));
+        QVERIFY(p.sameCells(glider.transformed(1)));
+        QVERIFY(r.copy("HDMI-A-1", 100, 100, 5, 5).isEmpty());
+        r.clearWorld("eDP-1");
+        r.soupAt("eDP-1", 4, 6, 32, 32);
+        QTRY_VERIFY(r.snapshot(0)->population > 100);
+        QVERIFY(allIn(*r.snapshot(0), QRect(4, 6, 32, 32)));   // eDP-1's cells are the world's first ones
+    }
+
     // A rule and a trail set before the screens reach the worlds made later; a bad rule is refused.
     void settingsReachNewWorlds()
     {

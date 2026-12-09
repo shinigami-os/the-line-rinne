@@ -47,6 +47,8 @@ qt_add_qml_module(thelinerinne
         src/Rinne.h src/Rinne.cpp
         src/RinneView.h src/RinneView.cpp
         src/Material.h src/Material.cpp
+        src/Catalogue.h src/Catalogue.cpp
+        src/PatternImage.h src/PatternImage.cpp
 )
 qt_add_shaders(thelinerinne "thelinerinne_shaders"
     PREFIX "/TheLine/Rinne"
@@ -87,6 +89,7 @@ install(FILES ${CMAKE_BINARY_DIR}/TheLine/Rinne/Addon/qmldir
 # The add-on itself, where The Line looks for add-ons: its manifest, its keys and its picker thumbnail.
 include(GNUInstallDirs)
 install(FILES addon/addon.json addon/hypr.lua addon/thumbnail.png DESTINATION ${CMAKE_INSTALL_DATADIR}/the-line-addons/rinne)
+install(DIRECTORY addon/patterns DESTINATION ${CMAKE_INSTALL_DATADIR}/the-line-addons/rinne)
 
 option(THELINERINNE_TESTS "Build the tests" OFF)
 if(THELINERINNE_TESTS)
@@ -97,10 +100,14 @@ if(THELINERINNE_TESTS)
         target_link_libraries(tst_${name} PRIVATE rinne_runner Qt6::Test)
         add_test(NAME ${name} COMMAND tst_${name})
     endforeach()
-    # the singleton without a QML engine: its sources are built into the test, as the-line-core does
+    # the singletons without a QML engine: their sources are built into the tests, as the-line-core does
     qt_add_executable(tst_rinne tests/tst_rinne.cpp src/Rinne.h src/Rinne.cpp)
     target_link_libraries(tst_rinne PRIVATE rinne_runner Qt6::Qml Qt6::Test)
     add_test(NAME rinne COMMAND tst_rinne)
+    qt_add_executable(tst_catalogue tests/tst_catalogue.cpp src/Catalogue.h src/Catalogue.cpp)
+    target_link_libraries(tst_catalogue PRIVATE rinne_runner Qt6::Qml Qt6::Test)
+    target_compile_definitions(tst_catalogue PRIVATE RINNE_PATTERNS="${CMAKE_SOURCE_DIR}/addon/patterns")
+    add_test(NAME catalogue COMMAND tst_catalogue)
 endif()
 
 # The bench (step times, line lengths) and the probe (a window showing the module's view: frames, render time, CPU, and

@@ -163,15 +163,120 @@ void Rinne::save()
             m_runners[i]->save(fileOf(int(i)), placeOf(int(i)));
 }
 
-bool Rinne::stamp(const QString &pattern, const QString &screen, int x, int y)
+QStringList Rinne::screensOf(int group) const
+{
+    QStringList out;
+    for (const ViewPlan &v : m_plan.views)
+        if (v.group == group)
+            out.append(QString::fromStdString(v.screen));
+    return out;
+}
+
+QPoint Rinne::cellAt(const QString &screen, qreal x, qreal y) const
+{
+    const ViewPlan v = placement(screen).view;
+    return QPoint(int(std::floor((x - v.offsetX) / m_planCell)), int(std::floor((y - v.offsetY) / m_planCell)));
+}
+
+QPointF Rinne::pointOf(const QString &screen, int x, int y) const
+{
+    const ViewPlan v = placement(screen).view;
+    return QPointF(v.offsetX + x * m_planCell, v.offsetY + y * m_planCell);
+}
+
+bool Rinne::aliveAt(const QString &screen, int x, int y) const
+{
+    const Placement where = placement(screen);
+    const std::shared_ptr<const Snapshot> s = snapshot(where.group);
+    if (!s)
+        return false;
+    const int wx = ((where.view.cellX + x) % s->width + s->width) % s->width;
+    const int wy = ((where.view.cellY + y) % s->height + s->height) % s->height;
+    return s->display[size_t(wy) * s->width + wx] >= World::Born;
+}
+
+void Rinne::beginEdit(const QString &screen)
+{
+    if (Runner *r = runner(groupOf(screen)))
+        r->post([](World &w) { w.beginEdit(); });
+}
+
+void Rinne::endEdit(const QString &screen)
+{
+    if (Runner *r = runner(groupOf(screen)))
+        r->post([](World &w) { w.endEdit(); });
+}
+
+void Rinne::stroke(const QString &screen, int x0, int y0, int x1, int y1, bool on)
+{
+    const Placement where = placement(screen);
+    if (Runner *r = runner(where.group)) {
+        const int dx = where.view.cellX, dy = where.view.cellY;
+        r->post([=](World &w) { w.stroke(x0 + dx, y0 + dy, x1 + dx, y1 + dy, on); });
+    }
+}
+
+bool Rinne::stamp(const QString &pattern, const QString &screen, int x, int y, int symmetry, bool overwrite)
 {
     const Placement where = placement(screen);
     Pattern p;
     if (where.group < 0 || !readPattern(pattern.toStdString(), p))
         return false;
+    p = p.transformed(std::clamp(symmetry, 0, 7));
     const int wx = where.view.cellX + x, wy = where.view.cellY + y;
-    m_runners[size_t(where.group)]->post([p, wx, wy](World &w) { w.stamp(p, wx, wy, World::Stamp::Add); });
+    const World::Stamp mode = overwrite ? World::Stamp::Overwrite : World::Stamp::Add;
+    m_runners[size_t(where.group)]->post([p, wx, wy, mode](World &w) { w.stamp(p, wx, wy, mode); });
     return true;
+}
+
+void Rinne::undo(const QString &screen)
+{
+    if (Runner *r = runner(groupOf(screen)))
+        r->post([](World &w) { w.undo(); });
+}
+
+void Rinne::redo(const QString &screen)
+{
+    if (Runner *r = runner(groupOf(screen)))
+        r->post([](World &w) { w.redo(); });
+}
+
+QString Rinne::copy(const QString &screen, int x, int y, int width, int height) const
+{
+    const Placement where = placement(screen);
+    const std::shared_ptr<const Snapshot> s = snapshot(where.group);
+    if (!s)
+        return {};
+    Pattern p;
+    p.width = std::clamp(width, 0, s->width);
+    p.height = std::clamp(height, 0, s->height);
+    p.cells.assign(size_t(p.width) * p.height, 0);
+    for (int py = 0; py < p.height; ++py) {
+        const int wy = ((where.view.cellY + y + py) % s->height + s->height) % s->height;
+        for (int px = 0; px < p.width; ++px) {
+            const int wx = ((where.view.cellX + x + px) % s->width + s->width) % s->width;
+            p.cells[size_t(py) * p.width + px] = s->display[size_t(wy) * s->width + wx] >= World::Born;
+        }
+    }
+    p = p.trimmed();
+    return p.width == 0 ? QString() : QString::fromStdString(writeRle(p));
+}
+
+void Rinne::soupAt(const QString &screen, int x, int y, int width, int height)
+{
+    const Placement where = placement(screen);
+    if (Runner *r = runner(where.group)) {
+        const uint64_t seed = QRandomGenerator::global()->generate64();
+        const double density = m_density;
+        const int wx = where.view.cellX + x, wy = where.view.cellY + y;
+        r->post([=](World &w) { w.soup(density, seed, wx, wy, width, height); });
+    }
+}
+
+void Rinne::clearWorld(const QString &screen)
+{
+    if (Runner *r = runner(groupOf(screen)))
+        r->post([](World &w) { w.clear(); });
 }
 
 // On the screens of the world that draw (all of its screens when none does).

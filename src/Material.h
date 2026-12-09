@@ -64,21 +64,28 @@ public:
     int compare(const QSGMaterial *other) const override;
 
     CellTexture *texture = nullptr;
+    // Which cells show, one byte per cell (shaders/rinne.frag): 0 none, 1 shown, 2 .. 9 shown shifted (a tear). A 1 x 1
+    // texture of 1 shows them all.
+    CellTexture *mask = nullptr;
     CellUniforms uniforms;
 };
 
-// One quad over the item, its cells drawn by the shader.
+// One quad over the item, its cells drawn by the shader; every cell shown until the mask says otherwise.
 class CellNode : public QSGGeometryNode {
 public:
     CellNode();
     CellTexture *texture() { return &m_texture; }
+    CellTexture *mask() { return &m_mask; }
     CellMaterial *cellMaterial() { return &m_material; }
     void setRect(const QRectF &rect);
+    // The mask back to every cell shown.
+    void showAll();
 
 private:
     QSGGeometry m_geometry;
     CellMaterial m_material;
     CellTexture m_texture;
+    CellTexture m_mask;
 };
 
 } // namespace rinne

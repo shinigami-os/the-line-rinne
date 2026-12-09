@@ -3,6 +3,7 @@
 #include "Layout.h"
 #include "Runner.h"
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QList>
 #include <QObject>
@@ -111,8 +112,14 @@ public:
     // A methuselah where a world shows the least life (what a settled world gets).
     Q_INVOKABLE void addLife(int group);
 
+    // What the dashboard shows, one map per world: screens, generation, population, generationsPerSecond (measured since
+    // the previous call), stepMs (the last step), running, framesPerSecond { screen: frames its views drew a second }.
+    Q_INVOKABLE QVariantList figures();
+
     // A view drawing `screen` (`on`), or not any more. A world runs only while some view of it draws.
     void setViewDrawing(const QObject *view, const QString &screen, bool on);
+    // A view drew a frame of `screen` (counted for figures(); called while the GUI thread waits for the scene graph).
+    void frameDrawn(const QString &screen) { ++m_frames[screen]; }
 
     Placement placement(const QString &screen) const;
     std::shared_ptr<const Snapshot> snapshot(int group) const;
@@ -168,6 +175,9 @@ private:
     bool m_filledOnce = false;             // the first worlds were filled: later ones carry the old cells over
     QHash<const QObject *, QString> m_drawing;   // views drawing, and their screen
     QList<QObject *> m_holders;
+    QHash<QString, int> m_frames;              // frames drawn per screen since the last figures()
+    std::vector<uint64_t> m_figureGenerations; // each group's generation at the last figures()
+    QElapsedTimer m_figureClock;
     QTimer m_saveTimer;
     QThread m_thread;
 };

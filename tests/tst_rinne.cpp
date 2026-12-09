@@ -132,6 +132,39 @@ private slots:
         QTRY_COMPARE(r.snapshot(0)->generation, g + 1);
     }
 
+    // The dashboard's figures: per world, its screens, generation, population, generations and frames a second since the
+    // last call.
+    void figuresForTheDashboard()
+    {
+        Rinne r;
+        QObject d;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        r.setOwnWorld({"HDMI-A-1"});
+        r.setViewDrawing(&d, "DP-2", true);
+        QTRY_VERIFY(r.snapshot(0) && r.snapshot(1));
+        QVariantList f = r.figures();
+        QCOMPARE(f.size(), 2);
+        QCOMPARE(f.at(0).toMap().value("screens").toStringList(), QStringList({"eDP-1", "DP-2"}));
+        QCOMPARE(f.at(0).toMap().value("generationsPerSecond").toDouble(), 0.0);   // nothing measured yet
+        r.soup(0.3);
+        r.setSpeed(60);
+        r.setPlaying(true);
+        for (int i = 0; i < 6; ++i)
+            r.frameDrawn("DP-2");
+        QTRY_VERIFY(r.snapshot(0)->generation >= 10);
+        QTest::qWait(100);
+        f = r.figures();
+        const QVariantMap linked = f.at(0).toMap();
+        QVERIFY(linked.value("generation").toULongLong() >= 10);
+        QVERIFY(linked.value("population").toInt() > 0);
+        QVERIFY(linked.value("generationsPerSecond").toDouble() > 0);
+        QVERIFY(linked.value("running").toBool());
+        QVERIFY(linked.value("framesPerSecond").toMap().value("DP-2").toDouble() > 0);
+        QCOMPARE(f.at(1).toMap().value("running").toBool(), false);   // HDMI-A-1: no view draws it
+        r.setPlaying(false);
+    }
+
     // The worlds stop and leave their screens when the last object holding them goes, not before.
     void stopsWhenTheLastHolderGoes()
     {

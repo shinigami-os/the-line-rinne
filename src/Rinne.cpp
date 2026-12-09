@@ -382,6 +382,34 @@ Placement Rinne::placement(const QString &screen) const
     return p;
 }
 
+QVariantList Rinne::figures()
+{
+    const double seconds = m_figureClock.isValid() ? std::max(0.001, double(m_figureClock.restart()) / 1000) : 0;
+    if (!m_figureClock.isValid())
+        m_figureClock.start();
+    m_figureGenerations.resize(m_runners.size(), 0);
+    QVariantList out;
+    for (size_t g = 0; g < m_runners.size(); ++g) {
+        const std::shared_ptr<const Snapshot> s = snapshot(int(g));
+        const uint64_t generation = s ? s->generation : 0;
+        const uint64_t before = m_figureGenerations[g];
+        m_figureGenerations[g] = generation;
+        const QStringList screens = screensOf(int(g));
+        QVariantMap fps;
+        for (const QString &screen : screens)
+            fps.insert(screen, seconds > 0 ? m_frames.value(screen) / seconds : 0.0);
+        out.append(QVariantMap {{QStringLiteral("screens"), screens},
+            {QStringLiteral("generation"), qulonglong(generation)},
+            {QStringLiteral("population"), s ? s->population : 0},
+            {QStringLiteral("generationsPerSecond"), seconds > 0 && generation >= before ? double(generation - before) / seconds : 0.0},
+            {QStringLiteral("stepMs"), s ? s->stepMs : 0.0},
+            {QStringLiteral("running"), running(int(g))},
+            {QStringLiteral("framesPerSecond"), fps}});
+    }
+    m_frames.clear();
+    return out;
+}
+
 QSize Rinne::worldSize(const QString &screen) const
 {
     const int group = placement(screen).group;

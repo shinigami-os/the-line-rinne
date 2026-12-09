@@ -29,10 +29,12 @@ public:
         return true;
     }
 
-    void updateSampledImage(RenderState &state, int, QSGTexture **texture, QSGMaterial *newMaterial,
+    // binding 1: the cells; binding 2: the mask
+    void updateSampledImage(RenderState &state, int binding, QSGTexture **texture, QSGMaterial *newMaterial,
         QSGMaterial *) override
     {
-        CellTexture *t = static_cast<CellMaterial *>(newMaterial)->texture;
+        auto *m = static_cast<CellMaterial *>(newMaterial);
+        CellTexture *t = binding == 2 ? m->mask : m->texture;
         t->commitTextureOperations(state.rhi(), state.resourceUpdateBatch());
         *texture = t;
     }
@@ -125,6 +127,8 @@ int CellMaterial::compare(const QSGMaterial *other) const
     const auto *o = static_cast<const CellMaterial *>(other);
     if (texture != o->texture)
         return texture < o->texture ? -1 : 1;
+    if (mask != o->mask)
+        return mask < o->mask ? -1 : 1;
     return std::memcmp(&uniforms, &o->uniforms, sizeof uniforms);
 }
 
@@ -133,8 +137,16 @@ CellNode::CellNode()
 {
     m_geometry.setDrawingMode(QSGGeometry::DrawTriangleStrip);
     m_material.texture = &m_texture;
+    m_material.mask = &m_mask;
+    showAll();
     setGeometry(&m_geometry);
     setMaterial(&m_material);
+}
+
+void CellNode::showAll()
+{
+    m_mask.resize(QSize(1, 1));
+    m_mask.write(QRect(0, 0, 1, 1), QByteArray(1, char(1)));
 }
 
 void CellNode::setRect(const QRectF &rect)

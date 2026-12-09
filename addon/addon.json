@@ -7,5 +7,6 @@
   "shell": "RinneShell",
   "wallpaper": { "component": "RinneWallpaper", "label": "Rinne", "thumbnail": "thumbnail.png" },
   "overlay": "RinneOverlay",
+  "settings": { "object": "RinneSettings", "keywords": "rinne life conway game of life cells glider pattern wallpaper" },
   "hypr": "hypr.lua"
 }

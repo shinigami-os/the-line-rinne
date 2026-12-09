@@ -74,6 +74,10 @@ qt_add_qml_module(thelinerinneaddon
         qml/RinneWallpaper.qml
         qml/RinneOverlay.qml
         qml/Compass.qml
+        qml/RinneSettings.qml
+        qml/RinneScreens.qml
+        qml/RinneWorlds.qml
+        qml/RinneFavourites.qml
 )
 add_dependencies(thelinerinneaddon thelinerinne)
 

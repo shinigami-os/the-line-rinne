@@ -1,12 +1,15 @@
-// The catalogue: the classics as written (each one checked against what it is: still, its period, its speed, a gun that
-// grows, a methuselah that lives, diehard that dies at 130), the Kira patterns at the head of "Yours", saving to yours,
-// the families in the compass's order.
+// The catalogue: every pattern of every source as its index says (checked against what it is: still, its period, its
+// speed, a gun that grows, a methuselah that lives, diehard that dies at 130), none of them twice, the families in the
+// compass's order and each in its own order, the rule filter, the Kira patterns at the head of "Yours", saving to
+// yours.
 #include "Catalogue.h"
 #include "Pattern.h"
 #include "World.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QSet>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -26,37 +29,77 @@ Pattern readFile(const QString &path)
     return p;
 }
 
+// A pattern's cells the same way whichever way it is turned or mirrored.
+QByteArray canonical(const Pattern &p)
+{
+    QByteArray best;
+    for (int s = 0; s < 8; ++s) {
+        const Pattern t = p.transformed(s).trimmed();
+        QByteArray form = QByteArray::number(t.width) + 'x' + QByteArray::number(t.height) + ':';
+        form.append(reinterpret_cast<const char *>(t.cells.data()), qsizetype(t.cells.size()));
+        if (best.isEmpty() || form < best)
+            best = form;
+    }
+    return best;
+}
+
+QStringList patternsOf(const Catalogue &c, const QString &family)
+{
+    for (const QVariant &f : c.families())
+        if (f.toMap().value("id").toString() == family) {
+            QStringList names;
+            for (const QVariant &p : f.toMap().value("patterns").toList())
+                names << p.toMap().value("name").toString();
+            return names;
+        }
+    return {};
+}
+
 } // namespace
 
 class TestCatalogue : public QObject {
     Q_OBJECT
 
 private slots:
-    void classicsAreWhatTheySay_data()
+    void sourcesAreWhatTheySay_data()
     {
         QTest::addColumn<QString>("file");
         QTest::addColumn<QJsonObject>("check");
-        QFile f(RINNE_PATTERNS "/classics/index.json");
-        QVERIFY(f.open(QIODevice::ReadOnly));
-        for (const QJsonValue &v : QJsonDocument::fromJson(f.readAll()).object().value("patterns").toArray()) {
-            const QJsonObject o = v.toObject();
-            QTest::newRow(qPrintable(o.value("name").toString())) << o.value("file").toString() << o.value("check").toObject();
+        const QDir root(RINNE_PATTERNS);
+        for (const QString &source : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+            QFile f(root.filePath(source + "/index.json"));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QJsonArray list = QJsonDocument::fromJson(f.readAll()).object().value("patterns").toArray();
+            QVERIFY(!list.isEmpty());
+            for (const QJsonValue &v : list) {
+                const QJsonObject o = v.toObject();
+                QTest::newRow(qPrintable(source + ": " + o.value("name").toString()))
+                    << root.filePath(source + "/" + o.value("file").toString()) << o.value("check").toObject();
+            }
         }
     }
 
-    void classicsAreWhatTheySay()
+    // On a world wide enough that nothing it sends out comes round again within the check.
+    void sourcesAreWhatTheySay()
     {
         QFETCH(QString, file);
         QFETCH(QJsonObject, check);
-        const Pattern p = readFile(RINNE_PATTERNS "/classics/" + file);
-        World w(200, 200);
-        w.stamp(p, 90, 90);
+        const Pattern p = readFile(file);
+        QCOMPARE(p.rule, std::string("B3/S23"));
+        if (check.isEmpty())
+            return;   // too long to check here (a period over 600, over 3000 cells): trusted to the source
+        const int steps = check.value("period").toInt() + check.value("grows").toInt() + check.value("lives").toInt()
+            + check.value("dies").toInt();
+        const int margin = 32 + (check.contains("period") ? 0 : steps / 2);
+        const int side = std::max(p.width, p.height) + 2 * margin;
+        World w(side, side);
+        w.stamp(p, margin, margin);
         const Pattern start = w.toPattern();
         if (check.contains("period")) {
             const int period = check.value("period").toInt();
             const int dx = check.value("dx").toInt(), dy = check.value("dy").toInt();
-            World moved(200, 200);
-            moved.stamp(p, 90 + dx, 90 + dy);
+            World moved(side, side);
+            moved.stamp(p, margin + dx, margin + dy);
             for (int i = 1; i <= period; ++i) {
                 w.step();
                 const bool back = w.toPattern().sameCells(moved.toPattern());
@@ -80,6 +123,29 @@ private slots:
         } else {
             QFAIL("no check");
         }
+    }
+
+    // No pattern is listed twice, turned or mirrored (the importer leaves out what an earlier source has).
+    void noPatternTwice()
+    {
+        QTemporaryDir yours;
+        Catalogue c;
+        c.setYoursDir(yours.path());
+        c.setDirs({RINNE_PATTERNS});
+        QHash<QByteArray, QString> seen;
+        for (const QVariant &f : c.families()) {
+            for (const QVariant &v : f.toMap().value("patterns").toList()) {
+                const QVariantMap e = v.toMap();
+                if (e.value("id").toString().startsWith("kira/"))
+                    continue;
+                Pattern p;
+                QVERIFY(readPattern(e.value("rle").toString().toStdString(), p));
+                const QByteArray form = canonical(p);
+                QVERIFY2(!seen.contains(form), qPrintable(e.value("id").toString() + " is " + seen.value(form)));
+                seen.insert(form, e.value("id").toString());
+            }
+        }
+        QVERIFY(seen.size() > 300);
     }
 
     void familiesInTheCompassOrder()
@@ -121,6 +187,88 @@ private slots:
         QCOMPARE(all.size(), first.size() + 2);
         QCOMPARE(all.last().toMap().value("group").toString(), QString("saved"));
         QVERIFY(c.saveYours("nothing", "not a pattern").isEmpty());
+    }
+
+    // Each family in its own order (PLAN.md 10).
+    void familiesInTheirOrder()
+    {
+        QTemporaryDir yours;
+        Catalogue c;
+        c.setYoursDir(yours.path());
+        c.setDirs({RINNE_PATTERNS});
+        auto before = [&](const QString &family, const QString &a, const QString &b) {
+            const QStringList names = patternsOf(c, family);
+            QVERIFY2(names.contains(a) && names.contains(b), qPrintable(family + ": " + a + ", " + b));
+            QVERIFY2(names.indexOf(a) < names.indexOf(b), qPrintable(family + ": " + a + " before " + b));
+        };
+        before("spaceships", "Lightweight spaceship", "Glider");      // c/2 before c/4
+        before("spaceships", "Lightweight spaceship", "Heavyweight spaceship");   // then by population
+        before("spaceships", "Glider", "Copperhead");                 // c/4 before c/10
+        before("guns", "Gosper glider gun", "Simkin glider gun");     // p30 before p120
+        before("methuselahs", "Diehard", "R-pentomino");              // 130 before 1103
+        before("methuselahs", "R-pentomino", "Acorn");                // 1103 before 5206
+        before("still", "Eater 1", "Block");                          // the eaters first
+        before("still", "Block", "Pond");                             // then by population
+        before("oscillators", "Blinker", "Pulsar");                   // p2 before p3
+        before("oscillators", "Pulsar", "Pentadecathlon");            // p3 before p15
+    }
+
+    // Only the patterns of the world's rule; the Kira patterns go with any.
+    void onlyTheRulesPatterns()
+    {
+        QTemporaryDir yours;
+        QFile f(yours.filePath("highlife.rle"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("#N Replicator\nx = 5, y = 5, rule = B36/S23\n2b3o$bo2bo$o3bo$o2bo$3o!\n");
+        f.close();
+        Catalogue c;
+        c.setYoursDir(yours.path());
+        c.setDirs({RINNE_PATTERNS});
+        QCOMPARE(c.rule(), QString("B3/S23"));
+        QVERIFY(patternsOf(c, "spaceships").contains("Glider"));
+        QVERIFY(!patternsOf(c, "yours").contains("Replicator"));
+        c.setRule("b36/s23");
+        QCOMPARE(c.rule(), QString("B36/S23"));
+        QVERIFY(patternsOf(c, "spaceships").isEmpty());
+        QVERIFY(patternsOf(c, "yours").contains("Replicator"));
+        QVERIFY(patternsOf(c, "yours").contains("Kira Linux (sign)"));
+        QCOMPARE(c.pattern("classics/glider").value("name").toString(), QString("Glider"));   // still found by id
+        c.setRule("");
+        QVERIFY(patternsOf(c, "spaceships").contains("Glider"));
+        QVERIFY(patternsOf(c, "yours").contains("Replicator"));
+        QCOMPARE(Catalogue::normalRule("23/3"), QString("B3/S23"));
+        QCOMPARE(Catalogue::normalRule("B3/S23/C2"), QString());
+    }
+
+    // By id, else by name in any case (what IPC stamp takes).
+    void findsByName()
+    {
+        QTemporaryDir yours;
+        Catalogue c;
+        c.setYoursDir(yours.path());
+        c.setDirs({RINNE_PATTERNS});
+        QCOMPARE(c.pattern("glider").value("id").toString(), QString("classics/glider"));
+        QCOMPARE(c.pattern("COPPERHEAD").value("family").toString(), QString("spaceships"));
+        QVERIFY(c.pattern("no such pattern").isEmpty());
+    }
+
+    // Plaintext files work in yours too; the newest file comes first after the Kira patterns.
+    void yoursNewestFirst()
+    {
+        QTemporaryDir yours;
+        auto write = [&](const QString &name, const QByteArray &text, int age) {
+            QFile f(yours.filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(text);
+            QVERIFY(f.setFileTime(QDateTime::currentDateTime().addSecs(-age), QFileDevice::FileModificationTime));
+        };
+        write("old.rle", "#N Old\nx = 2, y = 2\n2o$2o!\n", 600);
+        write("new.cells", "!Name: New\nOO\nOO\n", 10);
+        Catalogue c;
+        c.setYoursDir(yours.path());
+        c.setDirs({});
+        const QStringList names = patternsOf(c, "yours");
+        QCOMPARE(names.mid(names.size() - 2), QStringList({"New", "Old"}));
     }
 
     void textInTheKiraFont()

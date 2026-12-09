@@ -85,6 +85,9 @@ private slots:
         QCOMPARE(r.placement("HDMI-A-1").view.cellX, 0);
         QCOMPARE(r.snapshot(0)->width, 560);
         QCOMPARE(r.snapshot(1)->width, 240);
+        QCOMPARE(r.worldSize("eDP-1"), QSize(560, 180));
+        QCOMPARE(r.worldSize("HDMI-A-1"), QSize(240, 135));
+        QCOMPARE(r.worldSize("nowhere"), QSize());
     }
 
     // The same sizes keep the world (a screen renamed, the same list again); a new cell size makes it again.

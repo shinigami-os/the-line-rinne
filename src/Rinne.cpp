@@ -382,6 +382,14 @@ Placement Rinne::placement(const QString &screen) const
     return p;
 }
 
+QSize Rinne::worldSize(const QString &screen) const
+{
+    const int group = placement(screen).group;
+    if (group < 0 || group >= int(m_plan.groups.size()))
+        return {};
+    return QSize(m_plan.groups[size_t(group)].width, m_plan.groups[size_t(group)].height);
+}
+
 std::shared_ptr<const Snapshot> Rinne::snapshot(int group) const
 {
     return group >= 0 && group < int(m_runners.size()) ? m_runners[size_t(group)]->latest() : nullptr;

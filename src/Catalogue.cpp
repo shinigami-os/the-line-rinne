@@ -2,15 +2,21 @@
 
 #include "Font.h"
 #include "Pattern.h"
+#include "World.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
+
+#include <algorithm>
+#include <limits>
 
 namespace rinne {
 
@@ -42,6 +48,62 @@ QString readText(const QString &path)
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
 }
 
+// A speed group as a fraction of c: "c/4" 0.25, "2c/5" 0.4, "(2,1)c/6" 1/6; 0 when the group is not a speed.
+double speedOf(const QString &group)
+{
+    static const QRegularExpression re(QStringLiteral("^(?:\\(\\d+,\\d+\\))?(\\d*)c(?:/(\\d+))?$"));
+    const QRegularExpressionMatch m = re.match(group);
+    if (!m.hasMatch())
+        return 0;
+    const double n = m.captured(1).isEmpty() ? 1 : m.captured(1).toDouble();
+    const double d = m.captured(2).isEmpty() ? 1 : m.captured(2).toDouble();
+    return d > 0 ? n / d : 0;
+}
+
+// A period group: "p30" 30; 0 when the group is not one.
+double periodOf(const QString &group)
+{
+    static const QRegularExpression re(QStringLiteral("^p(\\d+)$"));
+    const QRegularExpressionMatch m = re.match(group);
+    return m.hasMatch() ? m.captured(1).toDouble() : 0;
+}
+
+// Unknown (0) sorts last.
+double known(double v)
+{
+    return v > 0 ? v : std::numeric_limits<double>::max();
+}
+
+std::tuple<double, QString, double, double> sortKey(const QString &family, const QString &group, double speed,
+    double period, double lifespan, double population)
+{
+    if (family == QLatin1String("spaceships"))
+        return {-speed, group, population, 0};
+    if (family == QLatin1String("guns"))
+        return {known(period), QString(), population, 0};
+    if (family == QLatin1String("puffers"))
+        return {-speed, group, known(period), population};
+    if (family == QLatin1String("growth"))
+        return {population, QString(), 0, 0};
+    if (family == QLatin1String("methuselahs"))
+        return {known(lifespan), QString(), population, 0};
+    if (family == QLatin1String("still"))
+        return {group == QLatin1String("eaters") ? 0 : 1, QString(), population, 0};
+    if (family == QLatin1String("oscillators"))
+        return {known(period), QString(), population, 0};
+    return {0, QString(), 0, 0};
+}
+
+// The rule a file's pattern goes with: the one it states, B3/S23 when it states none; one that is not a life-like rule
+// matches no world.
+QString fileRule(const std::string &rule)
+{
+    if (rule.empty())
+        return QStringLiteral("B3/S23");
+    const QString r = Catalogue::normalRule(QString::fromStdString(rule));
+    return r.isEmpty() ? QStringLiteral("?") + QString::fromStdString(rule) : r;
+}
+
 } // namespace
 
 Catalogue::Catalogue(QObject *parent)
@@ -70,51 +132,85 @@ void Catalogue::setYoursDir(const QString &dir)
     reload();
 }
 
-QVariantMap Catalogue::pattern(const QString &id) const
+void Catalogue::setRule(const QString &rule)
 {
-    return m_byId.value(id);
+    const QString r = normalRule(rule);
+    if (r == m_rule)
+        return;
+    m_rule = r;
+    list();
+    emit changed();
+}
+
+QString Catalogue::normalRule(const QString &rule)
+{
+    const QString text = rule.trimmed();
+    Rule r;
+    if (Rule::parse(text.toStdString(), r))
+        return QString::fromStdString(r.text());
+    // the older spelling, survival first: "23/3"
+    static const QRegularExpression old(QStringLiteral("^([0-8]*)/([0-8]*)$"));
+    const QRegularExpressionMatch m = old.match(text);
+    if (m.hasMatch() && Rule::parse("B" + m.captured(2).toStdString() + "/S" + m.captured(1).toStdString(), r))
+        return QString::fromStdString(r.text());
+    return {};
+}
+
+QVariantMap Catalogue::pattern(const QString &idOrName) const
+{
+    if (const auto it = m_byId.constFind(idOrName); it != m_byId.cend())
+        return *it;
+    for (const auto &[family, name] : Families)
+        for (const Item &i : m_items.value(family))
+            if (i.entry.value(QStringLiteral("name")).toString().compare(idOrName, Qt::CaseInsensitive) == 0)
+                return i.entry;
+    return {};
 }
 
 void Catalogue::reload()
 {
-    QHash<QString, QVariantList> byFamily;
+    QHash<QString, QList<Item>> items;
     QHash<QString, QVariantMap> byId;
-    auto add = [&](const QVariantMap &e) {
+    auto add = [&](const QVariantMap &e, const QString &rule, const std::tuple<double, QString, double, double> &key) {
         const QString id = e.value(QStringLiteral("id")).toString();
         if (byId.contains(id))
             return;   // the first folder wins (yours before the system's)
         byId.insert(id, e);
-        byFamily[e.value(QStringLiteral("family")).toString()].append(e);
+        items[e.value(QStringLiteral("family")).toString()].append({e, rule, key});
     };
 
-    // the Kira patterns, at the head of Yours
+    // the Kira patterns, at the head of Yours, with any rule
     const QString kira = QStringLiteral("Kira");
+    int order = 0;
     for (const auto &[text, slug] : {std::pair {"Kira Linux", "kira-linux"}, {"The Line", "the-line"}}) {
         for (const auto &[style, suffix, what] : {std::tuple {TextStyle::Sign, "sign", "a still life until something hits it"},
                  {TextStyle::Burning, "burning", "dissolves into life when played"}}) {
             Pattern p = textPattern(text, style);
             p.name = std::string(text) + " (" + suffix + ")";
             add(entry(QStringLiteral("kira/%1-%2").arg(QLatin1String(slug), QLatin1String(suffix)), p,
-                QStringLiteral("yours"), kira, QString::fromLatin1(what)));
+                    QStringLiteral("yours"), kira, QString::fromLatin1(what)),
+                QString(), {0, QString(), order++, 0});
         }
     }
     for (const int length : {10, 33, 72}) {
         Pattern p = Pattern::line(length);
         p.name = "The real line, " + std::to_string(length);
         add(entry(QStringLiteral("kira/line-%1").arg(length), p, QStringLiteral("yours"), kira,
-            QStringLiteral("a line of %1 cells, as the line under the screen's top").arg(length)));
+                QStringLiteral("a line of %1 cells, as the line under the screen's top").arg(length)),
+            QString(), {0, QString(), order++, 0});
     }
 
-    // yours
-    const QDir yours(m_yoursDir);
-    for (const QString &file : yours.entryList({QStringLiteral("*.rle")}, QDir::Files, QDir::Name)) {
+    // yours, newest first
+    for (const QFileInfo &file : QDir(m_yoursDir).entryInfoList({QStringLiteral("*.rle"), QStringLiteral("*.cells")},
+             QDir::Files, QDir::Name)) {
         Pattern p;
-        if (!readPattern(readText(yours.filePath(file)).toStdString(), p))
+        if (!readPattern(readText(file.filePath()).toStdString(), p))
             continue;
         if (p.name.empty())
-            p.name = QFileInfo(file).completeBaseName().toStdString();
-        add(entry(QStringLiteral("yours/") + QFileInfo(file).completeBaseName(), p, QStringLiteral("yours"),
-            QStringLiteral("saved"), QString()));
+            p.name = file.completeBaseName().toStdString();
+        add(entry(QStringLiteral("yours/") + file.completeBaseName(), p, QStringLiteral("yours"), QStringLiteral("saved"),
+                QString()),
+            fileRule(p.rule), {1, QString(), -double(file.lastModified().toMSecsSinceEpoch()), 0});
     }
 
     // the sources
@@ -132,19 +228,43 @@ void Catalogue::reload()
                     continue;
                 p.name = o.value(QStringLiteral("name")).toString(QString::fromStdString(p.name)).toStdString();
                 const std::string about = p.comments.empty() ? std::string() : p.comments.front();
-                add(entry(source + QLatin1Char('/') + QFileInfo(file).completeBaseName(), p,
-                    o.value(QStringLiteral("family")).toString(), o.value(QStringLiteral("group")).toString(),
-                    QString::fromStdString(about)));
+                const QString family = o.value(QStringLiteral("family")).toString();
+                const QString group = o.value(QStringLiteral("group")).toString();
+                double speed = o.value(QStringLiteral("speed")).toDouble();
+                if (speed <= 0)
+                    speed = speedOf(group);
+                double period = o.value(QStringLiteral("period")).toDouble();
+                if (period <= 0)
+                    period = o.value(QStringLiteral("check")).toObject().value(QStringLiteral("period")).toDouble();
+                if (period <= 0)
+                    period = periodOf(group);
+                add(entry(source + QLatin1Char('/') + QFileInfo(file).completeBaseName(), p, family, group,
+                        QString::fromStdString(about)),
+                    fileRule(p.rule),
+                    sortKey(family, group, speed, period, o.value(QStringLiteral("lifespan")).toDouble(), p.population()));
             }
         }
     }
 
-    m_families.clear();
-    for (const auto &[id, name] : Families)
-        m_families.append(QVariantMap {{QStringLiteral("id"), id}, {QStringLiteral("name"), name},
-            {QStringLiteral("patterns"), byFamily.value(id)}});
+    for (QList<Item> &family : items)
+        std::stable_sort(family.begin(), family.end(), [](const Item &a, const Item &b) { return a.key < b.key; });
+    m_items = std::move(items);
     m_byId = std::move(byId);
+    list();
     emit changed();
+}
+
+void Catalogue::list()
+{
+    m_families.clear();
+    for (const auto &[id, name] : Families) {
+        QVariantList patterns;
+        for (const Item &i : m_items.value(id))
+            if (m_rule.isEmpty() || i.rule.isEmpty() || i.rule == m_rule)
+                patterns.append(i.entry);
+        m_families.append(QVariantMap {{QStringLiteral("id"), id}, {QStringLiteral("name"), name},
+            {QStringLiteral("patterns"), patterns}});
+    }
 }
 
 QString Catalogue::text(const QString &text, const QString &style) const

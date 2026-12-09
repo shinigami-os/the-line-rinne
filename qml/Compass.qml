@@ -4,11 +4,15 @@ import TheLine.Ui
 
 // The pattern picker. A hairline square around the point it opens at, the eight families on its corners and edge
 // midpoints (north first, clockwise: Catalogue.families), each with a 1 px spoke, its emblem (its first pattern, in 2 px
-// cells) and its name. The pointer's direction picks a family beyond a 16 px dead zone: its spoke turns accent, its name
-// text. Pushing past the square, or resting on a family for 350 ms, draws its ruler: a 1 px line from the family's point
-// towards the side with more room, the patterns hanging under it on ticks, the accent marker over the one under the
-// pointer, the sub-groups ("p2", "c/4") marked on the line where they start. Only The Line's forms: hairlines, square
-// ends, the accent marker; no circle, no rounded corner.
+// cells) and its name. Inside the square the pointer's direction picks a family (beyond a 16 px dead zone); pushing out
+// of the square, or resting 250 ms, draws its ruler. Every ruler lies outside the square, so the pointer reaches it
+// without crossing the square: east and west run outward from their point, the corners outward from theirs, north and
+// south hang above and below the square from a short stem. The patterns hang under the line on ticks, the accent marker
+// over the one under the pointer, the sub-groups ("p2", "c/4") marked where they start; the line is as long as its
+// patterns, and carries the family's name over its start. While a ruler is out the families' names and emblems step
+// back (the spokes stay, the chosen one lit). Back inside the square, or resting 250 ms on another family outside,
+// changes the family.
+// Only The Line's forms: hairlines, square ends, the accent marker; no circle, no rounded corner.
 //   pointer   where the pointer is (item px); the owner moves it
 //   release() the pattern under the marker, or null (the dead zone, off the ruler)
 Item {
@@ -22,49 +26,52 @@ Item {
     readonly property int size: Theme.u(192)
     readonly property real half: size / 2
     readonly property var families: Catalogue.families
-    // The square stays inside the item, with room for the names.
-    readonly property real ox: Math.round(Math.max(half + Theme.u(150), Math.min(width - half - Theme.u(150), cx)))
-    readonly property real oy: Math.round(Math.max(half + Theme.u(70), Math.min(height - half - Theme.u(70), cy)))
     readonly property var dirs: [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]
-
-    // the family pointed at, -1 in the dead zone
-    readonly property int family: {
-        const dx = pointer.x - ox, dy = pointer.y - oy;
-        if (Math.hypot(dx, dy) < 16)
-            return -1;
-        const angle = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
-        return Math.round(angle / 45) % 8;
-    }
-    readonly property real reachOut: Math.max(Math.abs(pointer.x - ox), Math.abs(pointer.y - oy))
-    readonly property bool outside: reachOut > half
-    // Back near the centre: a family can be picked again (an open ruler stays while the pointer travels to it).
-    readonly property bool near: reachOut < half / 2
-
-    // The ruler: the family whose patterns are out, and the one under the marker.
-    property int rulerFamily: -1
-    readonly property var patterns: rulerFamily >= 0 ? (families[rulerFamily]?.patterns ?? []) : []
-    readonly property point anchor: rulerFamily >= 0
-        ? Qt.point(ox + dirs[rulerFamily][0] * half, oy + dirs[rulerFamily][1] * half) : Qt.point(ox, oy)
-    // The family's own side (east, west, the corners), or for north and south the side with more room; the other side
-    // when that one holds fewer than three patterns.
-    readonly property int preferred: rulerFamily < 0 ? 1 : dirs[rulerFamily][0] !== 0 ? dirs[rulerFamily][0] : anchor.x > width / 2 ? -1 : 1
-    function slotsOn(s) {
-        const start = ox + s * (half + Theme.u(28));
-        return Math.floor((s > 0 ? width - Theme.u(24) - start : start - Theme.u(24)) / pitch);
-    }
-    readonly property int side: slotsOn(preferred) >= 3 ? preferred : -preferred
-    readonly property real startX: ox + side * (half + Theme.u(28))
     readonly property int pitch: Theme.u(96)
     readonly property int thumbW: Theme.u(72)
     readonly property int thumbH: Theme.u(48)
     readonly property int hang: Theme.u(14)
-    readonly property int room: Math.max(1, Math.floor((side > 0 ? width - Theme.u(24) - startX : startX - Theme.u(24)) / pitch))
+    readonly property int nameH: Theme.u(18)
+    readonly property int block: hang + thumbH + nameH   // a ruler's height under its line
+    // The square stays inside the item, with room for the names and the north and south rulers.
+    readonly property real ox: Math.round(Math.max(half + Theme.u(150), Math.min(width - half - Theme.u(150), cx)))
+    readonly property real oy: Math.round(Math.max(half + block + Theme.u(50), Math.min(height - half - block - Theme.u(50), cy)))
+
+    // the family the pointer points at, -1 in the dead zone; inside the square or out of it
+    readonly property int family: {
+        const dx = pointer.x - ox, dy = pointer.y - oy;
+        if (Math.hypot(dx, dy) < 16)
+            return -1;
+        return Math.round(((Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360) / 45) % 8;
+    }
+    readonly property bool outside: Math.max(Math.abs(pointer.x - ox), Math.abs(pointer.y - oy)) > half
+
+    // ------------------------------------------------------------------ the ruler of `rulerFamily`
+    property int rulerFamily: -1
     property int first: 0
+    readonly property var patterns: rulerFamily >= 0 ? (families[rulerFamily]?.patterns ?? []) : []
+    readonly property bool vertical: rulerFamily >= 0 && dirs[rulerFamily][0] === 0
+    readonly property point at: rulerFamily >= 0 ? Qt.point(ox + dirs[rulerFamily][0] * half, oy + dirs[rulerFamily][1] * half) : Qt.point(ox, oy)
+    readonly property real lineY: rulerFamily === 0 ? oy - half - Theme.u(18) - block
+        : rulerFamily === 4 ? oy + half + Theme.u(36) : at.y
+    function startOn(s) {
+        return vertical ? at.x - s * pitch / 2 : at.x + s * Theme.u(16);
+    }
+    function slotsOn(s) {
+        return Math.floor((s > 0 ? width - Theme.u(24) - startOn(s) : startOn(s) - Theme.u(24)) / pitch);
+    }
+    // the family's own side (east, west, corners), for north and south the one with more room; the other side when that
+    // one holds fewer than three
+    readonly property int preferred: rulerFamily < 0 ? 1 : !vertical ? dirs[rulerFamily][0] : at.x > width / 2 ? -1 : 1
+    readonly property int side: slotsOn(preferred) >= 3 ? preferred : -preferred
+    readonly property real startX: startOn(side)
+    readonly property int room: Math.max(1, slotsOn(side))
+    readonly property int count: Math.max(0, Math.min(room, patterns.length - first))
     readonly property real along: (pointer.x - startX) * side
-    readonly property int slot: Math.min(room - 1, Math.floor(Math.max(0, along) / pitch))
-    readonly property int index: patterns.length === 0 ? -1 : Math.min(patterns.length - 1, first + slot)
-    readonly property bool onRuler: rulerFamily >= 0 && (pointer.x - startX) * side > -Theme.u(28)
-        && pointer.y > anchor.y - Theme.u(30) && pointer.y < anchor.y + hang + thumbH + Theme.u(36)
+    readonly property int slot: Math.max(0, Math.min(count - 1, Math.floor(along / pitch)))
+    readonly property int index: count === 0 ? -1 : first + slot
+    readonly property bool onRuler: rulerFamily >= 0 && count > 0 && along > -Theme.u(28) && along < count * pitch + Theme.u(28)
+        && pointer.y > lineY - Theme.u(30) && pointer.y < lineY + block + Theme.u(20)
 
     function release() {
         return onRuler && index >= 0 ? patterns[index] : null;
@@ -76,19 +83,54 @@ Item {
             first = Math.max(0, Math.min(Math.max(0, patterns.length - room), first + by));
     }
 
+    // Which family is out. Inside the square: the one pointed at, once the pointer rests or pushes out. Outside, off the
+    // ruler: pushing out opens the pointed family; resting on another one changes to it.
+    property int pending: -1
+    function track() {
+        if (!shown || onRuler) {
+            pending = -1;
+            return;
+        }
+        if (!outside) {
+            if (family !== rulerFamily)
+                rulerFamily = -1;
+            if (family !== pending) {
+                pending = family;
+                rest.restart();
+            }
+            return;
+        }
+        if (rulerFamily < 0) {
+            rulerFamily = family;
+            pending = -1;
+        } else if (family >= 0 && family !== rulerFamily && family !== pending) {
+            pending = family;
+            rest.restart();
+        }
+    }
+    // (once the bindings that read the pointer have caught up: `family` and `outside` are read in there)
+    onPointerChanged: Qt.callLater(track)
+
+    Timer {
+        id: rest
+        interval: Anim.reduce ? 0 : 250
+        onTriggered: {
+            if (root.pending >= 0 && !root.onRuler)
+                root.rulerFamily = root.pending;
+            root.pending = -1;
+        }
+    }
+
     onShownChanged: {
         rulerFamily = -1;
+        pending = -1;
         first = 0;
     }
-    onFamilyChanged: {
-        if (rulerFamily >= 0 && !near)
-            return;
-        rulerFamily = -1;
-        rest.restart();
+    onRulerFamilyChanged: {
+        first = 0;
+        if (rulerFamily >= 0)
+            draw.restart();
     }
-    onNearChanged: if (near) rulerFamily = -1
-    onOutsideChanged: if (outside && family >= 0 && rulerFamily < 0) rulerFamily = family
-    onRulerFamilyChanged: first = 0
 
     // The pointer resting on the last slot shown (or the first, with more before it): the ruler slides along.
     Timer {
@@ -100,15 +142,13 @@ Item {
         onTriggered: root.scroll(way)
     }
 
-    Timer {
-        id: rest
-        interval: Anim.reduce ? 0 : 350
-        onTriggered: if (root.family >= 0 && root.rulerFamily < 0) root.rulerFamily = root.family
+    visible: shown || opacity > 0
+    opacity: shown ? 1 : 0
+    Behavior on opacity {
+        NumberAnimation { duration: root.shown ? 0 : Anim.exitFade }
     }
 
-    visible: shown
-
-    // Spokes draw out from the centre.
+    // Everything comes in from the centre: the square, then the spokes, then the families one after another.
     property real reach: shown ? 1 : 0
     Behavior on reach {
         NumberAnimation { duration: Anim.panel; easing.type: Anim.easing }
@@ -121,12 +161,13 @@ Item {
         opacity: 0.6 * root.reach
     }
 
-    // the square, its centre
+    // the square, opening from its centre, and its centre
     Rectangle {
-        x: root.ox - root.half
-        y: root.oy - root.half
-        width: root.size
-        height: root.size
+        readonly property real s: root.size * (0.85 + 0.15 * root.reach)
+        x: root.ox - s / 2
+        y: root.oy - s / 2
+        width: s
+        height: s
         color: "transparent"
         border.width: 1
         border.color: Theme.border
@@ -155,6 +196,22 @@ Item {
             readonly property real py: root.oy + dir[1] * root.half
             readonly property var emblem: modelData.patterns[0] ?? null
 
+            // arrives after the spokes, one family after another round the compass
+            property bool arrived: false
+            Timer {
+                running: root.shown
+                interval: Anim.itemStart + point.index * Anim.stagger
+                onTriggered: point.arrived = true
+            }
+            Connections {
+                target: root
+
+                function onShownChanged() {
+                    if (!root.shown)
+                        point.arrived = false;
+                }
+            }
+
             // the spoke, from the centre to the point
             Rectangle {
                 x: root.ox
@@ -165,79 +222,151 @@ Item {
                 color: point.chosen ? Theme.accent : Theme.border
                 transformOrigin: Item.TopLeft
                 rotation: Math.atan2(point.dir[1], point.dir[0]) * 180 / Math.PI
+
+                Behavior on color {
+                    ColorAnimation { duration: Anim.hover }
+                }
             }
 
-            // the emblem, just outside the point, and the name beyond it
-            PatternImage {
-                id: mark
-                readonly property int box: Theme.u(28)
-                x: point.px + point.dir[0] * Theme.u(22) - box / 2
-                y: point.py + point.dir[1] * Theme.u(22) - box / 2
-                width: box
-                height: box
-                cell: 2
-                pattern: point.emblem?.rle ?? ""
-                color: point.chosen ? Theme.text : Theme.muted
-                opacity: root.reach
-            }
-            Text {
-                readonly property real ax: point.px + point.dir[0] * Theme.u(42)
-                readonly property real ay: point.py + point.dir[1] * Theme.u(42)
-                x: point.dir[0] > 0 ? ax : point.dir[0] < 0 ? ax - implicitWidth : ax - implicitWidth / 2
-                y: point.dir[1] > 0 ? ay - implicitHeight / 2 + Theme.u(4) : point.dir[1] < 0 ? ay - implicitHeight / 2 - Theme.u(4) : ay - implicitHeight / 2
-                textFormat: Text.PlainText
-                text: point.modelData.name + (point.modelData.patterns.length === 0 ? "  ·  none yet" : "")
-                font.family: Theme.fontMono
-                font.pixelSize: Theme.u(11)
-                color: point.chosen ? Theme.text : Theme.muted
-                opacity: root.reach
+            // the emblem, just outside the point, and the name beyond it (stepping back while a ruler is out)
+            Item {
+                opacity: point.arrived && root.rulerFamily < 0 ? 1 : 0
+                transform: Translate {
+                    x: point.arrived ? 0 : -point.dir[0] * 6
+                    y: point.arrived ? 0 : -point.dir[1] * 6
+
+                    Behavior on x {
+                        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+                    }
+                    Behavior on y {
+                        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation { duration: Anim.base }
+                }
+
+                PatternImage {
+                    readonly property int box: Theme.u(28)
+                    x: point.px + point.dir[0] * Theme.u(22) - box / 2
+                    y: point.py + point.dir[1] * Theme.u(22) - box / 2
+                    width: box
+                    height: box
+                    cell: 2
+                    pattern: point.emblem?.rle ?? ""
+                    color: point.chosen ? Theme.text : Theme.muted
+                }
+                Text {
+                    readonly property real ax: point.px + point.dir[0] * Theme.u(42)
+                    readonly property real ay: point.py + point.dir[1] * Theme.u(42)
+                    x: point.dir[0] > 0 ? ax : point.dir[0] < 0 ? ax - implicitWidth : ax - implicitWidth / 2
+                    y: ay - implicitHeight / 2 + point.dir[1] * Theme.u(4)
+                    textFormat: Text.PlainText
+                    text: point.modelData.name + (point.modelData.patterns.length === 0 ? "  ·  none yet" : "")
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.u(11)
+                    color: point.chosen ? Theme.text : Theme.muted
+
+                    Behavior on color {
+                        ColorAnimation { duration: Anim.hover }
+                    }
+                }
             }
         }
     }
 
-    // The ruler.
+    // ------------------------------------------------------------------ the ruler
+    // It draws from the family's point (north and south: their stem first), then its patterns hang in one by one.
+    property real drawn: 0
+    NumberAnimation {
+        id: draw
+        target: root
+        property: "drawn"
+        from: 0
+        to: 1
+        duration: Math.round(Anim.panel * 1.4)
+        easing.type: Anim.easing
+    }
+
     Item {
         id: ruler
-        visible: root.rulerFamily >= 0
-        readonly property real lineY: root.anchor.y
-        readonly property real end: root.side > 0 ? root.width - Theme.u(24) : Theme.u(24)
+        visible: root.rulerFamily >= 0 && root.count > 0
 
-        property real draw: visible ? 1 : 0
-        Behavior on draw {
-            NumberAnimation { duration: Math.round(Anim.panel * 1.6); easing.type: Anim.easing }
+        // north and south: the stem from the point to the line, drawn first
+        readonly property real stem: root.vertical ? Math.min(1, root.drawn / 0.3) : 1
+        readonly property real run: root.vertical ? Math.max(0, (root.drawn - 0.3) / 0.7) : root.drawn
+        Rectangle {
+            visible: root.vertical
+            readonly property real full: Math.abs(root.at.y - root.lineY)
+            x: root.at.x
+            y: root.rulerFamily === 0 ? root.at.y - full * ruler.stem : root.at.y
+            width: 1
+            height: full * ruler.stem
+            color: Theme.borderStrong
         }
 
-        // the line, drawn from the family's point
+        // the family's name over the ruler's start, as the lanes of SUPER+T carry theirs
+        Text {
+            x: root.side > 0 ? root.at.x : root.at.x - implicitWidth
+            y: root.lineY - Theme.u(30)
+            textFormat: Text.PlainText
+            text: (root.families[root.rulerFamily]?.name ?? "").toUpperCase() + "  ·  " + root.patterns.length
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.u(9)
+            font.letterSpacing: 1
+            color: Theme.muted
+            opacity: ruler.run
+        }
+
+        // the line, from the point to the last pattern shown
         Rectangle {
-            x: root.side > 0 ? root.anchor.x : root.anchor.x - width
-            y: ruler.lineY
-            width: Math.abs(ruler.end - root.anchor.x) * ruler.draw
+            readonly property real end: root.startX + root.side * (root.count * root.pitch - root.pitch / 2)
+            readonly property real full: Math.abs(end - root.at.x)
+            readonly property real grown: full * ruler.run
+            x: root.side > 0 ? root.at.x : root.at.x - grown
+            y: root.lineY
+            width: grown
             height: 1
             color: Theme.borderStrong
         }
 
         Repeater {
-            model: root.patterns.slice(root.first, root.first + root.room)
+            model: root.patterns
 
             Item {
                 id: slot
 
                 required property var modelData
                 required property int index
-                readonly property int at: root.first + index
-                readonly property bool under: at === root.index
-                readonly property bool groupStart: (modelData.group ?? "") !== "" && (at === 0 || root.patterns[at - 1].group !== modelData.group)
-                readonly property real centre: root.startX + root.side * (index * root.pitch + root.pitch / 2)
+                readonly property bool inView: index >= root.first && index < root.first + root.count
+                readonly property bool under: index === root.index && root.onRuler
+                readonly property bool groupStart: (modelData.group ?? "") !== "" && (index === 0 || root.patterns[index - 1].group !== modelData.group)
+                readonly property real centre: root.startX + root.side * ((index - root.first) * root.pitch + root.pitch / 2)
+
+                property bool hung: false
+                Timer {
+                    running: true
+                    interval: Math.round(Anim.panel * 0.9) + Math.min(10, slot.index) * Anim.stagger
+                    onTriggered: slot.hung = true
+                }
 
                 x: centre - root.thumbW / 2
-                y: ruler.lineY
+                y: root.lineY
                 width: root.thumbW
-                height: root.hang + root.thumbH + Theme.u(24)
-                opacity: ruler.draw >= 1 ? 1 : 0
+                height: root.block
+                visible: inView
+                opacity: hung ? 1 : 0
+                Behavior on x {
+                    NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+                }
                 Behavior on opacity {
-                    SequentialAnimation {
-                        PauseAnimation { duration: ruler.draw >= 1 ? Anim.itemStart + Math.min(8, slot.index) * Anim.stagger : 0 }
-                        NumberAnimation { duration: Anim.base }
+                    NumberAnimation { duration: Anim.base }
+                }
+                transform: Translate {
+                    y: slot.hung ? 0 : -6
+
+                    Behavior on y {
+                        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
                     }
                 }
 
@@ -268,6 +397,10 @@ Item {
                     border.width: 1
                     border.color: slot.under ? Theme.accent : Theme.border
 
+                    Behavior on border.color {
+                        ColorAnimation { duration: Anim.hover }
+                    }
+
                     PatternImage {
                         anchors.fill: parent
                         anchors.margins: Theme.u(5)
@@ -276,7 +409,7 @@ Item {
                     }
                 }
                 Text {
-                    y: root.hang + root.thumbH + Theme.u(5)
+                    y: root.hang + root.thumbH + Theme.u(4)
                     width: root.thumbW
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
@@ -289,14 +422,18 @@ Item {
             }
         }
 
-        // the marker over the one under the pointer: the 14 x 3 accent bar of the workspace marker
+        // the marker over the one under the pointer: the 14 x 3 accent bar of the workspace marker, sliding along
         Rectangle {
-            visible: root.index >= 0
+            visible: root.index >= 0 && root.onRuler
             x: root.startX + root.side * ((root.index - root.first) * root.pitch + root.pitch / 2) - 7
-            y: ruler.lineY - 1
+            y: root.lineY - 1
             width: 14
             height: 3
             color: Theme.accent
+
+            Behavior on x {
+                NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+            }
         }
     }
 }

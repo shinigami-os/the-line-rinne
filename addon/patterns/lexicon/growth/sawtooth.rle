@@ -1,0 +1,12 @@
+#N Sawtooth
+#C Any finite pattern whose population grows without bound but does not tend to infinity.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 62, y = 56, rule = B3/S23
+53b2obo$53bob2o2$11b2o$11b2o3$14b2o28b2o7b2o5b2o$4b2o8b2o37b2o5b2o$5bo
+37bobo$4bo6b2o28bo14b2o$4b2o5b2o24b2obob2o12b2o$38bob2o$39bo2$33b2o$
+33b2o2$29b2o5b2o$29b2o5b2o4$21b3o$21bo2bo$21bob2o4$20b2o12bo9bo$20bo2b
+o10bobo5b3o$2b4o15b3o10b2o5bo$2o4b2o33b2o$2o5bo$2b2obobo14b2o$7bo14b2o
+$3bo3bo26bo4bo$3bo4bo23b2o5bo$5b3o3bo21b2o3bobo$5b2o4bo25b2ob2o$11b2o
+23bo5bo$13bo25bo$13b3o20b2o3b2o3$16bo21bo$15bob5o16bo$14b2o5bo15bo$14b
+2o3bo2bo$22bo$16b2obo2bo16b2o$19bo2bo16b2o$20b2o$20b2o5bo4bo$25b2ob4ob
+2o$27bo4bo!

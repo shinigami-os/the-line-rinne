@@ -1,0 +1,6 @@
+#N Achim's p16
+#C Found by Achim Flammenkamp, July 1994.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 13, rule = B3/S23
+7b2o$7bobo$2bo4bob2o$b2o5bo$o2bo$3o2$10b3o$9bo2bo$4bo5b2o$2b2obo4bo$3b
+obo$4b2o!

@@ -1,0 +1,6 @@
+#N Rich's p16
+#C A period 16 oscillator found by Rich Holmes in July 2016, using apgsearch.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 10, rule = B3/S23
+4bo3bo$2b2obobob2o$bo3bobo3bo$o3b2ob2o3bo$obo7bobo$bo9bo2$4b2ob2o$3bob
+obobo$4bo3bo!

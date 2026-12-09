@@ -1,0 +1,7 @@
+#N Crown
+#C The p12 part of the following p12 oscillator, where it is hassled by a caterer, a jam and a HW emulator.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 22, y = 15, rule = B3/S23
+10bo$10bo6bo$3bo4bo3bo3b2o$3b2o4b3o$9b3o2b3o2bobo$bo2b3o9bob4o$obobo
+15b2o$o2bo$b2o8b2o$6b2obo4bob2o$6bo10bo$7b2o6b2o$4b3o2b6o2b3o$4bo2bo8b
+o2bo$5b2o10b2o!

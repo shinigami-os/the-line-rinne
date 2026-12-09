@@ -1,0 +1,6 @@
+#N Tanner's p46
+#C An oscillator found by Tanner Jacobi on 20 October 2017.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 26, y = 13, rule = B3/S23
+14bo$3b2o7b2ob2o$3b2o7b2ob2o5bob2o$22b2obo2$2b2o$3bo$3o$o13bo$13bobobo
+b2o$12bob2ob2obo$12bo$11b2o!

@@ -1,0 +1,6 @@
+#N Gray counter
+#C Found in 1971.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 9, rule = B3/S23
+6bo$5bobo$4bobobo$bo2bo3bo2bo$obobo3bobobo$bo2bo3bo2bo$4bobobo$5bobo$
+6bo!

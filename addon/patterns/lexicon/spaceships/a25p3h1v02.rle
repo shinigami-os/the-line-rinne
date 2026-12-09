@@ -1,0 +1,5 @@
+#N 25P3H1V0.2
+#C A spaceship discovered by David Bell in early 1992, with a minimum of 25 cells - the lowest number of cells known for any c/3 spaceship.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 16, y = 8, rule = B3/S23
+10bo$8b3ob3o$7b2o6bo$2bo3bo2bo3b2o$b4o$o3bo$bobo2bo$5bo!

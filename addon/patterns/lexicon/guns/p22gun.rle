@@ -1,0 +1,7 @@
+#N P22 gun
+#C A true period 22 glider gun constructed by David Eppstein in August 2000, using two interacting copies of a p22 oscillator found earlier the same day by Jason Summers.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 45, y = 21, rule = B3/S23
+18b2o$19bo7bo$19bobo14b2o$20b2o12b2o2bo$24b3o7b2ob2o$24b2ob2o7b3o$24bo
+2b2o12b2o$25b2o14bobo$35bo7bo$43b2o2$2o$bo$bobo13b3o$2b2o3bo8bo3bo$6bo
+b2o6bo4bo$5bo4bo6b2obo$6bo3bo8bo3b2o$7b3o13bobo$25bo$25b2o!

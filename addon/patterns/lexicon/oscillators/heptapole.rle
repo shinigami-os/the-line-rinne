@@ -1,0 +1,5 @@
+#N Heptapole
+#C The barberpole of length 7.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 10, y = 10, rule = B3/S23
+2o$obo2$2bobo2$4bobo2$6bobo$9bo$8b2o!

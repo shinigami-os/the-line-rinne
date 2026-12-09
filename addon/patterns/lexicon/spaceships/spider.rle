@@ -1,0 +1,6 @@
+#N Spider
+#C This is the smallest known c/5 spaceship, and was found by David Bell in April 1997.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 31, y = 7, rule = B3/S23
+6bo3b3o5b3o3bo$3b2ob5ob2o3b2ob5ob2o$bob2obo5bobobobo5bob2obo$o3bobo3b
+5ob5o3bobo3bo$4b3o5b2o3b2o5b3o$bo2bob3o13b3obo2bo$3bo23bo!

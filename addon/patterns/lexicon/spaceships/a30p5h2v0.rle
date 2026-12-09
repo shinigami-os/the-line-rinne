@@ -1,0 +1,6 @@
+#N 30P5H2V0
+#C A spaceship discovered by Paul Tooke on 7 December 2000.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 11, rule = B3/S23
+4bo$3b3o$2b2ob2o2$bobobobo2bo$2o3bo3b3o$2o3bo6bo$10bobo$8bobo$9bo2bo$
+12bo!

@@ -1,0 +1,9 @@
+#N Beluchenko's p51
+#C Found by Nicolay Beluchenko on February 17, 2009.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 37, y = 37, rule = B3/S23
+15b2o3b2o3$6b2o21b2o$6b2o21b2o2$3b2o27b2o$3b2o9b2o5b2o9b2o$9b3ob2o7b2o
+b3o$8bobo15bobo$8b2o17b2o$8bo19bo2$8bo19bo$7b2o19b2o$o6bo21bo6bo$o35bo
+4$o35bo$o6bo21bo6bo$7b2o19b2o$8bo19bo2$8bo19bo$8b2o17b2o$8bobo15bobo$
+9b3ob2o7b2ob3o$3b2o9b2o5b2o9b2o$3b2o27b2o2$6b2o21b2o$6b2o21b2o3$15b2o
+3b2o!

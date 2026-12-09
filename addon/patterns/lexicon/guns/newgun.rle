@@ -1,0 +1,7 @@
+#N New gun
+#C An old name for the period 46 glider gun show below.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 34, y = 34, rule = B3/S23
+25b2o5b2o$25b2o5b2o12$27b2ob2o$26bo5bo2$25bo7bo$25bo2bobo2bo$25b3o3b3o
+5$17bo$2o15b2o$2o16b2o$13b2o2b2o4$13b2o2b2o$2o16b2o7b2o$2o15b2o8b2o$
+17bo!

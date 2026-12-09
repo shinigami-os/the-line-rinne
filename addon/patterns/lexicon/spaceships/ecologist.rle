@@ -1,0 +1,6 @@
+#N Ecologist
+#C This consists of the classic puffer train with a LWSS added to suppress the debris.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 19, y = 18, rule = B3/S23
+4o5b2o$o3bo3b2ob2o$o8b4o$bo2bo5b2o2$5bo9b2o$3b3o8b5o$2bo3bo5bo4b2o$2bo
+4b5o5b2o$2b2obob4o4b2o$4bo3b2ob3o$5bobo3$4o$o3bo$o$bo2bo!

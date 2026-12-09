@@ -1,0 +1,8 @@
+#N P90 gun
+#C A glider gun with true period 90.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 64, y = 26, rule = B3/S23
+38bo$38b4o$32b2o5b4o7bo$27bo3bo2bo4bo2bo6bobo$26bobo3b2o5b4o4b2o3bo$9b
+2o15b2obo8b4o5b2o3bo9b2o$9bobo14b2ob2o7bo8b2o3bo9b2o$4b2o6bo13b2obo19b
+obo$2obo2bo2bo2bo13bobo21bo$2o2b2o6bo8bo5bo11bobo$9bobo7bobo17b2o$9b2o
+9b2o18bo3$43b2o$43b2o7$40b2o$40bo$41b3o$43bo!

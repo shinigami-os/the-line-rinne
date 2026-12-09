@@ -1,0 +1,5 @@
+#N Jam
+#C Found by Achim Flammenkamp in 1988, but not widely known about until its independent discovery (and naming) by Dean Hickerson in September 1989.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 6, y = 7, rule = B3/S23
+3b2o$2bo2bo$o2bobo$o3bo$o$3bo$b2o!

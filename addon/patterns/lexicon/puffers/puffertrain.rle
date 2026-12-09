@@ -1,0 +1,5 @@
+#N Puffer train
+#C The full name for a puffer, coined by Conway before any examples were known.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 18, y = 5, rule = B3/S23
+b3o11b3o$o2bo10bo2bo$3bo4b3o6bo$3bo4bo2bo5bo$2bo4bo8bo!

@@ -1,0 +1,6 @@
+#N Rattlesnake
+#C Found by Dean Hickerson in January 2016 and named by Jeremy Tan.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 15, rule = B3/S23
+8b2o$8bo$9bo$8b2o4$5bo$5b2o$2obobob3o$ob2obobobo$6bo2b3o$7b2o3bo$9b3o$
+9bo!

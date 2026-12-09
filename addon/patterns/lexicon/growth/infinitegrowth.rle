@@ -1,0 +1,5 @@
+#N Infinite growth
+#C Growth of a finite pattern such that the population tends to infinity, or at least is unbounded.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 8, y = 6, rule = B3/S23
+6bo$4bob2o$4bobo$4bo$2bo$obo!

@@ -1,0 +1,6 @@
+#N Twin bees shuttle
+#C Found by Bill Gosper in 1971, this was the basis of all known true p46 guns, and all known p46 oscillators except for glider signal loops using Snarks, until the discovery of Tanner's p46 in 2017.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 27, y = 17, rule = B3/S23
+b2o$b2o2$15bo$2o13b2o8b2o$2o14b2o7b2o$11b2o2b2o4$11b2o2b2o$2o14b2o$2o
+13b2o$15bo2$b2o$b2o!

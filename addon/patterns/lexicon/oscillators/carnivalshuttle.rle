@@ -1,0 +1,6 @@
+#N Carnival shuttle
+#C Found by Robert Wainwright in September 1984 (using MW emulators at the end, instead of the monograms shown here).
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 38, y = 7, rule = B3/S23
+33bo3bo$2o3b2o26b5o$bobobo3bo2bo6b2o3bo2bo7bo$b2ob2o2b2o3b2o4b2o2b2o3b
+2o4bobo$bobobo3bo2bo6b2o3bo2bo7bo$2o3b2o26b5o$33bo3bo!

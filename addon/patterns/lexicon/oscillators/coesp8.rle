@@ -1,0 +1,5 @@
+#N Coe's p8
+#C Found by Tim Coe in August 1997.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 12, y = 6, rule = B3/S23
+2o$2o2b2o$5b2o$4bo2bo$7bo2b2o$5bobo2b2o!

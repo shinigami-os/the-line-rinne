@@ -1,0 +1,5 @@
+#N 4 boats
+#C 
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 8, y = 8, rule = B3/S23
+3bo$2bobo$bob2o$obo2b2o$b2o2bobo$3b2obo$3bobo$4bo!

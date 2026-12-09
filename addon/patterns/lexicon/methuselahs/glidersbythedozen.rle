@@ -1,0 +1,5 @@
+#N Gliders by the dozen
+#C In early references this is usually shown in a larger form whose generation 1 is generation 8 of the form shown here.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 5, y = 3, rule = B3/S23
+2o2bo$o3bo$o2b2o!

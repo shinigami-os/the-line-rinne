@@ -1,0 +1,5 @@
+#N Trice tongs
+#C Found by Robert Wainwright, February 1982.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 7, y = 7, rule = B3/S23
+2bo$2b3o$2o3bo$bobobo$bo$2b2o2bo$5b2o!

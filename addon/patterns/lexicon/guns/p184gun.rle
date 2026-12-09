@@ -1,0 +1,6 @@
+#N P184 gun
+#C A true period 184 double-barrelled glider gun found by Dave Buckingham in July 1996.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 31, y = 31, rule = B3/S23
+19bo$17b3o$16bo$16b2o$30bo$28b3o$27bo$27b2o5$20b2o$19bobo$19bo$19b2obo
+$2b2o17b2o$bobo$bo$2o8$6b2o$5bobo$5bo$4b2o!

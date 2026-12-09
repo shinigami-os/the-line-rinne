@@ -1,0 +1,9 @@
+#N Sailboat
+#C A boat hassled by a Kok's galaxy, a figure-8 and two eater3s.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 29, y = 27, rule = B3/S23
+8bo11bo$7bobo9bobo$8bo11bo2$6b5o7b5o$5bo4bo7bo4bo$4bo2bo13bo2bo$bo2bob
+2o13b2obo2bo$obobo5bo7bo5bobobo$bo2bo4bobo5bobo4bo2bo$4b2o2bo2bo5bo2bo
+2b2o$9b2o7b2o$13b2o$13bobo$8bo2bo2bo$7bo$5b2o10b3o$2bo6b2obo4b3o$5bo3b
+o2bo4b3o$5b3obo3bo6b3o$2bo11bo5b3o$3bo3bob3o8b3o$4bo2bo3bo$4bob2o6bo$
+10b2o$9bo$5bo2bo!

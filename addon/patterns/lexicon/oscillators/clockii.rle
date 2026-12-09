@@ -1,0 +1,6 @@
+#N Clock II
+#C Compare with pinwheel.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 12, y = 12, rule = B3/S23
+6b2o$6b2o2$4b4o$2obo4bo$2obo2bobo$3bo2bobob2o$3bobo2bob2o$4b4o2$4b2o$
+4b2o!

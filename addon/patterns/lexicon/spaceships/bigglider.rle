@@ -1,0 +1,7 @@
+#N Big glider
+#C This was found by Dean Hickerson in December 1989 and was the first known diagonal spaceship other than the glider.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 18, y = 18, rule = B3/S23
+3b3o$3bo2b3o$4bobo$2o7bo$obo4bo2bo$o8b2o$b2o$bo2bo5bob2o$bo9b2obo$3bob
+o6b2o2bo$4b2obo4b2o3bo$8bo7bo$7b4o3bobo$7bob2o3b4o$8bo3b2obo$13b2o$9bo
+b3o$10bo2bo!

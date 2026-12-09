@@ -1,0 +1,6 @@
+#N Tubber
+#C Found by Robert Wainwright before June 1972.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 13, rule = B3/S23
+4bobo$4b2obo$7b3o$4b2o4bo$2obo2b2o2bo$bobo4bob2o$o3bo3bo3bo$b2obo4bobo
+$2bo2b2o2bob2o$2bo4b2o$3b3o$5bob2o$6bobo!

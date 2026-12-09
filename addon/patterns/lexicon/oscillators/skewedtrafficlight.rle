@@ -1,0 +1,7 @@
+#N Skewed traffic light
+#C Found by Robert Wainwright, August 1989.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 24, y = 22, rule = B3/S23
+13b2o$12bo2bo$13bobo$9b2o3bo$10bob2o$12bo$12bo2$2o8b3o6bo$4obo8bo3b2o$
+obo2b3obo4bo$9bo4bob3o2bobo$4b2o3bo8bob4o$4bo6b3o8b2o2$11bo$11bo$10b2o
+bo$9bo3b2o$8bobo$8bo2bo$9b2o!

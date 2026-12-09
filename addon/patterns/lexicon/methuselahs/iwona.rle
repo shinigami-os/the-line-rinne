@@ -1,0 +1,5 @@
+#N Iwona
+#C The following methuselah found by Andrzej Okrasinski in August 2004.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 20, y = 21, rule = B3/S23
+14b3o6$2bo$3b2o$3bo14bo$18bo$18bo$19bo$18b2o$7b2o$8bo5$2o$bo!

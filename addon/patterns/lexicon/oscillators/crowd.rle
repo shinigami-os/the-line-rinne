@@ -1,0 +1,6 @@
+#N Crowd
+#C Found by Dave Buckingham in January 1973.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 14, y = 14, rule = B3/S23
+11bo$9b3o$5b2obo$5bo3bo$7b2obo$3b4o3bo$obo5bobob2o$2obobo5bobo$3bo3b4o
+$3bob2o$4bo3bo$5bob2o$2b3o$2bo!

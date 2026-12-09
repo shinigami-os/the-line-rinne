@@ -1,0 +1,7 @@
+#N Harbor
+#C Found by Dave Buckingham in September 1978.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 17, y = 17, rule = B3/S23
+5b2o3b2o$5bobobobo$6bo3bo2$5b2o3b2o$2o2bobo3bobo2b2o$obob2o5b2obobo$bo
+13bo2$bo13bo$obob2o5b2obobo$2o2bobo3bobo2b2o$5b2o3b2o2$6bo3bo$5bobobob
+o$5b2o3b2o!

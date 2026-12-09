@@ -1,0 +1,5 @@
+#N Bent keys
+#C Found by Dean Hickerson, August 1989.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 12, y = 5, rule = B3/S23
+bo8bo$obo6bobo$bob2o2b2obo$4bo2bo$4bo2bo!

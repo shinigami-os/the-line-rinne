@@ -1,0 +1,5 @@
+#N Two pulsar quadrants
+#C Found by Dave Buckingham, July 1973.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 9, y = 9, rule = B3/S23
+4bo$4bo$3b2o$2bo$o2bo2b3o$o3bobo$o4bo2$2b3o!

@@ -1,0 +1,6 @@
+#N Jolson
+#C Two blocks hassled by two pentadecathlons.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 19, rule = B3/S23
+b2o6b2o$o2bo4bo2bo$o2bo4bo2bo$o2bo4bo2bo$b2o6b2o3$7bo$5bo2bob2o$6b2o2b
+2o3$6b4o$5b6o$4b8o$3b2o6b2o$4b8o$5b6o$6b4o!

@@ -1,0 +1,5 @@
+#N Ark
+#C A pair of mutually stabilizing switch engines.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 32, y = 29, rule = B3/S23
+27bo$28bo$29bo$28bo$27bo$29b3o20$2o$2bo$2bo$3b4o!

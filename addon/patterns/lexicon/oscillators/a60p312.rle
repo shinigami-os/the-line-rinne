@@ -1,0 +1,7 @@
+#N 60P312
+#C Found by Dave Greene, 1 November 2004, based on 92P156.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 42, y = 42, rule = B3/S23
+20b2o$20b2o4$31b2o$22b2o6bo2bo$22bo8b2o$6bo15bo$5bobo15bo$5bobo$6bo7$
+32bo2bo$33b3o$2o38b2o$2o38b2o$6b3o$6bo2bo7$35bo$34bobo$18bo15bobo$19bo
+15bo$9b2o8bo$8bo2bo6b2o$9b2o4$20b2o$20b2o!

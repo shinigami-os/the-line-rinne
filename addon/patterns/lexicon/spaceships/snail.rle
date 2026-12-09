@@ -1,0 +1,8 @@
+#N Snail
+#C The first known c/5 spaceship, discovered by Tim Coe in January 1996.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 38, y = 21, rule = B3/S23
+bo$bo$o$b3o17b3o3b3o$b2obo9bo3bobo6b3o$2bo11b2obo7bo4b4o$6bo6bo3bobo3b
+2obo5b2o$3bo2bob3o3b2o9bo8b2obo$3b2obo5bo5bo17bo$9bob7o2$9bob7o$3b2obo
+5bo5bo17bo$3bo2bob3o3b2o9bo8b2obo$6bo6bo3bobo3b2obo5b2o$2bo11b2obo7bo
+4b4o$b2obo9bo3bobo6b3o$b3o17b3o3b3o$o$bo$bo!

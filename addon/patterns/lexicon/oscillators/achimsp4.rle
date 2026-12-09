@@ -1,0 +1,6 @@
+#N Achim's p4
+#C Dave Buckingham found this in a less compact form (using two halves of sombreros) in 1976.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 11, y = 9, rule = B3/S23
+2b2o3b2o$bo2bobo2bo$bob2ob2obo$2o7b2o$2bobobobo$2o7b2o$bob2ob2obo$bo2b
+obo2bo$2b2o3b2o!

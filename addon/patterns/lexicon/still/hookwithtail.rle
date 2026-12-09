@@ -1,0 +1,5 @@
+#N Hook with tail
+#C For a long time this was the smallest still life without a well-established name.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 5, y = 4, rule = B3/S23
+obo$2obo$3bo$3b2o!

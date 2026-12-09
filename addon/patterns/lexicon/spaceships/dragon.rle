@@ -1,0 +1,8 @@
+#N Dragon
+#C This spaceship, discovered by Paul Tooke in April 2000, was the first known c/6 spaceship.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 30, y = 14, rule = B3/S23
+13bo2b2o6bo2b3o$5bo3b4ob6o4bo2b3o$b5o4bo4bo4b3o$o6b2obo6b2ob3o2bob3o$b
+5ob3o8b4o3bob3o$5bo2bo14bo$8b2o10b2ob2o$8b2o10b2ob2o$5bo2bo14bo$b5ob3o
+8b4o3bob3o$o6b2obo6b2ob3o2bob3o$b5o4bo4bo4b3o$5bo3b4ob6o4bo2b3o$13bo2b
+2o6bo2b3o!

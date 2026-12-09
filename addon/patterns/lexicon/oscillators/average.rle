@@ -1,0 +1,6 @@
+#N AVerage
+#C Found by Dave Buckingham, 1973.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 11, rule = B3/S23
+3b2o$4b3o$2bo4bo$bob4obo$bobo4bo2bo$2ob3o2bobobo$bobo4bo2bo$bob4obo$2b
+o4bo$4b3o$3b2o!

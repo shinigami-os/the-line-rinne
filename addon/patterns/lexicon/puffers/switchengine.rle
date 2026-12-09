@@ -1,0 +1,5 @@
+#N Switch engine
+#C The following pattern discovered by Charles Corderman in 1971, which is a glide symmetric unstable puffer which moves diagonally at a speed of c/12 (8 cells every 96 generations).
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 6, y = 4, rule = B3/S23
+bobo$o$bo2bo$3b3o!

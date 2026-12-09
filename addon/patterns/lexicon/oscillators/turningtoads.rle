@@ -1,0 +1,7 @@
+#N Turning toads
+#C Found by Dean Hickerson, October 1989.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 58, y = 8, rule = B3/S23
+14b2o5b2o5b2o5b2o5b2o$7bo5bo6bo6bo6bo6bo$6b2o3bo4bobo4bobo4bobo4bobo4b
+obobob2o$2b2obob3obo2b2o2bo2b2o2bo2b2o2bo2b2o2bo2b2o2bo2bo2bob2o$o2bob
+2o41b5obo2bo$2obo46b2o2bob2o$3bo50bo$3b2o48b2o!

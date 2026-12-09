@@ -1,0 +1,6 @@
+#N Diamond ring
+#C Found by Dave Buckingham in 1972.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 13, rule = B3/S23
+6bo$5bobo$4bobobo$4bo3bo$2b2o2bo2b2o$bo4bo4bo$obob2ob2obobo$bo4bo4bo$
+2b2o2bo2b2o$4bo3bo$4bobobo$5bobo$6bo!

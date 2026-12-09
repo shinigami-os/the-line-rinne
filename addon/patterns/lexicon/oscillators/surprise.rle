@@ -1,0 +1,6 @@
+#N Surprise
+#C Found by Dave Buckingham, November 1972.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 10, y = 9, rule = B3/S23
+3bo4b2o$3b3o2bo$b2o3bobo$o2b2obob2o$bo6bo$2obob2o2bo$bobo3b2o$bo2b3o$
+2o4bo!

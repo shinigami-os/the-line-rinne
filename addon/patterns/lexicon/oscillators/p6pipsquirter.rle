@@ -1,0 +1,6 @@
+#N P6 pipsquirter
+#C A pipsquirter oscillator found by Noam Elkies in November 1997, used in various hasslers and the color-changing p6 bouncer.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 15, y = 14, rule = B3/S23
+5bo$5bo2$3bo3bo$b3obob3o$o3b2o4bo$ob2o2b2obobo$bo2b2o2b2obo$2b2o2b2obo
+bob2o$4bo2bobobob2o$4b4ob2o$8bo$6bobo$6b2o!

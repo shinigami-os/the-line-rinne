@@ -1,0 +1,5 @@
+#N Sidewalk
+#C 
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 6, y = 5, rule = B3/S23
+b2ob2o$2bobo$bo2bo$bobo$2ob2o!

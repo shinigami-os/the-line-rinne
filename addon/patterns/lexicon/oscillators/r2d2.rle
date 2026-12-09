@@ -1,0 +1,6 @@
+#N R2D2
+#C This was found, in the form shown below, by Peter Raynham in the early 1970s.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 11, y = 10, rule = B3/S23
+5bo$4bobo$3bobobo$3bobobo$2obo3bob2o$2obo3bob2o$3bo3bo$3bobobo$4bobo$
+5bo!

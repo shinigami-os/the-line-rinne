@@ -1,0 +1,6 @@
+#N Orion
+#C Found by Hartmut Holzwart, April 1993.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 14, y = 15, rule = B3/S23
+3b2o$3bobo$3bo$2obo$o4bo$ob2o6b3o$5b3o4b2o$6b3obobo$13bo$6bobo$5b2obo$
+6bo$4b2obo$7bo$5b2o!

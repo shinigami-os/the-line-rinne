@@ -1,0 +1,8 @@
+#N Glider train
+#C A certain p64 c/2 orthogonal puffer that produces two rows of blocks and two backward glider waves.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 43, y = 31, rule = B3/S23
+30bo$31bo$25bo5bo$4bo21b6o5b6o$5bo30bo5bo$o4bo36bo$b5o30bo4bo$38b2o2$
+37bo$36bo$35b2o3b2o$35bobo3b2o$36bo3b2o$40bo2$40bo$36bo3b2o$35bobo3b2o
+$35b2o3b2o$36bo$37bo2$38b2o$b5o30bo4bo$o4bo36bo$5bo30bo5bo$4bo21b6o5b
+6o$25bo5bo$31bo$30bo!

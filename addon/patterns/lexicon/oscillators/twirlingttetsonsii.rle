@@ -1,0 +1,6 @@
+#N Twirling T-tetsons II
+#C Found by Robert Wainwright.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 24, y = 24, rule = B3/S23
+7b2o3b2o$6bo7bo$9bobo$7b2o3b2o4$21b3o$20b3o$13bo$3o9b3o$b3o$20b3o$21b
+3o2$b3o$3o9b3o$13bo3$10b2o3b2o$12bobo$9bo7bo$10b2o3b2o!

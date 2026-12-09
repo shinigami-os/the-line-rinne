@@ -1,0 +1,14 @@
+The patterns in this folder come from the Life Lexicon, Release 29, 2018 July 2.
+
+    This lexicon is copyright (C) Stephen Silver, 1997-2018. It may be freely copied, modified and distributed under
+    the terms of the Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0), as long as due credit
+    is given.
+
+Compiled by Stephen A. Silver (1997-2006), updated by Dave Greene and David Bell (2016-2018).
+The Lexicon: https://conwaylife.com/ref/lexicon/lex.htm
+
+These files (the patterns, their names and the first sentence of each description) were made from it by Rinne's
+tools/import-patterns.py, and are shared under the same licence, CC BY-SA 3.0 Unported:
+https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+Rinne's code is GPL-3.0-or-later and only reads these files; they are not part of the program.

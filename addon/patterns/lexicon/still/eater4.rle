@@ -1,0 +1,6 @@
+#N Eater4
+#C Another eater by Dave Buckingham, which he found in 1971, but did not recognize as an eater until 1975 or 1976.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 14, y = 14, rule = B3/S23
+3b2o$3bo$2obo$o2b2o$b2o4bo$3b5o$3bo4b2o$4b2o2bo$6bobo$6bobobo2bo$7b2ob
+4o$9bo$9bobo$10b2o!

@@ -1,0 +1,6 @@
+#N Puffer
+#C An object that moves like a spaceship, except that it leaves debris behind.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 27, y = 7, rule = B3/S23
+b3o6bo5bo6b3o$o2bo5b3o3b3o5bo2bo$3bo4b2obo3bob2o4bo$3bo19bo$3bo2bo13bo
+2bo$3bo2b2o11b2o2bo$2bo3b2o11b2o3bo!

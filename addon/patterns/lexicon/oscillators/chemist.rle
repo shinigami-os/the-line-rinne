@@ -1,0 +1,6 @@
+#N Chemist
+#C 
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 15, y = 13, rule = B3/S23
+7bo$7b3o$10bo$5b3o2bo2b2o$4bobobobobobo$4bo3bobobo$b2obo5bob2o$2bobobo
+3bo$obobobobobo$2o2bo2b3o$4bo$5b3o$7bo!

@@ -1,0 +1,5 @@
+#N Silver's p5
+#C The following oscillator found by Stephen Silver in February 2000:
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 11, y = 7, rule = B3/S23
+2o$o$bo2bo$3b2o$3bo3bob2o$2bo4b2obo$2b2o!

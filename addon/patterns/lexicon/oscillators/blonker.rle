@@ -1,0 +1,5 @@
+#N Blonker
+#C The following oscillator, found by Nicolay Beluchenko in April 2004.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 12, y = 8, rule = B3/S23
+o2b2o4bo$2o2bob2obo$4bobo$5b2o$7bo$7bo3bo$9bobo$10bo!

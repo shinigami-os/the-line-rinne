@@ -1,0 +1,8 @@
+#N P60 gun
+#C A glider gun with a true period of 60.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 39, y = 27, rule = B3/S23
+28bo$28bobo$11b2o18b2o$9bo3bo17b2o4b2o$3b2o3bo5bo16b2o4b2o$3b2o2b2obo
+3bo13bobo$8bo5bo13bo$9bo3bo$11b2o8$10bobo$9bo2bo3b2o$2o6b2o5b3ob2o2b2o
+$2o4b2o3bo3bo3bo3bobo$8b2o5bobo8bo$9bo2bo2b2o6bo2bo$10bobo13bo$23bobo
+7b2o$23b2o8bobo$35bo$35b2o!

@@ -1,0 +1,5 @@
+#N Mathematician
+#C Found by Dave Buckingham, 1972.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 9, y = 11, rule = B3/S23
+4bo$3bobo$3bobo$2b2ob2o$o7bo$3o3b3o2$9o$o7bo$3b4o$3bo2b2o!

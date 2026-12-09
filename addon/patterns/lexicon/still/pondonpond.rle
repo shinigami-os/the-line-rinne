@@ -1,0 +1,5 @@
+#N Pond on pond
+#C This term is often used to mean bi-pond, but may also be used of the following pseudo still life.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 9, y = 4, rule = B3/S23
+b2o3b2o$o2bobo2bo$o2bobo2bo$b2o3b2o!

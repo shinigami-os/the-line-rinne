@@ -1,0 +1,6 @@
+#N 60P5H2V0
+#C A 60-cell spaceship discovered by Tim Coe in May 1996.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 19, y = 11, rule = B3/S23
+5bo7bo$3b2ob2o3b2ob2o$6b2o3b2o$8bobo$bo4bobobobo4bo$3o5bobo5b3o$o5bobo
+bobo5bo$2bo2bo2bobo2bo2bo$2b2o3b2ob2o3b2o$o7bobo7bo$o6b2ob2o6bo!

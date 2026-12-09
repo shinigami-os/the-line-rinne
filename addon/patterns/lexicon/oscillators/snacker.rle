@@ -1,0 +1,6 @@
+#N Snacker
+#C Found by Mark Niemiec in 1972.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 20, y = 11, rule = B3/S23
+2o16b2o$bo16bo$bobo12bobo$2b2o12b2o$7bo4bo$5b2ob4ob2o$7bo4bo$2b2o12b2o
+$bobo12bobo$bo16bo$2o16b2o!

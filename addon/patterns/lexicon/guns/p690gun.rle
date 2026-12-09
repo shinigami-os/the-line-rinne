@@ -1,0 +1,9 @@
+#N P690 gun
+#C A true period 690 glider gun found by Noam Elkies in July 1996.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 52, y = 26, rule = B3/S23
+11bo$11b3o$14bo$13b2o5$15b3o$14bo3bo2$13bo5bo$13b2o3b2o2$42b2obo$16bo
+6b2o12b3o2b2o2bo$2o13bobo5b2o13b2o6bo3b2o$bo13bobo21b3o3b4o2bo$bobo5bo
+5bo24bo3bo3b3o$2b2o3bobo5bo8bo5bo$6bobo6bo2bo5bo5bo9bo3bo3b3o$5bo2bo6b
+o2bo20b3o3b4o2bo$6bobo7b2o2b2o11b2o3b2o6bo3b2o$7bobo27b3o2b2o2bo$9bo
+14bo5bo11b2obo$24bo5bo!

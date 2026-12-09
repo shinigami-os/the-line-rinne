@@ -1,0 +1,6 @@
+#N Double-barrelled
+#C Of a gun, emitting two streams of spaceships (or rakes) every period.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 50, y = 15, rule = B3/S23
+17bo$17b2o$18b2o$17b2o$32bo$31b2o15b2o$30b2o16b2o$17b2o12b2o$2o16b2o$
+2o15b2o$17bo$31b2o$30b2o$31b2o$32bo!

@@ -1,0 +1,10 @@
+#N Seal
+#C The first diagonal c/6 spaceship, found by Nicolay Beluchenko in September 2005.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 34, y = 35, rule = B3/S23
+3bo2b2o$b3obobobo$bo2b3o2b2o$o2b6obob3o$bo2b3obob5o$6bobobobo$obo3bobo
+b5o$o2bobo2bob2o3bo$3bo2b2o7b3o$bo3b5ob3o2b2o$4bo9bo$2bobo9bo$4b2ob5o
+3bo$6bob3o2bo5b2o$6bo2bo3bob3ob2o$8b2o3b3obo2bo3bo$8b2o4b2ob4o3b3o$19b
+obo2bo$13bobo5b2o2b2o$13bo2bo5bob3o5bo$13bo3bo4b2o2bo3bo2bo$15b3o5b2o
+8bo$15bobo2bo2bo5b2o2bo$17bo2b2ob2obo2bo$16bo7bobo$17bo3b4o$18bo3bo2$
+23bo$22bobo$21b2o$21bobo$21b2o$23bo$22bo!

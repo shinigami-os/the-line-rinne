@@ -1,0 +1,6 @@
+#N Octagon IV
+#C Found by Robert Wainwright, January 1979.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 16, y = 16, rule = B3/S23
+7b2o$7b2o2$6b4o$5bo4bo$4bo6bo$3bo8bo$2obo8bob2o$2obo8bob2o$3bo8bo$4bo
+6bo$5bo4bo$6b4o2$7b2o$7b2o!

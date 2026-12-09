@@ -1,0 +1,8 @@
+#N P246 gun
+#C A true period glider gun with period 246, discovered by Dave Buckingham in June 1996.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 43, y = 38, rule = B3/S23
+34bo$34b3o$32b2o3bo$31bobob2obo$30bo2bo2bobo$36bob2o$34bobo$32bobobo$
+33b2ob2o2$2o$bo$bobo17b2o$2b2o18bo18b2o$20bobo18bo$20b2o17bobo$39b2o7$
+29b2o$23bo5b2o$17b2ob3o$17bo2b4o$17bob2o3$5bo$4bob4o$3bobob3o$2bobo$3b
+o$3b2o$3b2o$3b2o!

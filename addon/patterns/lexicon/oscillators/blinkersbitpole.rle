@@ -1,0 +1,5 @@
+#N Blinkers bit pole
+#C Found by Robert Wainwright, June 1977.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 7, y = 6, rule = B3/S23
+5b2o$3obobo2$bobo2bo$o4bo$2o3bo!

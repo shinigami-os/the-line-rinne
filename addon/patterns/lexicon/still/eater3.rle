@@ -1,0 +1,6 @@
+#N Eater3
+#C This large symmetric eater, found by Dave Buckingham, has a very different eating action from the eater1 and eater2.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 12, y = 12, rule = B3/S23
+9b2o$4b2o2bo2bo$bo2bo4bobo$obobo5bo$bo2bob2o$4bo2bo$5bo4bo$6b5o2$8bo$
+7bobo$8bo!

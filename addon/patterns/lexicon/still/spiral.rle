@@ -1,0 +1,5 @@
+#N Spiral
+#C Found by Robert Wainwright in 1971.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 7, y = 7, rule = B3/S23
+2o4bo$bo2b3o$bobo$2bobo$3bobo$3o2bo$o4b2o!

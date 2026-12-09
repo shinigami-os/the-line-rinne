@@ -1,0 +1,12 @@
+#N Bi-block puffer
+#C Any puffer whose output is bi-blocks.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 58, y = 29, rule = B3/S23
+11bobo12b2o$10bo2bo10bo4bo$9b2o7bo4bo$8bo6b2obo4bo5bo$7b6o2bo7b6o$4b2o
+7bo3b4o$3bo3b3obo4bo$2bo3bo3b2obo2b2obo2bo$2bo5b2o3bo5bo$2b3o3b4obo7bo
+b2o$11bo9bo2bo6bo$2b3o6bobo7bo2bo4bobo$bo5bo5bo8b2o6b2o5bo2b2o2b2o2b2o
+2b2o2b2o$o3b2obo3b2o23b2o2b2o2b2o2b2o2b2o2b2o$o3bo6b3o$o3b2obo3b2o23b
+2o2b2o2b2o2b2o2b2o2b2o$bo5bo5bo8b2o6b2o5bo2b2o2b2o2b2o2b2o2b2o$2b3o6bo
+bo7bo2bo4bobo$11bo9bo2bo6bo$2b3o3b4obo7bob2o$2bo5b2o3bo5bo$2bo3bo3b2ob
+o2b2obo2bo$3bo3b3obo4bo$4b2o7bo3b4o$7b6o2bo7b6o$8bo6b2obo4bo5bo$9b2o7b
+o4bo$10bo2bo10bo4bo$11bobo12b2o!

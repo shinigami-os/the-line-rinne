@@ -1,0 +1,11 @@
+#N P36 gun
+#C A glider gun with true period 36.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 50, y = 49, rule = B3/S23
+48bo$46b3o$45bo$45b2o7$33b2o$32bo2bo$32bobobo$33bo2b3o2$35b2o5b2o$35bo
+5bob2o$41bo2bo$42b3o$38b2o2b2o$37b3o$37bo2bo$37b2obo5bo$38b2o5b2o$26b
+2o$2o23bo2bo14b3o2bo$bo24bobo16bobobo$bobo18b2o3bo18bo2bo$2b2o10bo8bob
+2o20b2o$13b2o10bo$12b2obo9bo$13bobo$14b2o$23b2o$23bobo$13bo9bob2o$13bo
+10b2o$12b2obo8bo$11bo3b2o$10bobo$10bo2bo$11b2o11bo11b2o$23bobo11bo$23b
+obo2b9o$20b2obo2bob7o2b3o$20b2obo4b6o2bo2bo$23bo13b2o$23bobo4b2o$24b2o
+4b2o!

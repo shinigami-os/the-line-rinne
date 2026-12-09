@@ -1,0 +1,6 @@
+#N Fireship
+#C A variant of the copperhead with a trailing component that emits several large sparks, discovered by Simon Ekström on 20 March 2016.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 10, y = 20, rule = B3/S23
+4b2o$3b4o2$2b6o$3b4o2$2b2o2b2o$2obo2bob2o$3bo2bo3$4b2o$4b2o2$bobo2bobo
+$o2bo2bo2bo$o8bo$o8bo$2o6b2o$2b6o!

@@ -1,0 +1,14 @@
+#N P24 gun
+#C A glider gun with true period 24.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 43, y = 32, rule = B3/S23
+23bo2bo$21b6o$17b2obo8bo$13b2obobobob8o2bo$11b3o6bobo3bo3b3o$10bo4bo2b
+obo3bo3b2o$11b5o2bob4obo3bob2o$12bo4b2o5bobob2o2bo4b2obo$10bo3b2o3bob
+2o2b2o2b2o5bob2obo$10b5ob4obo14bo4bo$21bo8bo2b2obob2ob2o$12b3o3b3o3bob
+o6bobobobobo$11bo6bo4bo2bobobo4bobobobo$12b2o2bobo7bo2b2o3bobob2ob2o$
+2ob2o18b2ob2ob3o2bo3bobo$bobo6bo3bobobo4bo2bo13bo$o2bo2bo2bobo3bob3o3b
+obo8bobob2o$3ob2obob3o11bo9b2o$3bobobob2o22bo$2bob2o3bobo14b2o5bo2bo$b
+o3b2o4bo13b3o5bo$b2o7b2o14b2o5b2o$10b2o6b3o13bobob2o$b2o7b2o6bobo19bo$
+bo3b2o4bo6b3o13bo3bobo$2bob2o3bobo22bobob2ob2o$3bobobob2o24bobobobo$3o
+b2obob3o21bobobobobo$o2bo2bo2bobo9b2o10b2obob2ob2o$bobo6bo10bo14bo4bo$
+2ob2o17b3o11bob2obo$24bo12b2obo!

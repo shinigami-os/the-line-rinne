@@ -1,0 +1,5 @@
+#N Lake
+#C Any still life consisting of a simple closed curve made from diagonally connected dominoes.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 10, y = 10, rule = B3/S23
+4b2o$3bo2bo$3bo2bo$b2o4b2o$o8bo$o8bo$b2o4b2o$3bo2bo$3bo2bo$4b2o!

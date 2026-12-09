@@ -1,0 +1,11 @@
+#N P44 MWSS gun
+#C A gun discovered by Dieter Leithner in April 1997, in a somewhat larger form.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 50, y = 40, rule = B3/S23
+7bo$2b2o3bobo4bo$2bo2b2o2bobob2obo2b3o2b2o$4b2o7b2obobob2o2b2o$3b3o7bo
+7b3o9bo$23bo7b3o$23bo6bo8b3o$30b2o7bo2bo$9b2o14bo13bo$9b2o13bo14bo3bo$
+25b2o12bo$24bobo13bobo2$23bobo5b3o$24bo5bo2bo14b2o$2o12b3o7bo6b2o11b2o
+bobo$2o11bo3bo26b2obo$13b2ob2o30bo$33b2o9b2ob2o$30b2o13bobo$45bobo$46b
+o$13b2ob2o13bobo$2o11bo3bo13b2o$2o12b3o$27b2o$27bobo$29bo$29b2o2$9b2o$
+9b2o2$23bo$23bo$3b3o7bo7b3o$4b2o7b2obobob2o2b2o$2bo2b2o2bobob2obo2b3o
+2b2o$2b2o3bobo4bo$7bo!

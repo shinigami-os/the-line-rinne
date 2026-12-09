@@ -1,0 +1,7 @@
+#N Crane
+#C The following spaceship found by Nicolay Beluchenko in September 2005, a minor modification of a tubeater found earlier by Hartmut Holzwart.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 20, y = 26, rule = B3/S23
+b2o$2o$2bo$4b2o3bo$4b2o2bobo$7b2obo$7b2o$7b2o$17b2o$9bo4b2obo$9b3o2b2o
+$9b3o2b2o$10b2o2$12bo$11b2o$11bo$12bo2$13b2o$14bob2o$18bo$15b2o$15b2o$
+17bo$18b2o!

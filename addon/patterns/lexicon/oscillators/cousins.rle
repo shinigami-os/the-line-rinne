@@ -1,0 +1,5 @@
+#N Cousins
+#C This contains two copies of the stillater rotor.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 13, y = 7, rule = B3/S23
+5bob2o$3b3obobo$obo6bo$2ob2ob2obob2o$3bobo4bobo$3bobob3o$4b2obo!

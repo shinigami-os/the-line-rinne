@@ -1,0 +1,5 @@
+#N Interchange
+#C A common formation of six blinkers.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 14, y = 7, rule = B3/S23
+2b3o4b3o2$o12bo$o12bo$o12bo2$2b3o4b3o!

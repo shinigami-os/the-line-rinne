@@ -1,0 +1,7 @@
+#N 67P5H1V1
+#C A spaceship discovered by Nicolay Beluchenko in July 2006.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 22, y = 20, rule = B3/S23
+5b3o$4bo3b2o$3b2o3bo$2bo5bo$bob2o4b2o$2o2bo6bo$3b2o2bo$3b2ob2o$4bo$5b
+5o$6bo2b3o2b2o$9bob2o2bob2o$9bo3bobo2bo$10b5o5bo$9bo2bo2bo5bo$21bo$16b
+3o$16bo$15bo$16b2o!

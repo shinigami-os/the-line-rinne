@@ -1,0 +1,6 @@
+#N Pedestle
+#C An oscillator found by Dave Buckingham in 1973.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 11, y = 17, rule = B3/S23
+5bo$4bobo$bo2b2o$b3o$5b3o$3b2o3bo$2bo4bo2bo$bobobobob2o$bobo3bobo$2obo
+bobobo$o2bo4bo$2bo3b2o$3b3o$7b3o$5b2o2bo$4bobo$5bo!

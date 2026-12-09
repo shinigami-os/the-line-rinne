@@ -1,0 +1,6 @@
+#N Tumbling T-tetson
+#C A T-tetromino hassled by two figure-8s.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 21, y = 10, rule = B3/S23
+b3o$o18b2o$o3bo12bob2o$o2bobo10bo$2bobo2bo11bo$3bo3bo7b2obo$7bo7b2o$4b
+3o4bo$9b2o$11bo!

@@ -1,0 +1,6 @@
+#N Sombreros
+#C Found by Dave Buckingham in 1972.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 18, y = 11, rule = B3/S23
+3b2o8b2o$3bobo6bobo$5bo6bo$3bob2o4b2obo$b3o10b3o$o3bobo4bobo3bo$b3o10b
+3o$3bob2o4b2obo$5bo6bo$3bobo6bobo$3b2o8b2o!

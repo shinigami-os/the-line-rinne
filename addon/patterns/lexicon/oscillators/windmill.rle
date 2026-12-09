@@ -1,0 +1,6 @@
+#N Windmill
+#C Found by Dean Hickerson, November 1989.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 18, y = 18, rule = B3/S23
+11bo$9b2obo$7b2o$10b2o$7b3o2$3o$3b2o2b3ob2o$10b7o$b7o$5b2ob3o2b2o$15b
+3o2$8b3o$6b2o$9b2o$5bob2o$6bo!

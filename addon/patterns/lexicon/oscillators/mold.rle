@@ -1,0 +1,5 @@
+#N Mold
+#C Found by Achim Flammenkamp in 1988, but not widely known until Dean Hickerson rediscovered it (and named it) in August 1989.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 6, y = 6, rule = B3/S23
+3b2o$2bo2bo$o2bobo$4bo$ob2o$bo!

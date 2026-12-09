@@ -1,0 +1,8 @@
+#N Hectic
+#C Found by Robert Wainwright in September 1984.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 39, y = 39, rule = B3/S23
+22b2o$22b2o11$9bo10b2o3b2o$7bobo12b3o$6bobo12bo3bo$2o3bo2bo13bobo$2o4b
+obo14bo$7bobo6bobo$9bo6b2o$17bo3bo$21b2o6bo$20bobo6bobo$15bo14bobo4b2o
+$14bobo13bo2bo3b2o$13bo3bo12bobo$14b3o12bobo$12b2o3b2o10bo11$15b2o$15b
+2o!

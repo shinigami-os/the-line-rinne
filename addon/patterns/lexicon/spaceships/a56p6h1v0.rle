@@ -1,0 +1,6 @@
+#N 56P6H1V0
+#C A 56-cell spaceship discovered by Hartmut Holzwart in 2009, the smallest known c/6 orthogonal spaceship as of July 2018.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 26, y = 12, rule = B3/S23
+5b3o10b3o$3obo7b2o7bob3o$4bo3bo2bo2bo2bo3bo$4bo5bo4bo5bo$10b2o2b2o$7bo
+3bo2bo3bo$7bobo6bobo$8b10o$10bo4bo$8bo8bo$7bo10bo$8bo8bo!

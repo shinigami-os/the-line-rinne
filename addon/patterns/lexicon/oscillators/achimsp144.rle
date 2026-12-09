@@ -1,0 +1,6 @@
+#N Achim's p144
+#C This was found (minus the blocks shown below) on a cylinder of width 22 by Achim Flammenkamp in July 1994.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 28, y = 19, rule = B3/S23
+2o24b2o$2o24b2o$18b2o$17bo2bo$18b2o$14bo$13bobo$12bo3bo$12bo2bo2$12bo
+2bo$11bo3bo$12bobo$13bo$8b2o$7bo2bo$8b2o$2o24b2o$2o24b2o!

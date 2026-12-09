@@ -1,0 +1,5 @@
+#N Justyna
+#C The following methuselah found by Andrzej Okrasinski in May 2004.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 22, y = 17, rule = B3/S23
+17bo$16bo2bo$17b3o$17bo2bo2$2o16bo$bo16bo$18bo8$19b3o$11b3o!

@@ -1,0 +1,5 @@
+#N Octagon II
+#C The first known p5 oscillator, discovered in 1971 independently by Sol Goodman and Arthur Taber.
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 8, y = 8, rule = B3/S23
+3b2o$2bo2bo$bo4bo$o6bo$o6bo$bo4bo$2bo2bo$3b2o!

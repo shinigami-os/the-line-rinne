@@ -1,0 +1,5 @@
+#N Table on table
+#C 
+#C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
+x = 4, y = 5, rule = B3/S23
+o2bo$4o2$4o$o2bo!

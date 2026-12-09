@@ -1,0 +1,4043 @@
+{
+ "source": "The Life Lexicon, Release 29",
+ "licence": "CC BY-SA 3.0",
+ "credit": "From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm",
+ "patterns": [
+  {
+   "name": "101",
+   "family": "oscillators",
+   "file": "oscillators/a101.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "119P4H1V0",
+   "family": "spaceships",
+   "file": "spaceships/a119p4h1v0.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": 0
+   }
+  },
+  {
+   "name": "1-2-3",
+   "family": "oscillators",
+   "file": "oscillators/a123.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "1-2-3-4",
+   "family": "oscillators",
+   "file": "oscillators/a1234.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "25P3H1V0.1",
+   "family": "spaceships",
+   "file": "spaceships/a25p3h1v01.rle",
+   "group": "c/3",
+   "speed": 0.3333333333333333,
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "25P3H1V0.2",
+   "family": "spaceships",
+   "file": "spaceships/a25p3h1v02.rle",
+   "group": "c/3",
+   "speed": 0.3333333333333333,
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "295P5H1V1",
+   "family": "spaceships",
+   "file": "spaceships/a295p5h1v1.rle",
+   "group": "c/5",
+   "speed": 0.2,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "30P5H2V0",
+   "family": "spaceships",
+   "file": "spaceships/a30p5h2v0.rle",
+   "group": "2c/5",
+   "speed": 0.4,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": -2
+   }
+  },
+  {
+   "name": "44P5H2V0",
+   "family": "spaceships",
+   "file": "spaceships/a44p5h2v0.rle",
+   "group": "2c/5",
+   "speed": 0.4,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": -2
+   }
+  },
+  {
+   "name": "4 boats",
+   "family": "oscillators",
+   "file": "oscillators/a4boats.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "56P6H1V0",
+   "family": "spaceships",
+   "file": "spaceships/a56p6h1v0.rle",
+   "group": "c/6",
+   "speed": 0.16666666666666666,
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "58P5H1V1",
+   "family": "spaceships",
+   "file": "spaceships/a58p5h1v1.rle",
+   "group": "c/5",
+   "speed": 0.2,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "60P312",
+   "family": "oscillators",
+   "file": "oscillators/a60p312.rle",
+   "group": "p312",
+   "period": 312,
+   "check": {
+    "period": 312,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "60P5H2V0",
+   "family": "spaceships",
+   "file": "spaceships/a60p5h2v0.rle",
+   "group": "2c/5",
+   "speed": 0.4,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": -2
+   }
+  },
+  {
+   "name": "67P5H1V1",
+   "family": "spaceships",
+   "file": "spaceships/a67p5h1v1.rle",
+   "group": "c/5",
+   "speed": 0.2,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "70P5H2V0",
+   "family": "spaceships",
+   "file": "spaceships/a70p5h2v0.rle",
+   "group": "2c/5",
+   "speed": 0.4,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": -2
+   }
+  },
+  {
+   "name": "86P5H1V1",
+   "family": "spaceships",
+   "file": "spaceships/a86p5h1v1.rle",
+   "group": "c/5",
+   "speed": 0.2,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "92P156",
+   "family": "oscillators",
+   "file": "oscillators/a92p156.rle",
+   "group": "p156",
+   "period": 156,
+   "check": {
+    "period": 156,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Achim's p144",
+   "family": "oscillators",
+   "file": "oscillators/achimsp144.rle",
+   "group": "p144",
+   "period": 144,
+   "check": {
+    "period": 144,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Achim's p16",
+   "family": "oscillators",
+   "file": "oscillators/achimsp16.rle",
+   "group": "p16",
+   "period": 16,
+   "check": {
+    "period": 16,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Achim's p4",
+   "family": "oscillators",
+   "file": "oscillators/achimsp4.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Achim's p8",
+   "family": "oscillators",
+   "file": "oscillators/achimsp8.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "A for all",
+   "family": "oscillators",
+   "file": "oscillators/aforall.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Aircraft carrier",
+   "family": "still",
+   "file": "still/aircraftcarrier.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Airforce",
+   "family": "oscillators",
+   "file": "oscillators/airforce.rle",
+   "group": "p7",
+   "period": 7,
+   "check": {
+    "period": 7,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "AK94 gun",
+   "family": "guns",
+   "file": "guns/ak94gun.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Almosymmetric",
+   "family": "oscillators",
+   "file": "oscillators/almosymmetric.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Ark",
+   "family": "methuselahs",
+   "file": "methuselahs/ark.rle",
+   "lifespan": 736692,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "AVerage",
+   "family": "oscillators",
+   "file": "oscillators/average.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "B29",
+   "family": "spaceships",
+   "file": "spaceships/b29.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "B-52 bomber",
+   "family": "guns",
+   "file": "guns/b52bomber.rle",
+   "group": "p104",
+   "period": 104,
+   "check": {
+    "grows": 416
+   }
+  },
+  {
+   "name": "Backrake",
+   "family": "puffers",
+   "file": "puffers/backrake.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Baker's dozen",
+   "family": "oscillators",
+   "file": "oscillators/bakersdozen.rle",
+   "group": "p12",
+   "period": 12,
+   "check": {
+    "period": 12,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bakery",
+   "family": "still",
+   "file": "still/bakery.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Barge",
+   "family": "still",
+   "file": "still/barge.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Beehive and dock",
+   "family": "still",
+   "file": "still/beehiveanddock.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Beehive with tail",
+   "family": "still",
+   "file": "still/beehivewithtail.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Beluchenko's p37",
+   "family": "oscillators",
+   "file": "oscillators/beluchenkosp37.rle",
+   "group": "p37",
+   "period": 37,
+   "check": {
+    "period": 37,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Beluchenko's p51",
+   "family": "oscillators",
+   "file": "oscillators/beluchenkosp51.rle",
+   "group": "p51",
+   "period": 51,
+   "check": {
+    "period": 51,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bent keys",
+   "family": "oscillators",
+   "file": "oscillators/bentkeys.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bi-block",
+   "family": "still",
+   "file": "still/biblock.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bi-block puffer",
+   "family": "puffers",
+   "file": "puffers/biblockpuffer.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Big glider",
+   "family": "spaceships",
+   "file": "spaceships/bigglider.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Big S",
+   "family": "still",
+   "file": "still/bigs.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bipole",
+   "family": "oscillators",
+   "file": "oscillators/bipole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bi-pond",
+   "family": "still",
+   "file": "still/bipond.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Biting off more than they can chew",
+   "family": "oscillators",
+   "file": "oscillators/bitingoffmorethantheycanchew.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Blinker puffer",
+   "family": "puffers",
+   "file": "puffers/blinkerpuffer.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Blinkers bit pole",
+   "family": "oscillators",
+   "file": "oscillators/blinkersbitpole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Blockade",
+   "family": "still",
+   "file": "still/blockade.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Block and dock",
+   "family": "still",
+   "file": "still/blockanddock.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Block and glider",
+   "family": "methuselahs",
+   "file": "methuselahs/blockandglider.rle",
+   "lifespan": 106,
+   "check": {
+    "lives": 105
+   }
+  },
+  {
+   "name": "Blocker",
+   "family": "oscillators",
+   "file": "oscillators/blocker.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Block on table",
+   "family": "still",
+   "file": "still/blockontable.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Blom",
+   "family": "methuselahs",
+   "file": "methuselahs/blom.rle",
+   "lifespan": 23314,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "Blonker",
+   "family": "oscillators",
+   "file": "oscillators/blonker.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Boat-tie",
+   "family": "still",
+   "file": "still/boattie.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bookends",
+   "family": "still",
+   "file": "still/bookends.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Boss",
+   "family": "oscillators",
+   "file": "oscillators/boss.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Bottle",
+   "family": "oscillators",
+   "file": "oscillators/bottle.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Brain",
+   "family": "spaceships",
+   "file": "spaceships/brain.rle",
+   "group": "c/3",
+   "speed": 0.3333333333333333,
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Bunnies",
+   "family": "methuselahs",
+   "file": "methuselahs/bunnies.rle",
+   "lifespan": 17332,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "Burloaferimeter",
+   "family": "oscillators",
+   "file": "oscillators/burloaferimeter.rle",
+   "group": "p7",
+   "period": 7,
+   "check": {
+    "period": 7,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "By flops",
+   "family": "oscillators",
+   "file": "oscillators/byflops.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Canada goose",
+   "family": "spaceships",
+   "file": "spaceships/canadagoose.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Candelabra",
+   "family": "oscillators",
+   "file": "oscillators/candelabra.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Candlefrobra",
+   "family": "oscillators",
+   "file": "oscillators/candlefrobra.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Canoe",
+   "family": "still",
+   "file": "still/canoe.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Carnival shuttle",
+   "family": "oscillators",
+   "file": "oscillators/carnivalshuttle.rle",
+   "group": "p12",
+   "period": 12,
+   "check": {
+    "period": 12,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Caterer",
+   "family": "oscillators",
+   "file": "oscillators/caterer.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cauldron",
+   "family": "oscillators",
+   "file": "oscillators/cauldron.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Centinal",
+   "family": "oscillators",
+   "file": "oscillators/centinal.rle",
+   "group": "p100",
+   "period": 100,
+   "check": {
+    "period": 100,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Century",
+   "family": "methuselahs",
+   "file": "methuselahs/century.rle",
+   "lifespan": 103,
+   "check": {
+    "lives": 102
+   }
+  },
+  {
+   "name": "Chemist",
+   "family": "oscillators",
+   "file": "oscillators/chemist.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cis-beacon on anvil",
+   "family": "oscillators",
+   "file": "oscillators/cisbeacononanvil.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cis-beacon on table",
+   "family": "oscillators",
+   "file": "oscillators/cisbeaconontable.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cis-boat with tail",
+   "family": "still",
+   "file": "still/cisboatwithtail.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cis fuse with two tails",
+   "family": "still",
+   "file": "still/cisfusewithtwotails.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cis-mirrored R-bee",
+   "family": "still",
+   "file": "still/cismirroredrbee.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Clock",
+   "family": "oscillators",
+   "file": "oscillators/clock.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Clock II",
+   "family": "oscillators",
+   "file": "oscillators/clockii.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Coe ship",
+   "family": "spaceships",
+   "file": "spaceships/coeship.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 16,
+   "check": {
+    "period": 16,
+    "dx": 8,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Coe's p8",
+   "family": "oscillators",
+   "file": "oscillators/coesp8.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Confused eaters",
+   "family": "oscillators",
+   "file": "oscillators/confusedeaters.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Copperhead",
+   "family": "spaceships",
+   "file": "spaceships/copperhead.rle",
+   "group": "c/10",
+   "speed": 0.1,
+   "period": 10,
+   "check": {
+    "period": 10,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Cousins",
+   "family": "oscillators",
+   "file": "oscillators/cousins.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Crane",
+   "family": "spaceships",
+   "file": "spaceships/crane.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Cross",
+   "family": "oscillators",
+   "file": "oscillators/cross.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Crowd",
+   "family": "oscillators",
+   "file": "oscillators/crowd.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Crown",
+   "family": "oscillators",
+   "file": "oscillators/crown.rle",
+   "group": "p12",
+   "period": 12,
+   "check": {
+    "period": 12,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Cuphook",
+   "family": "oscillators",
+   "file": "oscillators/cuphook.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Dart",
+   "family": "spaceships",
+   "file": "spaceships/dart.rle",
+   "group": "c/3",
+   "speed": 0.3333333333333333,
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Dead spark coil",
+   "family": "still",
+   "file": "still/deadsparkcoil.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Diamond ring",
+   "family": "oscillators",
+   "file": "oscillators/diamondring.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Dinner table",
+   "family": "oscillators",
+   "file": "oscillators/dinnertable.rle",
+   "group": "p12",
+   "period": 12,
+   "check": {
+    "period": 12,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Diuresis",
+   "family": "oscillators",
+   "file": "oscillators/diuresis.rle",
+   "group": "p90",
+   "period": 90,
+   "check": {
+    "period": 90,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Double-barrelled",
+   "family": "guns",
+   "file": "guns/doublebarrelled.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Double caterer",
+   "family": "oscillators",
+   "file": "oscillators/doublecaterer.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Double ewe",
+   "family": "oscillators",
+   "file": "oscillators/doubleewe.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Dragon",
+   "family": "spaceships",
+   "file": "spaceships/dragon.rle",
+   "group": "c/6",
+   "speed": 0.16666666666666666,
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": -1,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Eater2",
+   "family": "still",
+   "file": "still/eater2.rle",
+   "group": "eaters",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Eater3",
+   "family": "still",
+   "file": "still/eater3.rle",
+   "group": "eaters",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Eater4",
+   "family": "still",
+   "file": "still/eater4.rle",
+   "group": "eaters",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Eater/block frob",
+   "family": "oscillators",
+   "file": "oscillators/eaterblockfrob.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Eater plug",
+   "family": "oscillators",
+   "file": "oscillators/eaterplug.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Ecologist",
+   "family": "spaceships",
+   "file": "spaceships/ecologist.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 20,
+   "check": {
+    "period": 20,
+    "dx": -10,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Edge shooter",
+   "family": "guns",
+   "file": "guns/edgeshooter.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Electric fence",
+   "family": "oscillators",
+   "file": "oscillators/electricfence.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Elevener",
+   "family": "still",
+   "file": "still/elevener.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Elkies' p5",
+   "family": "oscillators",
+   "file": "oscillators/elkiesp5.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "En retard",
+   "family": "oscillators",
+   "file": "oscillators/enretard.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Enterprise",
+   "family": "spaceships",
+   "file": "spaceships/enterprise.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Eureka",
+   "family": "oscillators",
+   "file": "oscillators/eureka.rle",
+   "group": "p30",
+   "period": 30,
+   "check": {
+    "period": 30,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Extremely impressive",
+   "family": "oscillators",
+   "file": "oscillators/extremelyimpressive.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Factory",
+   "family": "guns",
+   "file": "guns/factory.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Figure-8",
+   "family": "oscillators",
+   "file": "oscillators/figure8.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Fireship",
+   "family": "spaceships",
+   "file": "spaceships/fireship.rle",
+   "group": "c/10",
+   "speed": 0.1,
+   "period": 10,
+   "check": {
+    "period": 10,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Fire-spitting",
+   "family": "oscillators",
+   "file": "oscillators/firespitting.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Fleet",
+   "family": "still",
+   "file": "still/fleet.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Fore and back",
+   "family": "oscillators",
+   "file": "oscillators/foreandback.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Fountain",
+   "family": "oscillators",
+   "file": "oscillators/fountain.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Four skewed blocks",
+   "family": "still",
+   "file": "still/fourskewedblocks.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Fourteener",
+   "family": "still",
+   "file": "still/fourteener.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Fox",
+   "family": "oscillators",
+   "file": "oscillators/fox.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "French kiss",
+   "family": "oscillators",
+   "file": "oscillators/frenchkiss.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Frog II",
+   "family": "oscillators",
+   "file": "oscillators/frogii.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Frothing puffer",
+   "family": "puffers",
+   "file": "puffers/frothingpuffer.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Fumarole",
+   "family": "oscillators",
+   "file": "oscillators/fumarole.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Gabriel's p138",
+   "family": "oscillators",
+   "file": "oscillators/gabrielsp138.rle",
+   "group": "p138",
+   "period": 138,
+   "check": {
+    "period": 138,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Germ",
+   "family": "oscillators",
+   "file": "oscillators/germ.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Glasses",
+   "family": "oscillators",
+   "file": "oscillators/glasses.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Gliderless",
+   "family": "guns",
+   "file": "guns/gliderless.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Gliders by the dozen",
+   "family": "methuselahs",
+   "file": "methuselahs/glidersbythedozen.rle",
+   "lifespan": 184,
+   "check": {
+    "lives": 183
+   }
+  },
+  {
+   "name": "Glider train",
+   "family": "puffers",
+   "file": "puffers/glidertrain.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Gourmet",
+   "family": "oscillators",
+   "file": "oscillators/gourmet.rle",
+   "group": "p32",
+   "period": 32,
+   "check": {
+    "period": 32,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Gray counter",
+   "family": "oscillators",
+   "file": "oscillators/graycounter.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Great on-off",
+   "family": "oscillators",
+   "file": "oscillators/greatonoff.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Harbor",
+   "family": "oscillators",
+   "file": "oscillators/harbor.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hat",
+   "family": "still",
+   "file": "still/hat.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hebdarole",
+   "family": "oscillators",
+   "file": "oscillators/hebdarole.rle",
+   "group": "p7",
+   "period": 7,
+   "check": {
+    "period": 7,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hectic",
+   "family": "oscillators",
+   "file": "oscillators/hectic.rle",
+   "group": "p30",
+   "period": 30,
+   "check": {
+    "period": 30,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Heptapole",
+   "family": "oscillators",
+   "file": "oscillators/heptapole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Herschel",
+   "family": "methuselahs",
+   "file": "methuselahs/herschel.rle",
+   "lifespan": 128,
+   "check": {
+    "lives": 127
+   }
+  },
+  {
+   "name": "Hertz oscillator",
+   "family": "oscillators",
+   "file": "oscillators/hertzoscillator.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hexapole",
+   "family": "oscillators",
+   "file": "oscillators/hexapole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hivenudger",
+   "family": "spaceships",
+   "file": "spaceships/hivenudger.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -2,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Honeycomb",
+   "family": "still",
+   "file": "still/honeycomb.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Honey farm",
+   "family": "still",
+   "file": "still/honeyfarm.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hook with tail",
+   "family": "still",
+   "file": "still/hookwithtail.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hustler",
+   "family": "oscillators",
+   "file": "oscillators/hustler.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Hustler II",
+   "family": "oscillators",
+   "file": "oscillators/hustlerii.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "HW emulator",
+   "family": "oscillators",
+   "file": "oscillators/hwemulator.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "HW volcano",
+   "family": "oscillators",
+   "file": "oscillators/hwvolcano.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Infinite growth",
+   "family": "growth",
+   "file": "growth/infinitegrowth.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Integral sign",
+   "family": "still",
+   "file": "still/integralsign.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Interchange",
+   "family": "oscillators",
+   "file": "oscillators/interchange.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Iwona",
+   "family": "methuselahs",
+   "file": "methuselahs/iwona.rle",
+   "lifespan": 28786,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "Jack",
+   "family": "oscillators",
+   "file": "oscillators/jack.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Jam",
+   "family": "oscillators",
+   "file": "oscillators/jam.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Jolson",
+   "family": "oscillators",
+   "file": "oscillators/jolson.rle",
+   "group": "p15",
+   "period": 15,
+   "check": {
+    "period": 15,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Justyna",
+   "family": "methuselahs",
+   "file": "methuselahs/justyna.rle",
+   "lifespan": 26458,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "Karel's p15",
+   "family": "oscillators",
+   "file": "oscillators/karelsp15.rle",
+   "group": "p15",
+   "period": 15,
+   "check": {
+    "period": 15,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Kok's galaxy",
+   "family": "oscillators",
+   "file": "oscillators/koksgalaxy.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Lake",
+   "family": "still",
+   "file": "still/lake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Laputa",
+   "family": "oscillators",
+   "file": "oscillators/laputa.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Lidka",
+   "family": "methuselahs",
+   "file": "methuselahs/lidka.rle",
+   "lifespan": 29053,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "Light bulb",
+   "family": "oscillators",
+   "file": "oscillators/lightbulb.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Loading dock",
+   "family": "oscillators",
+   "file": "oscillators/loadingdock.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Loafer",
+   "family": "spaceships",
+   "file": "spaceships/loafer.rle",
+   "group": "c/7",
+   "speed": 0.14285714285714285,
+   "period": 7,
+   "check": {
+    "period": 7,
+    "dx": -1,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Loaflipflop",
+   "family": "oscillators",
+   "file": "oscillators/loaflipflop.rle",
+   "group": "p15",
+   "period": 15,
+   "check": {
+    "period": 15,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Loaf siamese barge",
+   "family": "still",
+   "file": "still/loafsiamesebarge.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Lobster",
+   "family": "spaceships",
+   "file": "spaceships/lobster.rle",
+   "group": "c/7",
+   "speed": 0.14285714285714285,
+   "period": 7,
+   "check": {
+    "period": 7,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Long barge",
+   "family": "still",
+   "file": "still/longbarge.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long boat",
+   "family": "still",
+   "file": "still/longboat.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long canoe",
+   "family": "still",
+   "file": "still/longcanoe.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long integral",
+   "family": "still",
+   "file": "still/longintegral.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long long barge",
+   "family": "still",
+   "file": "still/longlongbarge.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long long boat",
+   "family": "still",
+   "file": "still/longlongboat.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long long canoe",
+   "family": "still",
+   "file": "still/longlongcanoe.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long long ship",
+   "family": "still",
+   "file": "still/longlongship.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long long snake",
+   "family": "still",
+   "file": "still/longlongsnake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long shillelagh",
+   "family": "still",
+   "file": "still/longshillelagh.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long ship",
+   "family": "still",
+   "file": "still/longship.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Long snake",
+   "family": "still",
+   "file": "still/longsnake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Loop",
+   "family": "still",
+   "file": "still/loop.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "LW emulator",
+   "family": "oscillators",
+   "file": "oscillators/lwemulator.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Mango",
+   "family": "still",
+   "file": "still/mango.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Mathematician",
+   "family": "oscillators",
+   "file": "oscillators/mathematician.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Mazing",
+   "family": "oscillators",
+   "file": "oscillators/mazing.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Merzenich's p11",
+   "family": "oscillators",
+   "file": "oscillators/merzenichsp11.rle",
+   "group": "p11",
+   "period": 11,
+   "check": {
+    "period": 11,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Merzenich's p18",
+   "family": "oscillators",
+   "file": "oscillators/merzenichsp18.rle",
+   "group": "p18",
+   "period": 18,
+   "check": {
+    "period": 18,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Mickey Mouse",
+   "family": "still",
+   "file": "still/mickeymouse.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Mini pressure cooker",
+   "family": "oscillators",
+   "file": "oscillators/minipressurecooker.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Mold",
+   "family": "oscillators",
+   "file": "oscillators/mold.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Monogram",
+   "family": "oscillators",
+   "file": "oscillators/monogram.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Moose antlers",
+   "family": "still",
+   "file": "still/mooseantlers.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Multiple roteightors",
+   "family": "oscillators",
+   "file": "oscillators/multipleroteightors.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Multum in parvo",
+   "family": "methuselahs",
+   "file": "methuselahs/multuminparvo.rle",
+   "lifespan": 3933,
+   "check": {
+    "lives": 300
+   }
+  },
+  {
+   "name": "MW emulator",
+   "family": "oscillators",
+   "file": "oscillators/mwemulator.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "MW volcano",
+   "family": "oscillators",
+   "file": "oscillators/mwvolcano.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Negentropy",
+   "family": "oscillators",
+   "file": "oscillators/negentropy.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "New five",
+   "family": "oscillators",
+   "file": "oscillators/newfive.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "New gun",
+   "family": "guns",
+   "file": "guns/newgun.rle",
+   "group": "p46",
+   "period": 46,
+   "check": {
+    "grows": 184
+   }
+  },
+  {
+   "name": "Noah's ark",
+   "family": "puffers",
+   "file": "puffers/noahsark.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Octagon II",
+   "family": "oscillators",
+   "file": "oscillators/octagonii.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Octagon IV",
+   "family": "oscillators",
+   "file": "oscillators/octagoniv.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Odd keys",
+   "family": "oscillators",
+   "file": "oscillators/oddkeys.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Orion",
+   "family": "spaceships",
+   "file": "spaceships/orion.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "P104 gun",
+   "family": "guns",
+   "file": "guns/p104gun.rle",
+   "group": "p104",
+   "period": 104,
+   "check": {
+    "grows": 416
+   }
+  },
+  {
+   "name": "P184 gun",
+   "family": "guns",
+   "file": "guns/p184gun.rle",
+   "group": "p184",
+   "period": 184
+  },
+  {
+   "name": "P22 gun",
+   "family": "guns",
+   "file": "guns/p22gun.rle",
+   "group": "p22",
+   "period": 22,
+   "check": {
+    "grows": 150
+   }
+  },
+  {
+   "name": "P246 gun",
+   "family": "guns",
+   "file": "guns/p246gun.rle",
+   "group": "p246",
+   "period": 246
+  },
+  {
+   "name": "P24 gun",
+   "family": "guns",
+   "file": "guns/p24gun.rle",
+   "group": "p24",
+   "period": 24,
+   "check": {
+    "grows": 150
+   }
+  },
+  {
+   "name": "P256 gun",
+   "family": "guns",
+   "file": "guns/p256gun.rle",
+   "group": "p256",
+   "period": 256
+  },
+  {
+   "name": "P30 gun",
+   "family": "guns",
+   "file": "guns/p30gun.rle",
+   "group": "p30",
+   "period": 30,
+   "check": {
+    "grows": 150
+   }
+  },
+  {
+   "name": "P36 gun",
+   "family": "guns",
+   "file": "guns/p36gun.rle",
+   "group": "p36",
+   "period": 36,
+   "check": {
+    "grows": 150
+   }
+  },
+  {
+   "name": "P44 gun",
+   "family": "guns",
+   "file": "guns/p44gun.rle",
+   "group": "p44",
+   "period": 44,
+   "check": {
+    "grows": 176
+   }
+  },
+  {
+   "name": "P44 MWSS gun",
+   "family": "guns",
+   "file": "guns/p44mwssgun.rle",
+   "group": "p44",
+   "period": 44,
+   "check": {
+    "grows": 176
+   }
+  },
+  {
+   "name": "P45 gun",
+   "family": "guns",
+   "file": "guns/p45gun.rle",
+   "group": "p45",
+   "period": 45,
+   "check": {
+    "grows": 180
+   }
+  },
+  {
+   "name": "P46 gun",
+   "family": "guns",
+   "file": "guns/p46gun.rle",
+   "group": "p46",
+   "period": 46,
+   "check": {
+    "grows": 184
+   }
+  },
+  {
+   "name": "P48 gun",
+   "family": "guns",
+   "file": "guns/p48gun.rle",
+   "group": "p48",
+   "period": 48,
+   "check": {
+    "grows": 192
+   }
+  },
+  {
+   "name": "P54 shuttle",
+   "family": "oscillators",
+   "file": "oscillators/p54shuttle.rle",
+   "group": "p54",
+   "period": 54,
+   "check": {
+    "period": 54,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "P60 gun",
+   "family": "guns",
+   "file": "guns/p60gun.rle",
+   "group": "p60",
+   "period": 60,
+   "check": {
+    "grows": 240
+   }
+  },
+  {
+   "name": "P690 gun",
+   "family": "guns",
+   "file": "guns/p690gun.rle",
+   "group": "p690",
+   "period": 690
+  },
+  {
+   "name": "P6 pipsquirter",
+   "family": "oscillators",
+   "file": "oscillators/p6pipsquirter.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "P6 shuttle",
+   "family": "oscillators",
+   "file": "oscillators/p6shuttle.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "P72 quasi-shuttle",
+   "family": "oscillators",
+   "file": "oscillators/p72quasishuttle.rle",
+   "group": "p72",
+   "period": 72,
+   "check": {
+    "period": 72,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "P90 gun",
+   "family": "guns",
+   "file": "guns/p90gun.rle",
+   "group": "p90",
+   "period": 90,
+   "check": {
+    "grows": 360
+   }
+  },
+  {
+   "name": "P92 gun",
+   "family": "guns",
+   "file": "guns/p92gun.rle",
+   "group": "p92",
+   "period": 92,
+   "check": {
+    "grows": 368
+   }
+  },
+  {
+   "name": "Paperclip",
+   "family": "still",
+   "file": "still/paperclip.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pedestle",
+   "family": "oscillators",
+   "file": "oscillators/pedestle.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Penny lane",
+   "family": "oscillators",
+   "file": "oscillators/pennylane.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pentant",
+   "family": "oscillators",
+   "file": "oscillators/pentant.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pentapole",
+   "family": "oscillators",
+   "file": "oscillators/pentapole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pentoad",
+   "family": "oscillators",
+   "file": "oscillators/pentoad.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pinwheel",
+   "family": "oscillators",
+   "file": "oscillators/pinwheel.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pi orbital",
+   "family": "oscillators",
+   "file": "oscillators/piorbital.rle",
+   "group": "p168",
+   "period": 168,
+   "check": {
+    "period": 168,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pi portraitor",
+   "family": "oscillators",
+   "file": "oscillators/piportraitor.rle",
+   "group": "p32",
+   "period": 32,
+   "check": {
+    "period": 32,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Piston",
+   "family": "oscillators",
+   "file": "oscillators/piston.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pond on pond",
+   "family": "still",
+   "file": "still/pondonpond.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Popover",
+   "family": "oscillators",
+   "file": "oscillators/popover.rle",
+   "group": "p32",
+   "period": 32,
+   "check": {
+    "period": 32,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pressure cooker",
+   "family": "oscillators",
+   "file": "oscillators/pressurecooker.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Protein",
+   "family": "oscillators",
+   "file": "oscillators/protein.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pseudo-barberpole",
+   "family": "oscillators",
+   "file": "oscillators/pseudobarberpole.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Puffer",
+   "family": "puffers",
+   "file": "puffers/puffer.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Pufferfish",
+   "family": "puffers",
+   "file": "puffers/pufferfish.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 12,
+   "check": {
+    "grows": 150
+   }
+  },
+  {
+   "name": "Pufferfish spaceship",
+   "family": "spaceships",
+   "file": "spaceships/pufferfishspaceship.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 36,
+   "check": {
+    "period": 36,
+    "dx": 0,
+    "dy": -18
+   }
+  },
+  {
+   "name": "Puffer train",
+   "family": "puffers",
+   "file": "puffers/puffertrain.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Pulshuttle V",
+   "family": "oscillators",
+   "file": "oscillators/pulshuttlev.rle",
+   "group": "p30",
+   "period": 30,
+   "check": {
+    "period": 30,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Pyrotechnecium",
+   "family": "oscillators",
+   "file": "oscillators/pyrotechnecium.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Quad",
+   "family": "oscillators",
+   "file": "oscillators/quad.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Quadpole",
+   "family": "oscillators",
+   "file": "oscillators/quadpole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Quarter",
+   "family": "spaceships",
+   "file": "spaceships/quarter.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Quasar",
+   "family": "oscillators",
+   "file": "oscillators/quasar.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Queen bee shuttle",
+   "family": "oscillators",
+   "file": "oscillators/queenbeeshuttle.rle",
+   "group": "p30",
+   "period": 30,
+   "check": {
+    "period": 30,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "R2D2",
+   "family": "oscillators",
+   "file": "oscillators/r2d2.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "$rats",
+   "family": "oscillators",
+   "file": "oscillators/rats.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Rattlesnake",
+   "family": "oscillators",
+   "file": "oscillators/rattlesnake.rle",
+   "group": "p11",
+   "period": 11,
+   "check": {
+    "period": 11,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Revolver",
+   "family": "oscillators",
+   "file": "oscillators/revolver.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Rich's p16",
+   "family": "oscillators",
+   "file": "oscillators/richsp16.rle",
+   "group": "p16",
+   "period": 16,
+   "check": {
+    "period": 16,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Ring of fire",
+   "family": "oscillators",
+   "file": "oscillators/ringoffire.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Roteightor",
+   "family": "oscillators",
+   "file": "oscillators/roteightor.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Sailboat",
+   "family": "oscillators",
+   "file": "oscillators/sailboat.rle",
+   "group": "p16",
+   "period": 16,
+   "check": {
+    "period": 16,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Sawtooth",
+   "family": "growth",
+   "file": "growth/sawtooth.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Schick engine",
+   "family": "spaceships",
+   "file": "spaceships/schickengine.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 12,
+   "check": {
+    "period": 12,
+    "dx": -6,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Scorpion",
+   "family": "still",
+   "file": "still/scorpion.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Scrubber",
+   "family": "oscillators",
+   "file": "oscillators/scrubber.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Seal",
+   "family": "spaceships",
+   "file": "spaceships/seal.rle",
+   "group": "c/6",
+   "speed": 0.16666666666666666,
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Sesquihat",
+   "family": "still",
+   "file": "still/sesquihat.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Shillelagh",
+   "family": "still",
+   "file": "still/shillelagh.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Ship in a bottle",
+   "family": "oscillators",
+   "file": "oscillators/shipinabottle.rle",
+   "group": "p16",
+   "period": 16,
+   "check": {
+    "period": 16,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Ship-tie",
+   "family": "still",
+   "file": "still/shiptie.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Ship tie boat",
+   "family": "still",
+   "file": "still/shiptieboat.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Short keys",
+   "family": "oscillators",
+   "file": "oscillators/shortkeys.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Sidewalk",
+   "family": "still",
+   "file": "still/sidewalk.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Siesta",
+   "family": "oscillators",
+   "file": "oscillators/siesta.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Silver's p5",
+   "family": "oscillators",
+   "file": "oscillators/silversp5.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Simkin glider gun",
+   "family": "guns",
+   "file": "guns/simkinglidergun.rle",
+   "group": "p120",
+   "period": 120,
+   "check": {
+    "grows": 480
+   }
+  },
+  {
+   "name": "Singular flip flop",
+   "family": "oscillators",
+   "file": "oscillators/singularflipflop.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Sir Robin",
+   "family": "spaceships",
+   "file": "spaceships/sirrobin.rle",
+   "group": "(2,1)c/6",
+   "speed": 0.16666666666666666,
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": -1,
+    "dy": -2
+   }
+  },
+  {
+   "name": "Six Ls",
+   "family": "oscillators",
+   "file": "oscillators/sixls.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Sixty-nine",
+   "family": "oscillators",
+   "file": "oscillators/sixtynine.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Skewed quad",
+   "family": "oscillators",
+   "file": "oscillators/skewedquad.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Skewed traffic light",
+   "family": "oscillators",
+   "file": "oscillators/skewedtrafficlight.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Small lake",
+   "family": "still",
+   "file": "still/smalllake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Smiley",
+   "family": "oscillators",
+   "file": "oscillators/smiley.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Snacker",
+   "family": "oscillators",
+   "file": "oscillators/snacker.rle",
+   "group": "p9",
+   "period": 9,
+   "check": {
+    "period": 9,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Snail",
+   "family": "spaceships",
+   "file": "spaceships/snail.rle",
+   "group": "c/5",
+   "speed": 0.2,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": -1,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Snake",
+   "family": "still",
+   "file": "still/snake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Snake bridge snake",
+   "family": "still",
+   "file": "still/snakebridgesnake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Snake dance",
+   "family": "oscillators",
+   "file": "oscillators/snakedance.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Snake siamese snake",
+   "family": "still",
+   "file": "still/snakesiamesesnake.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Sombreros",
+   "family": "oscillators",
+   "file": "oscillators/sombreros.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Spacefiller",
+   "family": "growth",
+   "file": "growth/spacefiller.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Space nonfiller",
+   "family": "growth",
+   "file": "growth/spacenonfiller.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Space rake",
+   "family": "puffers",
+   "file": "puffers/spacerake.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Spark coil",
+   "family": "oscillators",
+   "file": "oscillators/sparkcoil.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Spider",
+   "family": "spaceships",
+   "file": "spaceships/spider.rle",
+   "group": "c/5",
+   "speed": 0.2,
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Spiral",
+   "family": "still",
+   "file": "still/spiral.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Stairstep hexomino",
+   "family": "methuselahs",
+   "file": "methuselahs/stairstephexomino.rle",
+   "lifespan": 63,
+   "check": {
+    "lives": 62
+   }
+  },
+  {
+   "name": "Star",
+   "family": "oscillators",
+   "file": "oscillators/star.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Statorless p5",
+   "family": "oscillators",
+   "file": "oscillators/statorlessp5.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Stillater",
+   "family": "oscillators",
+   "file": "oscillators/stillater.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Superfountain",
+   "family": "oscillators",
+   "file": "oscillators/superfountain.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Surprise",
+   "family": "oscillators",
+   "file": "oscillators/surprise.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Swan",
+   "family": "spaceships",
+   "file": "spaceships/swan.rle",
+   "group": "c/4",
+   "speed": 0.25,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -1,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Switch engine",
+   "family": "puffers",
+   "file": "puffers/switchengine.rle",
+   "check": {
+    "grows": 300
+   }
+  },
+  {
+   "name": "Table on table",
+   "family": "still",
+   "file": "still/tableontable.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tanner's p46",
+   "family": "oscillators",
+   "file": "oscillators/tannersp46.rle",
+   "group": "p46",
+   "period": 46,
+   "check": {
+    "period": 46,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Technician",
+   "family": "oscillators",
+   "file": "oscillators/technician.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Test tube baby",
+   "family": "oscillators",
+   "file": "oscillators/testtubebaby.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Thunderbird",
+   "family": "methuselahs",
+   "file": "methuselahs/thunderbird.rle",
+   "lifespan": 243,
+   "check": {
+    "lives": 242
+   }
+  },
+  {
+   "name": "T-nosed p4",
+   "family": "oscillators",
+   "file": "oscillators/tnosedp4.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "T-nosed p5",
+   "family": "oscillators",
+   "file": "oscillators/tnosedp5.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "T-nosed p6",
+   "family": "oscillators",
+   "file": "oscillators/tnosedp6.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Toaster",
+   "family": "oscillators",
+   "file": "oscillators/toaster.rle",
+   "group": "p5",
+   "period": 5,
+   "check": {
+    "period": 5,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Traffic circle",
+   "family": "oscillators",
+   "file": "oscillators/trafficcircle.rle",
+   "group": "p100",
+   "period": 100,
+   "check": {
+    "period": 100,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Traffic light",
+   "family": "oscillators",
+   "file": "oscillators/trafficlight.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Trans-beacon on table",
+   "family": "oscillators",
+   "file": "oscillators/transbeaconontable.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Trans-boat with tail",
+   "family": "still",
+   "file": "still/transboatwithtail.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Trans-loaf with tail",
+   "family": "still",
+   "file": "still/transloafwithtail.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Trice tongs",
+   "family": "oscillators",
+   "file": "oscillators/tricetongs.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Triple caterer",
+   "family": "oscillators",
+   "file": "oscillators/triplecaterer.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tripole",
+   "family": "oscillators",
+   "file": "oscillators/tripole.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tritoad",
+   "family": "oscillators",
+   "file": "oscillators/tritoad.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Trivial p6",
+   "family": "oscillators",
+   "file": "oscillators/trivialp6.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tubber",
+   "family": "oscillators",
+   "file": "oscillators/tubber.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tub with tail",
+   "family": "still",
+   "file": "still/tubwithtail.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tumbler",
+   "family": "oscillators",
+   "file": "oscillators/tumbler.rle",
+   "group": "p14",
+   "period": 14,
+   "check": {
+    "period": 14,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Tumbling T-tetson",
+   "family": "oscillators",
+   "file": "oscillators/tumblingttetson.rle",
+   "group": "p8",
+   "period": 8,
+   "check": {
+    "period": 8,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Turning toads",
+   "family": "oscillators",
+   "file": "oscillators/turningtoads.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Turtle",
+   "family": "spaceships",
+   "file": "spaceships/turtle.rle",
+   "group": "c/3",
+   "speed": 0.3333333333333333,
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": -1,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Twin bees shuttle",
+   "family": "oscillators",
+   "file": "oscillators/twinbeesshuttle.rle",
+   "group": "p46",
+   "period": 46,
+   "check": {
+    "period": 46,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Twinhat",
+   "family": "still",
+   "file": "still/twinhat.rle",
+   "group": "still lifes",
+   "period": 1,
+   "check": {
+    "period": 1,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Twirling T-tetsons II",
+   "family": "oscillators",
+   "file": "oscillators/twirlingttetsonsii.rle",
+   "group": "p60",
+   "period": 60,
+   "check": {
+    "period": 60,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Two eaters",
+   "family": "oscillators",
+   "file": "oscillators/twoeaters.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Two pulsar quadrants",
+   "family": "oscillators",
+   "file": "oscillators/twopulsarquadrants.rle",
+   "group": "p3",
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Unix",
+   "family": "oscillators",
+   "file": "oscillators/unix.rle",
+   "group": "p6",
+   "period": 6,
+   "check": {
+    "period": 6,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Washing machine",
+   "family": "oscillators",
+   "file": "oscillators/washingmachine.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Wasp",
+   "family": "spaceships",
+   "file": "spaceships/wasp.rle",
+   "group": "c/3",
+   "speed": 0.3333333333333333,
+   "period": 3,
+   "check": {
+    "period": 3,
+    "dx": 0,
+    "dy": -1
+   }
+  },
+  {
+   "name": "Wavefront",
+   "family": "oscillators",
+   "file": "oscillators/wavefront.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Weekender",
+   "family": "spaceships",
+   "file": "spaceships/weekender.rle",
+   "group": "2c/7",
+   "speed": 0.2857142857142857,
+   "period": 7,
+   "check": {
+    "period": 7,
+    "dx": 0,
+    "dy": -2
+   }
+  },
+  {
+   "name": "Why not",
+   "family": "oscillators",
+   "file": "oscillators/whynot.rle",
+   "group": "p2",
+   "period": 2,
+   "check": {
+    "period": 2,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Windmill",
+   "family": "oscillators",
+   "file": "oscillators/windmill.rle",
+   "group": "p4",
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Worker bee",
+   "family": "oscillators",
+   "file": "oscillators/workerbee.rle",
+   "group": "p9",
+   "period": 9,
+   "check": {
+    "period": 9,
+    "dx": 0,
+    "dy": 0
+   }
+  },
+  {
+   "name": "X66",
+   "family": "spaceships",
+   "file": "spaceships/x66.rle",
+   "group": "c/2",
+   "speed": 0.5,
+   "period": 4,
+   "check": {
+    "period": 4,
+    "dx": -2,
+    "dy": 0
+   }
+  },
+  {
+   "name": "Zweiback",
+   "family": "oscillators",
+   "file": "oscillators/zweiback.rle",
+   "group": "p30",
+   "period": 30,
+   "check": {
+    "period": 30,
+    "dx": 0,
+    "dy": 0
+   }
+  }
+ ]
+}

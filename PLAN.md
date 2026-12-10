@@ -10,9 +10,9 @@ taken; section 18 lists what could not be checked while planning.
 shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass), the catalogue
 (the classics and 347 patterns from the Lexicon), the settings (Add-ons, Kagemusha's page, Rinne's page) and the extras
 (dashboard figures, notification gliders, the idle corruption, reworked to the owner's design). The owner approved the
-compass, the families and their order, and the settings pages; v1 ships without Golly's folders. Waiting for the
-owner: the reworked corruption, live (12.4), and the real line's length (10). Next: P9, the release, then an
-end-to-end test with the owner just before it.
+compass, the families and their order, the settings pages and the reworked corruption ("perfectly what I was thinking
+of"); v1 ships without Golly's folders; the real line is 33 cells. P9 is prepared (the recipe, the docs, the media) and
+the owner's end-to-end test is set up on the laptop (notes: desktops/rinne.md); the release follows it.
 
 ## Contents
 
@@ -929,7 +929,7 @@ Methuselahs go from the shortest life (diehard, 130) to the longest (rabbits, 17
 - **Burning**: each font pixel is one cell. The letters burst into life at the first generation.
 - Entries: "Kira Linux" and "The Line", each as a sign and burning; "The real line" (`Pattern::line(n)`), 1 cell
   thick, its length chosen among the lengths that unfold symmetrically and live long (a bench mode lists them; the
-  owner picks among 2 or 3, live).
+  owner picks among 2 or 3, live). The owner picked 33 (2026-12-10): "The real line" in Yours, the only one.
 - `rinne-bench lines` (2026-12-08), lengths 2 to 80, in an empty world. Every line stays mirror-symmetric (Life keeps
   symmetry). Candidates:
 

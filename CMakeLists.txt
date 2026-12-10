@@ -18,6 +18,7 @@ add_library(rinne_engine STATIC
     src/Font.h src/Font.cpp
     src/Settle.h src/Settle.cpp
     src/Layout.h src/Layout.cpp
+    src/Burn.h src/Burn.cpp
 )
 target_include_directories(rinne_engine PUBLIC src)
 target_compile_options(rinne_engine PRIVATE -Wall -Wextra)
@@ -49,6 +50,7 @@ qt_add_qml_module(thelinerinne
         src/Material.h src/Material.cpp
         src/Catalogue.h src/Catalogue.cpp
         src/PatternImage.h src/PatternImage.cpp
+        src/BurnView.h src/BurnView.cpp
 )
 qt_add_shaders(thelinerinne "thelinerinne_shaders"
     PREFIX "/TheLine/Rinne"
@@ -103,7 +105,7 @@ option(THELINERINNE_TESTS "Build the tests" OFF)
 if(THELINERINNE_TESTS)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach(name world patterns layout runner)
+    foreach(name world patterns layout runner burn)
         qt_add_executable(tst_${name} tests/tst_${name}.cpp)
         target_link_libraries(tst_${name} PRIVATE rinne_runner Qt6::Test)
         add_test(NAME ${name} COMMAND tst_${name})

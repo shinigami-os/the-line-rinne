@@ -35,16 +35,15 @@ Singleton {
     property bool clearing: false  // C held: the world is cleared when the hold completes
     // The pattern picker: { screen, x, y } while it is open (x < 0: the screen's middle), the pointer over it (from the
     // surface that has the pointer: the overlay, or the wallpaper while the right button is held there).
-    // The idle corruption (PLAN 12.4): RinneShell starts it 45 s before the idle dim and stops it on any input; each
-    // screen's overlay draws it. `corruptFrozen`: the dim came, the picture holds; `corruptEnding`: input came, the blocks
-    // go, the last one first (at once with reduced motion, or when the lock comes).
+    // The idle corruption (PLAN 12.4): RinneShell starts it `corruptSeconds` before the idle dim and stops it on any input;
+    // every screen's overlay runs it (BurnView). `corruptEnding`: input came, it rolls back (at once with reduced motion,
+    // or when the lock comes).
+    readonly property int corruptSeconds: 30
     property real corruptSince: 0
-    property bool corruptFrozen: false
     property bool corruptEnding: false
 
     function corruptStart() {
         corruptEnding = false;
-        corruptFrozen = false;
         corruptSince = Date.now();
     }
 
@@ -52,7 +51,6 @@ Singleton {
         if (corruptSince === 0)
             return;
         corruptEnding = !now;
-        corruptFrozen = false;
         corruptSince = 0;
     }
 

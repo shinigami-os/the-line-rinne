@@ -14,9 +14,6 @@ namespace rinne {
 // a smaller one, a preview, scales the cells down). It asks for a frame only when a cell it shows changed, and only while
 // `drawing`; otherwise it keeps its last frame and catches up when it draws again. A view that has drawn nothing yet draws
 // once anyway (a still: the lock's frozen world). Black and white unless told otherwise.
-// `masked`: only the cells set by setBlock() show (the idle corruption), the rest is fully transparent; a block can
-// show the world a few cells away (`shift` 1 .. 8: the tears of shaders/rinne.frag). The mask is in the screen's cells,
-// as the editor's (0, 0) is the first cell the screen shows, and it is cleared when the screen's cells change.
 class RinneView : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
@@ -30,7 +27,6 @@ class RinneView : public QQuickItem {
     Q_PROPERTY(QColor aliveColor MEMBER m_alive NOTIFY lookChanged)
     Q_PROPERTY(QColor bornColor MEMBER m_born NOTIFY lookChanged)
     Q_PROPERTY(QColor trailColor MEMBER m_trail NOTIFY lookChanged)   // a cell that just died; older ones fade out
-    Q_PROPERTY(bool masked READ masked WRITE setMasked NOTIFY maskedChanged)
 
 public:
     explicit RinneView(QQuickItem *parent = nullptr);
@@ -40,18 +36,11 @@ public:
     void setScreen(const QString &screen);
     bool drawing() const { return m_drawing; }
     void setDrawing(bool on);
-    bool masked() const { return m_masked; }
-    void setMasked(bool on);
-
-    // Shows (shift 0: the cells themselves; 1 .. 8: a tear) or hides (shift -1) a rectangle of the screen's cells.
-    Q_INVOKABLE void setBlock(int x, int y, int width, int height, int shift);
-    Q_INVOKABLE void clearMask();
 
 signals:
     void screenChanged();
     void drawingChanged();
     void lookChanged();
-    void maskedChanged();
 
 protected:
     void componentComplete() override;
@@ -81,11 +70,6 @@ private:
     QRect m_dirty;
     bool m_remake = true;
     uint64_t m_since = 0;   // every cell shown is uploaded up to this world version
-
-    bool m_masked = false;
-    QByteArray m_mask;      // cols x rows of the screen's cells, the bytes of the shader's mask
-    QRect m_maskDirty;      // what changed in it since the last frame (in the mask's own cells)
-    bool m_maskRemake = false;
 };
 
 } // namespace rinne

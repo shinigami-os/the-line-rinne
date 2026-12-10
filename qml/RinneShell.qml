@@ -97,15 +97,15 @@ Scope {
     }
 
     // ------------------------------------------------------------------ the idle corruption (PLAN 12.4)
-    // The 45 s before the idle dim (before the lock when there is no dim; never when neither comes), blocks of the world
-    // break through the windows; any input ends it. An idle inhibitor (a video, Keep awake) holds it off, as it holds
-    // off the dim. At the dim the picture holds; the lock ends it.
+    // The 30 s before the idle dim (before the lock when there is no dim; never when neither comes), on every screen while
+    // one shows Rinne, patterns burn the screen black; any input rolls it back. An idle inhibitor (a video, Keep awake)
+    // holds it off, as it holds off the dim. At the end the black holds; the lock ends it.
     readonly property int idleBefore: (shell?.idleDim ?? 0) > 0 ? shell.idleDim * 60 : (shell?.idleLock ?? 0) * 60
     property bool idleTesting: false   // IPC idleTest: no dim follows, so it ends by itself
 
     IdleMonitor {
-        enabled: RinneConfig.corruption && root.idleBefore > 45 && Rinne.screens.length > 0
-        timeout: Math.max(1, root.idleBefore - 45)
+        enabled: RinneConfig.corruption && root.idleBefore > RinneEditor.corruptSeconds && Rinne.screens.length > 0
+        timeout: Math.max(1, root.idleBefore - RinneEditor.corruptSeconds)
         respectInhibitors: true
         onIsIdleChanged: {
             if (isIdle)
@@ -123,12 +123,7 @@ Scope {
         onIsIdleChanged: if (!isIdle && root.idleTesting) root.endTest()
     }
     Timer {
-        interval: 45000
-        running: RinneEditor.corruptSince > 0 && !RinneEditor.corruptFrozen
-        onTriggered: RinneEditor.corruptFrozen = true
-    }
-    Timer {
-        interval: 45000 + 5000
+        interval: RinneEditor.corruptSeconds * 1000 + 5000
         running: root.idleTesting
         onTriggered: root.endTest()
     }
@@ -199,7 +194,8 @@ Scope {
         function compass(screen: string): void {
             RinneEditor.compassOpen(screen, -1, -1);
         }
-        // The idle corruption now, as if the dim came in 45 s (to judge it): stay still; a movement ends it, as in real.
+        // The idle corruption now, as if the dim came in 30 s (to judge it): stay still; a movement rolls it back, as in
+        // real; it rolls back by itself 5 s after the screen is black.
         function idleTest(): void {
             root.idleTesting = true;
             RinneEditor.corruptStart();

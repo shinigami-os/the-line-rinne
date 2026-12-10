@@ -75,7 +75,7 @@ Singleton {
             property bool desktopDraw: true    // the left button draws on the bare desktop
             property bool editPause: true      // the editor holds the world still while it is open
             property bool notifGliders: true   // a toast sends a glider in under the line
-            property bool corruption: true     // the 45 s before the idle dim: blocks of the world break through
+            property bool corruption: true     // the 30 s before the idle dim: patterns burn the screens black
             // keys 1 to 9 in the editor (catalogue ids)
             property var favourites: ["classics/glider", "classics/lwss", "classics/pulsar", "classics/pentadecathlon",
                 "classics/gosper-glider-gun", "classics/r-pentomino", "classics/acorn", "classics/eater-1", "classics/block"]

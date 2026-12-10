@@ -28,8 +28,8 @@ Item {
     readonly property real cell: Rinne.cell
     readonly property var pointerHere: RinneEditor.pointer?.screen === screenName ? RinneEditor.pointer : null
 
-    // (the corruption's count, not its view's `visible`: that one reads false while this item is hidden)
-    visible: here || compassHere || blockCount > 0
+    // (the corruption's state, not its view's `visible`: that one reads false while this item is hidden)
+    visible: here || compassHere || burn.active
 
     onHereChanged: if (here) keys.forceActiveFocus()
     onCompassHereChanged: {
@@ -50,98 +50,30 @@ Item {
     }
 
     // ------------------------------------------------------------------ the idle corruption
-    // Blocks of the world break through the windows: grid-aligned, wide and short (4 to 48 cells by 1 to 6), hard edges,
-    // one in ten showing the world some cells away (a tear). Their cover grows as (t / 45)^3, up to 70 % of the screen at
-    // the dim; at the dim the picture holds; on any input they go, the last first, in 250 ms (at once with reduced
-    // motion, or when the lock or the editor comes).
-    readonly property bool corrupting: RinneEditor.corruptSince > 0 && !here && !compassHere && Rinne.groupOf(screenName) >= 0
-    property var blocks: []      // [x, y, w, h], in the order they came
-    property int blockCount: 0
-    property var cover: null     // one byte per cell of the screen: shown by some block
-    property int covered: 0
-    property int cols: 0
-    property int rows: 0
-    property int unwindStep: 1
-
-    function resetCorruption() {
-        blocks = [];
-        blockCount = 0;
-        cover = null;
-        covered = 0;
-        corrupt.clearMask();
-    }
-
-    function addBlock() {
-        const w = 4 + Math.floor(Math.random() * 45), h = 1 + Math.floor(Math.random() * 6);
-        const x = Math.floor(Math.random() * Math.max(1, cols - w + 1));
-        const y = Math.floor(Math.random() * Math.max(1, rows - h + 1));
-        corrupt.setBlock(x, y, w, h, Math.random() < 0.1 ? 1 + Math.floor(Math.random() * 8) : 0);
-        for (let r = y; r < Math.min(rows, y + h); r++) {
-            for (let c = x; c < Math.min(cols, x + w); c++) {
-                if (!cover[r * cols + c]) {
-                    cover[r * cols + c] = 1;
-                    covered++;
-                }
-            }
-        }
-        blocks.push([x, y, w, h]);
-    }
+    // On every screen while one shows Rinne: patterns land over the windows and live by Life's rules, but a cell that dies
+    // stays black, so the screen burns black by the dim (BurnView). Any input rolls it back, the last change first (at
+    // once with reduced motion, or when the lock or the editor comes).
+    readonly property bool corrupting: RinneEditor.corruptSince > 0 && !here && !compassHere
 
     onCorruptingChanged: {
-        if (corrupting) {
-            const last = Rinne.cellAt(screenName, width - 1, height - 1);
-            resetCorruption();
-            cols = Math.max(1, last.x + 1);
-            rows = Math.max(1, last.y + 1);
-            cover = new Uint8Array(cols * rows);
-        } else if (!RinneEditor.corruptEnding || Anim.reduce) {
-            resetCorruption();
-        } else {
-            unwindStep = Math.max(1, Math.ceil(blocks.length * 16 / 250));
-        }
+        if (corrupting)
+            burn.start();
+        else if (RinneEditor.corruptEnding && !Anim.reduce)
+            burn.rollBack();
+        else
+            burn.reset();
     }
 
-    Timer {
-        interval: 100
-        repeat: true
-        running: root.corrupting && !RinneEditor.corruptFrozen
-        onTriggered: {
-            const t = Math.min(45, (Date.now() - RinneEditor.corruptSince) / 1000);
-            const target = 0.7 * Math.pow(t / 45, 3) * root.cols * root.rows;
-            for (let n = 0; n < 60 && root.covered < target; n++)
-                root.addBlock();
-            root.blockCount = root.blocks.length;
-        }
-    }
-    Timer {
-        interval: 16
-        repeat: true
-        running: !root.corrupting && root.blockCount > 0
-        onTriggered: {
-            for (let i = 0; i < root.unwindStep && root.blocks.length > 0; i++) {
-                const b = root.blocks.pop();
-                corrupt.setBlock(b[0], b[1], b[2], b[3], -1);
-            }
-            root.blockCount = root.blocks.length;
-            if (root.blockCount === 0)
-                root.resetCorruption();
-        }
-    }
-
-    RinneView {
-        id: corrupt
+    BurnView {
+        id: burn
         anchors.fill: parent
-        visible: root.blockCount > 0
-        masked: true
-        screen: root.screenName
-        drawing: root.corrupting ? !RinneEditor.corruptFrozen : root.blockCount > 0
+        visible: active
+        cell: Rinne.cell
         gap: RinneConfig.gap
-        grid: RinneConfig.grid
-        backgroundColor: "#000000"
         aliveColor: RinneConfig.look.alive
-        bornColor: RinneConfig.look.born
-        trailColor: RinneConfig.look.trail
-        gridColor: RinneConfig.look.grid
+        duration: RinneEditor.corruptSeconds
+        speed: 25
+        rollBackMs: 800
     }
 
     // ------------------------------------------------------------------ the editor

@@ -100,7 +100,7 @@ QtObject {
         { group: "Extras", key: "notifGliders", kind: "toggle", label: "Notification gliders",
           sub: "A toast sends a glider in under the line", keywords: "notification toast glider" },
         { group: "Extras", key: "corruption", kind: "toggle", label: "Idle corruption",
-          sub: "Before the idle dim, blocks of the world break through the windows", keywords: "idle corruption dim glitch blocks" },
+          sub: "Before the idle dim, patterns burn the screens black; any input rolls it back", keywords: "idle corruption dim burn black" },
 
         { group: "Patterns", key: "patternsFolder", kind: "link", url: "file://" + Catalogue.yoursDir, label: "Your patterns",
           sub: ".rle and .cells files: the editor's Ctrl+S saves there", keywords: "patterns folder yours files rle cells" },

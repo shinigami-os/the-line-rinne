@@ -5,10 +5,18 @@ Conway's Game of Life as a living wallpaper. One world runs across linked screen
 the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
 than a video wallpaper.
 
-Work in progress: the engine, the drawing, the shell's hooks, linked worlds, the editor, the pattern catalogue, the
-settings page and the extras (dashboard figures, notification gliders, the idle corruption) are done (The Line's side
-is on its branch `rinne`); the release follows. `PLAN.md` has the whole plan, every decision
-and the measured numbers.
+- **The wallpaper:** pick it for any screen in SUPER+T or Settings › Appearance; linked screens share one world (the
+  space between screens of different sizes lives too), or a screen gets a world of its own. It plays only where the
+  desktop shows, pauses on battery and under the lock, and gets new life when it settles.
+- **Drawing:** the left button draws on the bare desktop; SUPER+G opens the editor (keys, undo, selection, text in
+  the Kira font, the clipboard as RLE).
+- **The compass:** the right button opens the pattern picker: eight families on a square, each a ruler of patterns
+  (24 classics and 347 from the Life Lexicon), your own (`.rle`, `.cells`) and the Kira patterns.
+- **Its page in Settings** (Add-ons › Rinne), its figures in the dashboard (SUPER+P), a glider for each notification,
+  and the idle corruption: the 30 s before the screen dims, patterns burn every screen black; any input rolls it back.
+
+On Kira Linux: Settings › Add-ons › Rinne › Install, or `sudo flux install kira-the-line-rinne`. `PLAN.md` has the whole
+plan, every decision and the measured numbers.
 
 ## Build
 
@@ -33,8 +41,8 @@ QML import path (restart the shell after each rebuild):
 Its settings are `~/.config/the-line/addons/rinne.json` (until the settings page exists, edit it by hand: the shell
 reads it again at once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
 `qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp PATTERN SCREEN X Y|idleTest>`,
-where PATTERN is a catalogue name or id ("Copperhead", "classics/glider") or an RLE text. `idleTest` shows the idle
-corruption now, as if the dim came in 45 s (stay still: a movement ends it).
+where PATTERN is a catalogue name or id ("Copperhead", "classics/glider") or an RLE text. `idleTest` runs the idle
+corruption now, as if the dim came in 30 s (stay still: a movement rolls it back).
 
 Its keys: SUPER+G opens the editor, SUPER+SHIFT+G plays or pauses; the cheat sheet (SUPER+F1) has a "Rinne" tab with
 the editor's keys and the desktop's mouse. The patterns: `addon/patterns/<source>/index.json` and its RLE files (24

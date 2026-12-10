@@ -15,6 +15,12 @@ than a video wallpaper.
 - **Its page in Settings** (Add-ons › Rinne), its figures in the dashboard (SUPER+P), a glider for each notification,
   and the idle corruption: the 30 s before the screen dims, patterns burn every screen black; any input rolls it back.
 
+| | |
+|---|---|
+| ![A world on a screen, playing](media/wallpaper.png) | ![The compass: the spaceships' ruler unrolled](media/compass.png) |
+| ![The editor, the P30 gun held over the grid](media/editor.png) | ![Rinne's page in Settings](media/settings-rinne.png) |
+| ![The idle corruption: patterns burn over a window](media/corruption-1.png) | ![The idle corruption, nearly black](media/corruption-3.png) |
+
 On Kira Linux: Settings › Add-ons › Rinne › Install, or `sudo flux install kira-the-line-rinne`. `PLAN.md` has the whole
 plan, every decision and the measured numbers.
 

@@ -175,7 +175,9 @@ private slots:
         c.setYoursDir(yours.path());
         c.setDirs({});
         const QVariantList first = c.families().at(5).toMap().value("patterns").toList();
-        QVERIFY(first.size() >= 7);
+        QCOMPARE(first.size(), 5);   // the four texts and the real line
+        QCOMPARE(first.at(4).toMap().value("id").toString(), QString("kira/real-line"));
+        QCOMPARE(first.at(4).toMap().value("width").toInt(), 33);
         QCOMPARE(first.at(0).toMap().value("id").toString(), QString("kira/kira-linux-sign"));
         QCOMPARE(first.at(0).toMap().value("group").toString(), QString("Kira"));
         const QString a = c.saveYours("My glider", "x = 3, y = 3\nbo$2bo$3o!");

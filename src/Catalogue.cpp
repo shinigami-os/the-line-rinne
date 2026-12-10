@@ -192,13 +192,12 @@ void Catalogue::reload()
                 QString(), {0, QString(), order++, 0});
         }
     }
-    for (const int length : {10, 33, 72}) {
-        Pattern p = Pattern::line(length);
-        p.name = "The real line, " + std::to_string(length);
-        add(entry(QStringLiteral("kira/line-%1").arg(length), p, QStringLiteral("yours"), kira,
-                QStringLiteral("a line of %1 cells, as the line under the screen's top").arg(length)),
-            QString(), {0, QString(), order++, 0});
-    }
+    // the real line: 33 cells (the owner's pick, 2026-12-10), which unfold symmetrically for about 580 generations
+    Pattern line = Pattern::line(33);
+    line.name = "The real line";
+    add(entry(QStringLiteral("kira/real-line"), line, QStringLiteral("yours"), kira,
+            QStringLiteral("a line of 33 cells, as the line under the screen's top: it unfolds for about 580 generations")),
+        QString(), {0, QString(), order++, 0});
 
     // yours, newest first
     for (const QFileInfo &file : QDir(m_yoursDir).entryInfoList({QStringLiteral("*.rle"), QStringLiteral("*.cells")},

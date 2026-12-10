@@ -15,8 +15,8 @@ namespace rinne {
 // The patterns to pick from, by family in the compass's order (north first, clockwise):
 //   the add-on's sources, `<dir>/<source>/index.json` and its RLE files, sources in name order (the classics, then
 //   the Lexicon: tools/import-patterns.py leaves out of the Lexicon what the classics already have);
-//   the Kira patterns, built from the font: "Kira Linux" and "The Line" as a sign and burning, and the real line's
-//   candidate lengths, first in "Yours";
+//   the Kira patterns, built from the font: "Kira Linux" and "The Line" as a sign and burning, and the real line (33
+//   cells), first in "Yours";
 //   yours, the RLE (.rle) and plaintext (.cells) files in `yoursDir`, newest first.
 // Each family in its own order (PLAN.md 10): spaceships by speed then population, guns by period, puffers by speed then
 // period, growth by population, methuselahs by lifespan, still lifes with the eaters first then by population,

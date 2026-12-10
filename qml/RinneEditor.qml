@@ -241,6 +241,10 @@ Singleton {
             return true;
         }
         if (ctrl) {
+            if (k === Qt.Key_Delete) {
+                wipeScreen(where);
+                return true;
+            }
             if (k === Qt.Key_Z) {
                 if (shift)
                     Rinne.redo(where);
@@ -347,6 +351,16 @@ Singleton {
     }
 
     // C held for a second: the world is cleared (undo brings it back).
+    // Ctrl+Del: every cell the screen shows, dead (the cells of its world beyond it stay); Ctrl+Z puts them back.
+    function wipeScreen(screen) {
+        const s = Quickshell.screens.find(q => q.name === screen);
+        if (!s)
+            return;
+        const last = Rinne.cellAt(screen, s.width - 1, s.height - 1);
+        Rinne.stamp("x = " + (last.x + 1) + ", y = " + (last.y + 1) + "\n!", screen, 0, 0, 0, true);
+        readout("Rinne", screen + " wiped (Ctrl+Z puts it back)");
+    }
+
     function cleared() {
         clearing = false;
         Rinne.clearWorld(pointer?.screen ?? keyScreen);

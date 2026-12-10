@@ -222,6 +222,7 @@ Scope {
                 { keys: [["X"]], text: "A random soup under the pointer" },
                 { keys: [["T"]], text: "Type a text (Tab: sign or burning)" },
                 { keys: [["C"]], text: "Held 1 s: clear the world" },
+                { keys: [["Ctrl", "Delete"]], text: "Wipe this screen" },
                 { keys: [["Ctrl", "Z"], ["Ctrl", "Shift", "Z"]], text: "Undo / redo" },
                 { keys: [["Ctrl", "V"]], text: "Arm the clipboard's RLE (kept in Yours)" },
                 { keys: [["Esc"]], text: "Drop the pattern or the selection; again: leave" }

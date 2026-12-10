@@ -6,12 +6,13 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-09):** P0 to P8 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
+**Status (2026-12-10):** P0 to P8 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
 shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass), the catalogue
-(the classics and 347 patterns from the Lexicon), the settings (Add-ons, Kagemusha's page, Rinne's page; the owner
-likes the pages) and the extras (dashboard figures, notification gliders, the idle corruption). Waiting for the
-owner: the compass's form and motion (8.3), the families and their order (10), the corruption's timing and look
-(12.4), Golly's pattern folders (their licence). Next: P9, the release.
+(the classics and 347 patterns from the Lexicon), the settings (Add-ons, Kagemusha's page, Rinne's page) and the extras
+(dashboard figures, notification gliders, the idle corruption, reworked to the owner's design). The owner approved the
+compass, the families and their order, and the settings pages; v1 ships without Golly's folders. Waiting for the
+owner: the reworked corruption, live (12.4), and the real line's length (10). Next: P9, the release, then an
+end-to-end test with the owner just before it.
 
 ## Contents
 
@@ -859,7 +860,7 @@ Checked on 2026-12-07, the Lexicon corrected on 2026-12-08.
 | The classics (glider, blinker, block, the small spaceships, ...) | Mathematical facts, written here by hand. | Bundled. |
 | **Kira patterns** ("Kira Linux", "The Line", the real line) | Ours, GPL-3.0-or-later like the code. | Built from the Kira font when the catalogue loads (no files). |
 | **The Life Lexicon**, Release 29, 2018 July 2 (compiled 1997 to 2006 by Stephen A. Silver, updated in 2016-18 by Dave Greene and David Bell; the copy Golly 3.3 ships, `Help/Lexicon/lex.htm`) | "This lexicon is copyright (C) Stephen Silver, 1997-2018. It may be freely copied, modified and distributed under the terms of the Creative Commons Attribution-ShareAlike 3.0 Unported licence (CC BY-SA 3.0), as long as due credit is given." (Debian's `debian/copyright` for golly still quotes an older, looser sentence: the page itself wins.) Each entry has a name, a description that says what it is (p2, c/4, ...) and an ASCII picture. | **The main source.** `tools/import-patterns.py` turns it into RLE files in `addon/patterns/lexicon/`, which keeps CC BY-SA 3.0: its own LICENSE file, the credit in the README and in each file's `#C` lines. CC BY-SA 3.0 cannot become GPL, so those files never mix into the code; the program only reads them. |
-| **Golly's `Patterns/Life`** (Golly is GPL-2.0-or-later). Folders: Breeders, Guns, Methuselahs, Miscellaneous, Oscillators, Puffers, Rakes, Signal-Circuitry, Spaceships, Still-Lifes, Syntheses, Bounded-Grids; about 90 files in the eight main ones. | No licence is written for the pattern files themselves, only thanks to their authors "who allowed us to distribute" them. | Only after the owner checks (or asks the Golly team). |
+| **Golly's `Patterns/Life`** (Golly is GPL-2.0-or-later). Folders: Breeders, Guns, Methuselahs, Miscellaneous, Oscillators, Puffers, Rakes, Signal-Circuitry, Spaceships, Still-Lifes, Syntheses, Bounded-Grids; about 90 files in the eight main ones. | No licence is written for the pattern files themselves, only thanks to their authors "who allowed us to distribute" them. | Only after the owner checks (or asks the Golly team). Not in v1 (owner, 2026-12-10). |
 | **LifeWiki's pattern collection** (2,200+ RLE files, according to a third-party package) | Unknown: conwaylife.com refused automated reading. | Not bundled. If its terms allow, a later "Get LifeWiki's patterns" button downloads it into the user's own folder, so nothing is redistributed. |
 
 ### Families and sort order
@@ -1073,39 +1074,19 @@ A toggle, on by default.
 
 ### 12.4 The idle corruption
 
-A toggle, on by default.
+A toggle, on by default. Reworked on 2026-12-10 after the owner saw the first one live ("too slow", and blocks of the
+wallpaper were not the idea). The owner's design:
 
-**When.**
-- During the **45 s before the idle dim** (`idleDim`). If the dim is off, before the lock instead. If both are off,
-  never.
-- An `IdleMonitor` (Quickshell.Wayland, `respectInhibitors`) with a timeout of `idleDim * 60 - 45` s. A video player
-  or Keep awake prevents it, exactly as they prevent the dim.
-
-**Why 45 s.**
-- 30 s squeezes the build-up into a few seconds of visible blocks, which reads as a flash rather than a slow corruption.
-- 60 s starts while someone may still be reading a long page without touching anything, which is the annoying case.
-- With 45 s, the first 15 s show only a few small strips (a hint) and the last 15 s fill quickly.
-- The owner judges it live, and the constant moves if needed.
-
-**Look.**
-- Blocks of the world break through the windows: grid-aligned rectangles, wide and short (4 to 48 cells by 1 to 6),
-  with hard edges and no fade (style guide).
-- A few blocks show the world shifted by some cells, like a tear.
-- Their number grows as `(t / 45)^3`, up to about 70 % of the screen at the dim. The world runs at full speed under
-  them.
-
-**How it is drawn.**
-- On the line's surface (the overlay hook) of every Rinne screen, under the tiles.
-- The input mask does not change: the pointer and the keys still reach the windows, and that input is what ends it.
-- One RinneView per screen, with a coverage mask texture at cell resolution: one byte per cell (hidden, shown, or shown
-  with an offset), uploaded when a block appears.
-
-**How it ends.**
-- When the dim is reached, the picture freezes: no frames while dimmed.
-- On any input, `IdleMonitor` reports activity, and the blocks go away in reverse order in 250 ms (`Anim.d`; instant
-  with reduced motion).
-- The lock covers it, and it stops.
-- A screen with a fullscreen window gets no corruption (the line's surface is unmapped there).
+- **What.** Patterns that are not the wallpaper's land at random places over the windows and live by Life's rules,
+  except that a cell that dies stays dead, black (new births still happen). Each one leaves a black stain that only
+  grows; at the end the whole screen is black, and the dim (then sleep) follows.
+- **Where.** Every screen, as long as at least one screen shows Rinne.
+- **When.** The 30 s before the idle dim (before the lock when there is no dim; never when neither comes). The first
+  patterns land at once; the world runs fast (25 generations a second). An idle inhibitor (a video, Keep awake) holds
+  it off, as it holds off the dim.
+- **Any input** rolls it back: every change undone, the last first, in 0.8 s (at once with reduced motion, or when the
+  lock comes).
+- The owner judges it live; the constants (30 s, 25 gen/s, how many patterns land, the 0.8 s) move if needed.
 
 ### 12.5 As built (P8, 2026-12-09)
 
@@ -1121,29 +1102,30 @@ interface (every new toast, not only the first). RinneShell stamps the classic g
 screen's middle (up to 80 px to either side), heading down-left or down-right at random, only into a world that plays.
 Seen live: it came out under the toast's edge and hit the debris next to it.
 
-**The idle corruption.**
-- `RinneView.masked` and the shader's mask: one byte per cell of the screen, 0 nothing (fully transparent, blending on
-  for that view only), 1 the cell, 2 .. 9 the cell some cells away (eight fixed tears, mostly sideways). Every other
-  view gets a 1 x 1 mask of 1: no cost, the same pixels. A masked view whose mask does not fit its cells shows none of
-  them. The mask lives on the CPU side (`setBlock`, `clearMask`) and goes up by rectangles.
-- RinneShell: an `IdleMonitor` (`respectInhibitors`) with `idleDim * 60 - 45` s (or `idleLock`, without a dim; off when
-  neither comes, or at 45 s or less) starts it (`RinneEditor.corruptStart`); its end of idleness stops it with the
-  unwinding; 45 s in, the dim: the picture freezes (`corruptFrozen`); the lock ends it at once.
-- RinneOverlay, on each Rinne screen, under everything else: every 100 ms, blocks of 4 to 48 by 1 to 6 cells (one in
-  ten a tear) until the cells really covered reach 0.7 x (t / 45)^3 of the screen (a byte per cell counts them, at most
-  60 blocks a tick); input: the blocks go, the last first, all in 250 ms (at once with reduced motion, or when the lock
-  or the editor comes). Its input mask does not change.
-- IPC `idleTest`: the corruption now, as if the dim came in 45 s: once still for a second, a movement ends it, and it
-  ends by itself 5 s after the freeze.
-- Checked live over a terminal on HDMI-A-1: a few strips at 20 s, more at 35 s, most of the screen at 43 s, gone after.
-  The look (black blocks on a dark terminal read faintly) and the timing wait for the owner.
-
-**Bugs met on the way.** The overlay was visible only when its corruption view was, and an item's `visible` reads
-false while its parent is hidden: neither ever showed (now the block count decides). A first test window went to
-workspace 9, which was DP-2's hidden one after a reboot (HDMI-A-1 showed 7).
+**The idle corruption** (first built as blocks of the wallpaper breaking through; reworked as 12.4 says the next day).
+- `Burn` (engine, Qt-free): a grid of clear, black and live cells, Life's step with no wrap where a death leaves the
+  cell black, `landSomewhere` (a pattern turned at random, the clearest of 8 random spots with 6 cells of room),
+  `erode` (the clear cells touching a stain turn black; with `all`, every cell), and every change kept a tick at a
+  time, so `back()` undoes the ticks, the last first. `tst_burn`: the live cells are a plain Life world's away from the
+  edges, a cell that lived is never clear again, the end leaves every cell black, and rolling back all of it gives the
+  clear grid back.
+- `BurnView` (module): one per screen, its own cells (the screen's size over `Rinne.cell`), drawn by the cells' shader
+  with the mask (clear cells fully transparent, black ones black, live ones in the wallpaper's colour). `start()` runs
+  `duration` seconds at `speed`: the methuselahs land, `cells / 8000 x (1 + 12 t^2)` of them by t (0 .. 1 of the run:
+  4 at once on a 1920 x 1080 screen at 8 px, about 53 by the end), each tick one generation; past 85 % the stains
+  close in a ring a tick; at 100 % every cell is black, and it holds (no more frames). `rollBack()` undoes it all in
+  `rollBackMs`, frame by frame; `reset()` drops it.
+- RinneShell's `IdleMonitor` fires `RinneEditor.corruptSeconds` (30) before the dim; the overlay of every screen starts
+  its BurnView (no longer only on Rinne screens), and rolls it back when the monitor sees input.
+- IPC `idleTest`: the corruption now, as if the dim came in 30 s; once still for a second, a movement rolls it back,
+  and it rolls back by itself 5 s after the screens are black.
+- Checked live on all three screens (Spotify on eDP-1): stains at 6 s, most of the screen at 26 s, all black at 32 s,
+  rolled back at 35 s with Spotify as it was. The line's tiles stay over the black (the overlay is under them).
+- The first version's mask (blocks, tears) is gone from RinneView and the shader; the mask itself (0 / 1) stays, for
+  BurnView.
 
 **Not checked:** the real idle path (an `IdleMonitor` timeout before the hypridle dim: only the test path ran), the
-freeze at the dim, the lock ending it, reduced motion, tears seen up close, a toast on a screen with its own world.
+lock ending it, reduced motion, a toast on a screen with its own world.
 
 ## 13. Configuration
 
@@ -1210,10 +1192,10 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P2** drawing. **Done 2026-12-08.** | RinneView, the shader, the QML module (`TheLine.Rinne` with the `Rinne` singleton), the dev bridge (`the-line-ui/TheLine/Rinne`). The probe shows the real view, with three looks to compare. ctest: 49 test functions. | the look of the cells, in the probe (`build/rinne-probe`, key L) |
 | **P3** shell hooks. **Done 2026-12-08** (the-line branch `rinne`). | In the-line: `Addons.qml` (discovery, the `shell` interface, shell objects, `hypr/addons.lua`), the wallpaper kind `addon:<id>` and its previous picture, the lock still, Kira violet as the accent, the "Living" lane in both pickers and the live preview, the clock tile's readout, IPC `addonRefresh` / `addonUnload`, the launcher's add-on tools. In the add-on: `RinneConfig`, `RinneShell` (play / pause, its key, IPC `rinne`, tools) and `RinneWallpaper`, in the module `TheLine.Rinne.Addon`. The overlay, cheat sheet, settings and dashboard hooks come with their first users (P5, P7, P8). | Checked live on HDMI-A-1: the shell without the add-on is unchanged; with it, Rinne runs there alone (picked in SUPER+T, its live preview first); removing the user-folder link and refreshing falls back to the picture, and the worlds stop; putting it back brings Rinne back. |
 | **P4** worlds and gates. **Done 2026-12-08.** | Linked worlds over all three screens, the per-screen gates ("when it plays"), own worlds, battery (P3), saving and restoring the world in place, the first world, settled detection and Add life; DPMS needs no gate (7). ctest: 59 test functions. | Checked live (section 7, "As built"): the crossings, covered screens at 0 commits, the lock, Add life, the first world. |
-| **P5** interaction. **Done 2026-12-09.** | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. Also: the catalogue's first source (24 hand-written classics, each checked by a test: period, speed, growth, death), the Kira patterns and "Yours" (`~/.local/share/the-line/rinne/yours`), pattern thumbnails, the overlay hook with one focus grab over the editor's screens, and The Line's desktop focus fix (main). ctest: 6 suites. | the compass's form and motion, live (waiting) |
-| **P6** catalogue. **Done 2026-12-09.** | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. As built: section 10. The favourites' picker is the Rinne page's (P7). ctest: 6 suites, 381 catalogue checks (every pattern of every source run against its index). | the families and their order (waiting) |
+| **P5** interaction. **Done 2026-12-09.** | Bare-desktop drawing, the editor and its keys, undo, clipboard RLE, the compass and the ruler. Also: the catalogue's first source (24 hand-written classics, each checked by a test: period, speed, growth, death), the Kira patterns and "Yours" (`~/.local/share/the-line/rinne/yours`), pattern thumbnails, the overlay hook with one focus grab over the editor's screens, and The Line's desktop focus fix (main). ctest: 6 suites. | the compass: approved (2026-12-10) |
+| **P6** catalogue. **Done 2026-12-09.** | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. As built: section 10. The favourites' picker is the Rinne page's (P7). ctest: 6 suites, 381 catalogue checks (every pattern of every source run against its index). | the families and their order: approved (2026-12-10) |
 | **P7** settings. **Done 2026-12-09** (the-line branch `rinne`). | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. As built: 11.2b. | the pages: liked (2026-12-09) |
-| **P8** extras. **Done 2026-12-09.** | Dashboard figures, notification gliders, the idle corruption. As built: 12.5. | the corruption's timing and look, live (waiting; `ipc call rinne idleTest`) |
+| **P8** extras. **Done 2026-12-09.** | Dashboard figures, notification gliders, the idle corruption. As built: 12.5. | the first corruption: not the idea (2026-12-10), reworked to the owner's design (12.4); the new one, live (waiting; `ipc call rinne idleTest`) |
 | **P9** release | The `kira-the-line-rinne` recipe, `kira-the-line`'s dependencies, READMEs, notes, the kira-docs proposal. | the user's checklist (repo creation, push, release) |
 
 ## 16. Tests

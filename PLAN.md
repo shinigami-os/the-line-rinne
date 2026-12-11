@@ -6,13 +6,11 @@ one world across linked screens, that you draw on, stamp known patterns into, an
 This is the plan agreed with the owner on 2026-12-07 and completed on 2026-12-08. Section 3 lists every decision
 taken; section 18 lists what could not be checked while planning.
 
-**Status (2026-12-10):** P0 to P8 are done (the-line's side on its branch `rinne`): the engine, drawing a screen, the
-shell hooks, linked worlds and gates, the interaction (the editor, drawing on the desktop, the compass), the catalogue
-(the classics and 347 patterns from the Lexicon), the settings (Add-ons, Kagemusha's page, Rinne's page) and the extras
-(dashboard figures, notification gliders, the idle corruption, reworked to the owner's design). The owner approved the
-compass, the families and their order, the settings pages and the reworked corruption ("perfectly what I was thinking
-of"); v1 ships without Golly's folders; the real line is 33 cells. P9 is prepared (the recipe, the docs, the media) and
-the owner's end-to-end test is set up on the laptop (notes: desktops/rinne.md); the release follows it.
+**Status (2026-12-11): v1 released.** P0 to P9 are done. The Line's add-on support is on its main (pushed), the recipe
+`kira-the-line-rinne` and `kira-the-line` with the add-ons optional are on `kira-only`, the docs are live
+(docs.kira-linux.com/desktop/rinne). The owner's end-to-end test passed (install from Settings › Add-ons, the editor,
+the keys after one fix). Left to the owner: making the repo public (until then nobody else can build it) and the tag.
+Open: a shell crash as Flameshot's capture opens (Quickshell, not Rinne; the shell writes ~/core if it happens again).
 
 ## Contents
 
@@ -1196,7 +1194,7 @@ attribution). Every commit of this repo is pushed. The-line's hook commits (P3) 
 | **P6** catalogue. **Done 2026-12-09.** | Lexicon import and the classics (Golly's folders after the licence check), "Yours", favourites. As built: section 10. The favourites' picker is the Rinne page's (P7). ctest: 6 suites, 381 catalogue checks (every pattern of every source run against its index). | the families and their order: approved (2026-12-10) |
 | **P7** settings. **Done 2026-12-09** (the-line branch `rinne`). | The Add-ons section (catalogue, the helper verb, install and remove, Kokuin opening its app, the Kagemusha page moved from Displays) and the Rinne page, both found by search. As built: 11.2b. | the pages: liked (2026-12-09) |
 | **P8** extras. **Done 2026-12-09.** | Dashboard figures, notification gliders, the idle corruption. As built: 12.5. | the first corruption: not the idea (2026-12-10), reworked to the owner's design (12.4); the new one, live (waiting; `ipc call rinne idleTest`) |
-| **P9** release | The `kira-the-line-rinne` recipe, `kira-the-line`'s dependencies, READMEs, notes, the kira-docs proposal. | the user's checklist (repo creation, push, release) |
+| **P9** release. **Done 2026-12-11.** | The `kira-the-line-rinne` recipe, `kira-the-line`'s dependencies, READMEs, notes, the kira-docs proposal. | the user's checklist (repo creation, push, release) |
 
 ## 16. Tests
 

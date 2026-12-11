@@ -18,7 +18,7 @@ namespace rinne {
 //   the Kira patterns, built from the font: "Kira Linux" and "The Line" as a sign and burning, and the real line (33
 //   cells), first in "Yours";
 //   yours, the RLE (.rle) and plaintext (.cells) files in `yoursDir`, newest first.
-// Each family in its own order (PLAN.md 10): spaceships by speed then population, guns by period, puffers by speed then
+// Each family in its own order: spaceships by speed then population, guns by period, puffers by speed then
 // period, growth by population, methuselahs by lifespan, still lifes with the eaters first then by population,
 // oscillators by period then population; an unknown speed, period or lifespan last.
 // Only the patterns of `rule` are listed (a file that states no rule is B3/S23; the Kira patterns go with any rule).

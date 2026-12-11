@@ -10,7 +10,7 @@ import TheLine.Ui
 //   right       the compass: held, release on a pattern to arm it; clicked, it stays open and a click picks
 //   middle click flip the armed pattern    wheel  turn it (with the compass open: slide its ruler)
 // The compass also opens here from the bare desktop (RinneWallpaper's right button), over the windows.
-// The idle corruption (PLAN 12.4) is drawn here too, under everything else, and takes no input: the pointer and the
+// The idle corruption is drawn here too, under everything else, and takes no input: the pointer and the
 // keys still reach the windows, and that input is what ends it.
 Item {
     id: root

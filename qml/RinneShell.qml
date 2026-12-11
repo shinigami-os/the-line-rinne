@@ -78,7 +78,7 @@ Scope {
         onTriggered: Hyprland.refreshToplevels()
     }
 
-    // ------------------------------------------------------------------ a glider for each toast (PLAN 12.3)
+    // ------------------------------------------------------------------ a glider for each toast
     // It enters under the line at the screen's middle, where the toast grows, heading down and to one side. One stamp:
     // the next generation draws it. Only into a world that plays (a still world would keep it frozen there).
     Connections {
@@ -96,7 +96,7 @@ Scope {
         }
     }
 
-    // ------------------------------------------------------------------ the idle corruption (PLAN 12.4)
+    // ------------------------------------------------------------------ the idle corruption
     // The 30 s before the idle dim (before the lock when there is no dim; never when neither comes), on every screen while
     // one shows Rinne, patterns burn the screen black; any input rolls it back. An idle inhibitor (a video, Keep awake)
     // holds it off, as it holds off the dim. At the end the black holds; the lock ends it.

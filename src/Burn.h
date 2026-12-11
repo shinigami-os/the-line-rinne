@@ -9,7 +9,7 @@
 
 namespace rinne {
 
-// The idle corruption's world (PLAN.md 12.4): a screen's own grid over its windows, clear at first. Patterns land in
+// The idle corruption's world: a screen's own grid over its windows, clear at first. Patterns land in
 // it and live by Life's rules (B3/S23, no wrap), except that a cell that dies stays dead, black: each one leaves a black
 // stain that only grows, its live cells at the edge, until no clear cell is left. Every change is kept, a tick at a
 // time, so the whole of it can roll back, the last change first.

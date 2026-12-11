@@ -191,7 +191,7 @@ private slots:
         QVERIFY(c.saveYours("nothing", "not a pattern").isEmpty());
     }
 
-    // Each family in its own order (PLAN.md 10).
+    // Each family in its own order.
     void familiesInTheirOrder()
     {
         QTemporaryDir yours;

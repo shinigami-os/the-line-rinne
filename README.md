@@ -21,8 +21,7 @@ than a video wallpaper.
 | ![The editor, the P30 gun held over the grid](media/editor.png) | ![Rinne's page in Settings](media/settings-rinne.png) |
 | ![The idle corruption: patterns burn over a window](media/corruption-1.png) | ![The idle corruption, nearly black](media/corruption-3.png) |
 
-On Kira Linux: Settings › Add-ons › Rinne › Install, or `sudo flux install kira-the-line-rinne`. `PLAN.md` has the whole
-plan, every decision and the measured numbers.
+On Kira Linux: Settings › Add-ons › Rinne › Install, or `sudo flux install kira-the-line-rinne`.
 
 ## Build
 

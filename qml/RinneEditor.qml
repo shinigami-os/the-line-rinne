@@ -35,7 +35,7 @@ Singleton {
     property bool clearing: false  // C held: the world is cleared when the hold completes
     // The pattern picker: { screen, x, y } while it is open (x < 0: the screen's middle), the pointer over it (from the
     // surface that has the pointer: the overlay, or the wallpaper while the right button is held there).
-    // The idle corruption (PLAN 12.4): RinneShell starts it `corruptSeconds` before the idle dim and stops it on any input;
+    // The idle corruption: RinneShell starts it `corruptSeconds` before the idle dim and stops it on any input;
     // every screen's overlay runs it (BurnView). `corruptEnding`: input came, it rolls back (at once with reduced motion,
     // or when the lock comes).
     readonly property int corruptSeconds: 30

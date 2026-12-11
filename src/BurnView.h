@@ -11,7 +11,7 @@
 
 namespace rinne {
 
-// The idle corruption of one screen (PLAN.md 12.4), over its windows: a Burn world of the screen's own cells, drawn by
+// The idle corruption of one screen, over its windows: a Burn world of the screen's own cells, drawn by
 // the cells' shader: clear cells fully transparent, black ones black, live ones in `aliveColor`.
 //   start()     runs it for `duration` seconds at `speed` generations a second: methuselahs land at once, then more and
 //               more often, each where the screen is still the clearest; in the last 15 % the clear cells left close in

@@ -354,13 +354,11 @@ Singleton {
     // Ctrl+Del: every cell the screen shows, dead (the cells of its world beyond it stay); Ctrl+Z puts them back.
     function wipeScreen(screen) {
         const s = Quickshell.screens.find(q => q.name === screen);
-        if (!s || Rinne.groupOf(screen) < 0) {
-            readout("Rinne", "not on " + screen);
+        if (!s)
             return;
-        }
         const last = Rinne.cellAt(screen, s.width - 1, s.height - 1);
         Rinne.stamp("x = " + (last.x + 1) + ", y = " + (last.y + 1) + "\n!", screen, 0, 0, 0, true);
-        readout("Rinne", screen + (open ? " wiped (Ctrl+Z puts it back)" : " wiped (the editor's Ctrl+Z puts it back)"));
+        readout("Rinne", screen + " wiped (Ctrl+Z puts it back)");
     }
 
     function cleared() {

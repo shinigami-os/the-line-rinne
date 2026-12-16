@@ -153,6 +153,12 @@ Scope {
         description: "Rinne: play / pause"
         onPressed: root.toggle()
     }
+    GlobalShortcut {
+        appid: "the-line"
+        name: "rinneWipe"
+        description: "Rinne: wipe the focused screen"
+        onPressed: RinneEditor.wipeScreen(Hyprland.focusedMonitor?.name ?? "")
+    }
 
     IpcHandler {
         target: "rinne"

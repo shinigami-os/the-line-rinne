@@ -44,8 +44,10 @@ QVariantMap entry(const QString &id, const Pattern &p, const QString &family, co
 
 QString readText(const QString &path)
 {
+    // the largest pattern shipped is far under this: a file that big in the user's folder is something else
+    constexpr qint64 maxSize = 4 * 1024 * 1024;
     QFile f(path);
-    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+    return f.size() <= maxSize && f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
 }
 
 // A speed group as a fraction of c: "c/4" 0.25, "2c/5" 0.4, "(2,1)c/6" 1/6; 0 when the group is not a speed.

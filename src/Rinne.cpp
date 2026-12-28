@@ -121,6 +121,24 @@ void Rinne::setRule(const QString &text)
     emit ruleChanged();
 }
 
+void Rinne::setEditing(bool on)
+{
+    if (on == m_editing)
+        return;
+    m_editing = on;
+    forEach(keepPast());
+    emit editingChanged();
+}
+
+// Half a minute at 10 generations a second, 4 MB at most: the editor is opened on what was just seen. While it is open,
+// 5 minutes and 32 MB.
+std::function<void(World &)> Rinne::keepPast() const
+{
+    return [editing = m_editing](World &w) {
+        w.setPast(editing ? size_t(8) << 20 : size_t(1) << 20, editing ? 3000 : 300);
+    };
+}
+
 void Rinne::hold(QObject *by)
 {
     if (!by || m_holders.contains(by))
@@ -239,6 +257,27 @@ void Rinne::redo(const QString &screen)
 {
     if (Runner *r = runner(groupOf(screen)))
         r->post([](World &w) { w.redo(); });
+}
+
+void Rinne::stepWorld(const QString &screen)
+{
+    if (Runner *r = runner(groupOf(screen)))
+        r->stepOnce();
+}
+
+void Rinne::back(const QString &screen, int generations)
+{
+    if (Runner *r = runner(groupOf(screen))) {
+        r->post([generations](World &w) {
+            for (int i = 0; i < generations && w.back(); ++i) { }
+        });
+    }
+}
+
+int Rinne::past(const QString &screen) const
+{
+    const std::shared_ptr<const Snapshot> s = snapshot(groupOf(screen));
+    return s ? s->past : 0;
 }
 
 QString Rinne::copy(const QString &screen, int x, int y, int width, int height) const
@@ -475,6 +514,7 @@ void Rinne::replan()
                 w.setRule(rule);
                 w.setTrail(trail);
             });
+            r->post(keepPast());
             r->setSpeed(m_speed);
             connect(r, &Runner::published, this, [this, group = int(i)] {
                 if (group < int(m_runners.size()))

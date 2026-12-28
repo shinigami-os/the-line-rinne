@@ -1,6 +1,7 @@
 // The singleton without a QML engine: screens to worlds and placements, a world kept while its group keeps its size,
 // play and edits reaching every world, a world running only while a view draws it, the cells kept across a layout
-// change, saving and restoring in place, the very first world, Add life, the settings reaching new worlds.
+// change, saving and restoring in place, the very first world, Add life, going back in time, the settings reaching new
+// worlds.
 #include "Rinne.h"
 
 #include <QFile>
@@ -326,6 +327,48 @@ private slots:
         r.soupAt("eDP-1", 4, 6, 32, 32);
         QTRY_VERIFY(r.snapshot(0)->population > 100);
         QVERIFY(allIn(*r.snapshot(0), QRect(4, 6, 32, 32)));   // eDP-1's cells are the world's first ones
+    }
+
+    // One world stepped alone, then back over its generations with the edits made there, and on again over the same ones.
+    // While the editor is open it keeps more of them.
+    void goesBackInOneWorld()
+    {
+        Rinne r;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        r.setOwnWorld({"eDP-1"});
+        QTest::qWait(20);
+        const int world = r.groupOf("DP-2");
+        QCOMPARE(r.past("DP-2"), 0);
+        QCOMPARE(r.past("nowhere"), 0);
+        QVERIFY(r.stamp("x = 3, y = 1\n3o!", "DP-2", 5, 5));
+        r.stepWorld("DP-2");
+        QVERIFY(r.stamp(Block, "DP-2", 20, 20));
+        r.stepWorld("DP-2");
+        QTRY_COMPARE(r.past("DP-2"), 2);
+        QCOMPARE(r.snapshot(world)->population, 7);
+        QCOMPARE(r.past("eDP-1"), 0);
+        r.back("DP-2");
+        QTRY_COMPARE(r.past("DP-2"), 1);
+        QVERIFY(r.aliveAt("DP-2", 6, 4) && r.aliveAt("DP-2", 20, 20));
+        r.back("DP-2", 5);   // no further than what is kept
+        QTRY_COMPARE(r.past("DP-2"), 0);
+        QCOMPARE(r.snapshot(world)->population, 3);
+        QCOMPARE(r.snapshot(world)->generation, uint64_t(0));
+        QVERIFY(r.aliveAt("DP-2", 5, 5));
+        r.stepWorld("DP-2");
+        r.stepWorld("DP-2");
+        QTRY_COMPARE(r.past("DP-2"), 2);
+        QCOMPARE(r.snapshot(world)->population, 7);
+
+        for (int i = 0; i < 400; ++i)
+            r.stepWorld("DP-2");
+        QTRY_COMPARE(r.snapshot(world)->generation, uint64_t(402));
+        QCOMPARE(r.past("DP-2"), 300);
+        r.setEditing(true);
+        for (int i = 0; i < 100; ++i)
+            r.stepWorld("DP-2");
+        QTRY_COMPARE(r.past("DP-2"), 400);
     }
 
     // Under Brian's Brain: a copy keeps the dying cells and says its rule, and so does a layout change.

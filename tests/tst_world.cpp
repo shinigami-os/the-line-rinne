@@ -372,7 +372,7 @@ private slots:
         QVERIFY(w.redo());
         QCOMPARE(live(w), afterStroke);
         w.set(20, 20, true);   // a new edit drops what could be redone
-        QVERIFY(!w.canRedo());
+        QVERIFY(!w.redo());
     }
 
     void undoKeepsTheLastSteps()
@@ -396,6 +396,151 @@ private slots:
         w.endEdit();
         QVERIFY(w.undo());
         QCOMPARE(w.population(), 0);
+    }
+
+    // Back over 150 generations with edits on the way, one at a time, then forward again: every one as it was, to the
+    // byte. Then on, as a world that never went back.
+    void goesBackAndForward()
+    {
+        for (const char *text : {"B3/S23", "B2/S345/4", "B2/S2/25"}) {
+            World w(100, 70), straight(100, 70);
+            for (World *one : {&w, &straight}) {
+                one->setRule(rule(text));
+                one->setTrail(4);
+                one->soup(0.3, 9);
+            }
+            w.setPast(1 << 20, 1000);
+            using Bytes = std::vector<uint8_t>;
+            auto bytes = [](const World &one) { return Bytes(one.display(), one.display() + 100 * 70); };
+            std::vector<Bytes> seen {bytes(w)};
+            for (int g = 1; g <= 150; ++g) {
+                for (World *one : {&w, &straight}) {
+                    one->step();
+                    if (g % 40 == 0)
+                        one->stroke(3, g / 3, 80, 60, true);
+                    if (g == 90)
+                        one->stamp(rle(Glider), 50, 20);
+                    if (g == 100)
+                        one->undo();   // the glider, ten generations later
+                }
+                seen.push_back(bytes(w));
+            }
+            QCOMPARE(w.past(), 150);
+            const uint64_t end = w.hash();
+            for (int g = 149; g >= 0; --g) {
+                QVERIFY(w.back());
+                QCOMPARE(w.generation(), uint64_t(g));
+                QVERIFY2(bytes(w) == seen[size_t(g)], qPrintable(QString("%1, back to %2").arg(text).arg(g)));
+            }
+            QVERIFY(!w.back());
+            for (int g = 1; g <= 150; ++g) {
+                w.step();
+                QVERIFY2(bytes(w) == seen[size_t(g)], qPrintable(QString("%1, forward to %2").arg(text).arg(g)));
+            }
+            QCOMPARE(w.hash(), end);
+            for (int g = 0; g < 60; ++g) {
+                w.step();
+                straight.step();
+            }
+            QVERIFY(bytes(w) == bytes(straight));
+            QCOMPARE(w.generation(), straight.generation());
+        }
+    }
+
+    // An edit at a generation gone back to: the world goes on from there, what came after is lost, its edits too.
+    void anEditInThePastMakesANewWay()
+    {
+        World w(100, 70), straight(100, 70);
+        for (World *one : {&w, &straight}) {
+            one->soup(0.3, 9);
+            one->setPast(1 << 20, 1000);
+            for (int g = 0; g < 20; ++g)
+                one->step();
+            one->stamp(rle(Block), 10, 10);
+        }
+        const Cells before = live(w);
+        for (int g = 0; g < 10; ++g)
+            w.step();
+        w.stamp(rle(Glider), 40, 40);
+        for (int g = 0; g < 10; ++g)
+            w.back();
+        QCOMPARE(live(w), before);
+        QVERIFY(!w.redo());
+        for (World *one : {&w, &straight})
+            one->stamp(rle(Lwss), 60, 20);
+        for (int g = 0; g < 30; ++g) {
+            w.step();
+            straight.step();
+        }
+        QCOMPARE(live(w), live(straight));
+        for (World *one : {&w, &straight}) {   // the ship, the block (not the glider), the soup
+            QVERIFY(one->undo());
+            QVERIFY(one->undo());
+        }
+        QCOMPARE(live(w), live(straight));
+        QVERIFY(w.undo());
+        QVERIFY(!w.undo());
+    }
+
+    // Only the edits still there at a generation gone back to are undone.
+    void undoInThePast()
+    {
+        World w(40, 40);
+        w.setPast(1 << 20, 100);
+        w.stamp(rle(Block), 5, 5);
+        w.step();
+        w.stamp(rle(Block), 15, 15);
+        w.step();
+        w.stamp(rle(Block), 25, 25);
+        QVERIFY(w.back());
+        QCOMPARE(w.population(), 8);
+        QVERIFY(w.undo());   // the second block: from here on, the third never was
+        QCOMPARE(w.population(), 4);
+        QVERIFY(w.redo());
+        QCOMPARE(w.population(), 8);
+        QVERIFY(w.back());   // the undo and the redo were edits of that generation
+        QCOMPARE(w.population(), 4);
+        w.step();
+        QCOMPARE(w.population(), 8);
+        QVERIFY(w.undo() && w.undo() && !w.undo());
+        w.beginEdit();
+        QVERIFY(!w.back());   // not in the middle of an edit
+        w.endEdit();
+    }
+
+    void thePastHasLimits()
+    {
+        World w(64, 64);
+        w.soup(0.4, 2);
+        for (int g = 0; g < 10; ++g)
+            w.step();
+        QCOMPARE(w.past(), 0);   // none is kept unless asked
+        w.setPast(1 << 20, 7);
+        for (int g = 0; g < 20; ++g)
+            w.step();
+        QCOMPARE(w.past(), 7);
+        w.setPast(1500, 100);
+        for (int g = 0; g < 50; ++g)
+            w.step();
+        QVERIFY(w.past() >= 1 && w.past() < 50);
+        w.back();
+        w.setPast(0, 0);
+        QCOMPARE(w.past(), 0);
+        const uint64_t g = w.generation();
+        w.step();
+        QCOMPARE(w.generation(), g + 1);
+        // another rule from a generation gone back to: another way
+        w.setPast(1 << 20, 100);
+        World other = w;
+        w.step();
+        w.back();
+        w.setRule(rule("B36/S23"));
+        other.setRule(rule("B36/S23"));
+        for (int i = 0; i < 30; ++i) {
+            w.step();
+            other.step();
+        }
+        QCOMPARE(live(w), live(other));
     }
 
     void hashFollowsTheCells()
@@ -494,7 +639,7 @@ private slots:
         b.copyFrom(a, 2, -1);
         QCOMPARE(live(b), (Cells {{6, 4}}));   // (0, 0) lands at y = -1, (9, 9) at (11, 8): both outside
         QCOMPARE(b.generation(), uint64_t(77));
-        QVERIFY(!b.canUndo());
+        QVERIFY(!b.undo());
         // dying cells come along when the rule has their stage
         World c(10, 10), d(10, 10), e(10, 10);
         c.setRule(rule("B2/S/8"));

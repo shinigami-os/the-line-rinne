@@ -27,6 +27,7 @@ struct Snapshot {
     std::vector<uint8_t> display;
     std::vector<uint64_t> tileVersion;
     int population = 0;
+    int past = 0;            // how many generations it can go back (World::past)
     int period = 0;          // the whole world repeats with this period (0: it does not, as far as is known)
     int visiblePeriod = 0;   // what the screens show of it repeats with this one
     double stepMs = 0;       // how long the last step took

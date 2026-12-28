@@ -213,6 +213,7 @@ void Runner::publish()
     s->display.assign(m_world.display(), m_world.display() + size_t(s->width) * s->height);
     s->tileVersion = m_world.tileVersions();
     s->population = m_world.population();
+    s->past = m_world.past();
     s->period = m_settle.period();
     s->visiblePeriod = m_visibleSettle.period();
     s->stepMs = m_stepMs;

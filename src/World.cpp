@@ -30,6 +30,18 @@ uint32_t change(uint32_t cell, uint8_t before)
     return cell | uint32_t(before) << CellBits;
 }
 
+// The changes of a row of cells, the first one being `cell`, written to `to` (room for a whole row). Returns how many.
+// No branch: in a busy tile it would be guessed wrong all the time.
+size_t changesOf(const uint8_t *was, const uint8_t *is, int width, uint32_t cell, uint32_t *to)
+{
+    size_t n = 0;
+    for (int x = 0; x < width; ++x) {
+        to[n] = change(cell + uint32_t(x), was[x]);
+        n += was[x] != is[x];
+    }
+    return n;
+}
+
 } // namespace
 
 World::World(int width, int height)
@@ -68,6 +80,9 @@ void World::retune()
 
 void World::setRule(const Rule &rule)
 {
+    if (rule == m_rule)
+        return;
+    leaveFuture();
     m_rule = rule;
     retune();
     if (stages())   // a stage the rule does not have is an empty cell
@@ -107,6 +122,16 @@ void World::touch(int t)
 
 void World::show(uint32_t cell, uint8_t byte)
 {
+    leaveFuture();
+    if (!m_past.empty()) {
+        m_past.back().push_back(change(cell, m_display[cell]));
+        ++m_pastChanges;
+    }
+    write(cell, byte);
+}
+
+void World::write(uint32_t cell, uint8_t byte)
+{
     const int x = int(cell % uint32_t(m_w)), y = int(cell / uint32_t(m_w));
     m_cur[index(x, y)] = byte >= Born;
     m_display[cell] = byte >= Born || byte <= fade() ? byte : 0;
@@ -133,14 +158,14 @@ void World::endEdit()
 {
     if (m_editDepth == 0 || --m_editDepth > 0 || m_edit.empty())
         return;
-    for (const auto &g : m_redo)
-        m_historyCells -= g.size();
+    for (const Edit &e : m_redo)
+        m_historyCells -= e.changes.size();
     m_redo.clear();
     m_historyCells += m_edit.size();
-    m_undo.push_back(std::move(m_edit));
+    m_undo.push_back({std::move(m_edit), m_generation});
     m_edit.clear();
     while (m_undo.size() > 1 && (m_undo.size() > UndoSteps || m_historyCells > UndoCells)) {
-        m_historyCells -= m_undo.front().size();
+        m_historyCells -= m_undo.front().changes.size();
         m_undo.pop_front();
     }
 }
@@ -218,36 +243,39 @@ void World::soup(double density, uint64_t seed, int x, int y, int w, int h)
 
 // Each change's byte swapped with the cell's: `back` undoes them (the last one first), then without it they are made
 // again.
-void World::swap(std::vector<uint32_t> &changes, bool back)
+template <typename Write>
+void World::swap(std::vector<uint32_t> &changes, bool back, Write write)
 {
     for (size_t n = changes.size(), i = 0; i < n; ++i) {
         uint32_t &c = changes[back ? n - 1 - i : i];
         const uint32_t cell = c & ((1u << CellBits) - 1);
         const uint8_t byte = uint8_t(c >> CellBits);
         c = change(cell, m_display[cell]);
-        show(cell, byte);
+        write(cell, byte);
     }
 }
 
 bool World::undo()
 {
-    if (m_undo.empty())
+    if (std::none_of(m_undo.begin(), m_undo.end(), [this](const Edit &e) { return e.generation <= m_generation; }))
         return false;
-    std::vector<uint32_t> g = std::move(m_undo.back());
+    leaveFuture();
+    Edit e = std::move(m_undo.back());
     m_undo.pop_back();
-    swap(g, true);
-    m_redo.push_back(std::move(g));
+    swap(e.changes, true, [this](uint32_t cell, uint8_t byte) { show(cell, byte); });
+    m_redo.push_back(std::move(e));
     return true;
 }
 
 bool World::redo()
 {
-    if (m_redo.empty())
+    if (m_redo.empty() || !m_future.empty())
         return false;
-    std::vector<uint32_t> g = std::move(m_redo.back());
+    Edit e = std::move(m_redo.back());
     m_redo.pop_back();
-    swap(g, false);
-    m_undo.push_back(std::move(g));
+    swap(e.changes, false, [this](uint32_t cell, uint8_t byte) { show(cell, byte); });
+    e.generation = m_generation;
+    m_undo.push_back(std::move(e));
     return true;
 }
 
@@ -257,6 +285,60 @@ void World::forgetHistory()
     m_redo.clear();
     m_edit.clear();
     m_historyCells = 0;
+    m_past.clear();
+    m_future.clear();
+    m_pastChanges = 0;
+}
+
+// ------------------------------------------------------------------ the past
+
+void World::setPast(size_t changes, int generations)
+{
+    m_pastLimit = changes;
+    m_pastMost = std::max(0, generations);
+    if (m_pastMost == 0) {
+        leaveFuture();
+        m_past.clear();
+        m_pastChanges = 0;
+    }
+}
+
+bool World::back()
+{
+    if (m_past.empty() || m_editDepth > 0)
+        return false;
+    std::vector<uint32_t> last = std::move(m_past.back());
+    m_past.pop_back();
+    m_pastChanges -= last.size();
+    swap(last, true, [this](uint32_t cell, uint8_t byte) { write(cell, byte); });
+    m_future.push_back(std::move(last));
+    --m_generation;
+    return true;
+}
+
+void World::forward()
+{
+    std::vector<uint32_t> next = std::move(m_future.back());
+    m_future.pop_back();
+    swap(next, false, [this](uint32_t cell, uint8_t byte) { write(cell, byte); });
+    m_pastChanges += next.size();
+    m_past.push_back(std::move(next));
+    ++m_generation;
+}
+
+// Something else happens at a generation gone back to: what came after it is lost, the edits made there with it.
+void World::leaveFuture()
+{
+    if (m_future.empty())
+        return;
+    m_future.clear();
+    for (const Edit &e : m_redo)
+        m_historyCells -= e.changes.size();
+    m_redo.clear();
+    while (!m_undo.empty() && m_undo.back().generation > m_generation) {
+        m_historyCells -= m_undo.back().changes.size();
+        m_undo.pop_back();
+    }
 }
 
 void World::copyFrom(const World &other, int dx, int dy)
@@ -434,6 +516,13 @@ int World::fadeTile(int tx, int ty)
 // Dying stages are stepped, not only faded: a cell that ends its last one can be born again.
 void World::step()
 {
+    if (!m_future.empty()) {
+        forward();
+        return;
+    }
+    const bool keep = m_pastMost > 0;
+    uint8_t before[Tile * Tile];
+    size_t noted = 0;
     fillHalo();
     const uint64_t version = ++m_version;
     std::fill(m_nowChanged.begin(), m_nowChanged.end(), 0);
@@ -446,8 +535,20 @@ void World::step()
                 for (int dx = -1; dx <= 1 && !active; ++dx)
                     active = m_changed[ny * m_tx + (tx + dx + m_tx) % m_tx];
             }
+            const int x0 = tx * Tile, w = std::min(int(Tile), m_w - x0), y0 = ty * Tile, h = std::min(int(Tile), m_h - y0);
+            const uint8_t *shown = m_display.data() + size_t(y0) * m_w + x0;
+            if (keep && (active || m_fade[t]))
+                for (int y = 0; y < h; ++y)
+                    std::memcpy(before + y * Tile, shown + size_t(y) * m_w, size_t(w));
             const int r = stages() ? (active || m_fade[t] ? stepTile<true>(tx, ty) : 0)
                 : active ? stepTile<false>(tx, ty) : m_fade[t] ? fadeTile(tx, ty) : 0;
+            if (keep && (r & 2)) {
+                if (m_noted.size() < noted + Tile * Tile)
+                    m_noted.resize(noted + Tile * Tile);
+                for (int y = 0; y < h; ++y)
+                    noted += changesOf(before + y * Tile, shown + size_t(y) * m_w, w,
+                        uint32_t(y0 + y) * uint32_t(m_w) + uint32_t(x0), m_noted.data() + noted);
+            }
             if (r & 1) {
                 m_nowChanged[t] = 1;
                 m_hashStale[t] = 1;
@@ -465,6 +566,14 @@ void World::step()
     std::swap(m_cur, m_next);
     std::swap(m_changed, m_nowChanged);
     ++m_generation;
+    if (!keep)
+        return;
+    m_past.emplace_back(m_noted.begin(), m_noted.begin() + ptrdiff_t(noted));   // (exactly as big as it needs to be)
+    m_pastChanges += noted;
+    while (int(m_past.size()) > m_pastMost || (m_pastChanges > m_pastLimit && m_past.size() > 1)) {
+        m_pastChanges -= m_past.front().size();
+        m_past.pop_front();
+    }
 }
 
 } // namespace rinne

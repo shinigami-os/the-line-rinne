@@ -59,6 +59,8 @@ class Rinne : public QObject {
     Q_PROPERTY(QString stateDir MEMBER m_stateDir NOTIFY settingsChanged)   // "" saves nothing
     Q_PROPERTY(QString settled MEMBER m_settled NOTIFY settingsChanged)   // "add" or "keep"
     Q_PROPERTY(int settledDelay MEMBER m_settledDelay NOTIFY settingsChanged)   // seconds of running
+    // The editor is open: the worlds keep a longer past to go back over.
+    Q_PROPERTY(bool editing READ editing WRITE setEditing NOTIFY editingChanged)
 
 public:
     explicit Rinne(QObject *parent = nullptr);
@@ -79,6 +81,8 @@ public:
     int fade() const { return m_rule.states > 2 ? m_rule.states - 2 : m_trail; }   // World::fade of every world
     QString rule() const { return QString::fromStdString(m_rule.text()); }
     void setRule(const QString &text);
+    bool editing() const { return m_editing; }
+    void setEditing(bool on);
 
     // `by` drives the worlds (the add-on's shell object). When the last one holding them is gone (the add-on let go of),
     // every world stops and leaves its screens. A shell reload makes the new one before it destroys the old one.
@@ -107,6 +111,11 @@ public:
         bool overwrite = false);
     Q_INVOKABLE void undo(const QString &screen);
     Q_INVOKABLE void redo(const QString &screen);
+    // That world alone, one generation on; or back over the last ones, as they were, edits included (World::back): then
+    // it goes on over the same ones until something is edited.
+    Q_INVOKABLE void stepWorld(const QString &screen);
+    Q_INVOKABLE void back(const QString &screen, int generations = 1);
+    Q_INVOKABLE int past(const QString &screen) const;   // how many it can go back
     // The cells of a rectangle as RLE, cut to those that are not empty; "" when all are.
     Q_INVOKABLE QString copy(const QString &screen, int x, int y, int width, int height) const;
     Q_INVOKABLE void soupAt(const QString &screen, int x, int y, int width, int height);   // at `density`
@@ -138,6 +147,7 @@ signals:
     void speedChanged();
     void trailChanged();
     void ruleChanged();
+    void editingChanged();
     void settingsChanged();
     // The worlds or what each screen shows of them changed: views look up their placement again.
     void layoutChanged();
@@ -150,6 +160,7 @@ private:
     void updateRunning();
     void settle(int group);
     void forEach(const std::function<void(World &)> &edit);
+    std::function<void(World &)> keepPast() const;
     QString fileOf(int group) const;
     Place placeOf(int group) const;
 
@@ -166,6 +177,7 @@ private:
     QString m_stateDir;
     QString m_settled = QStringLiteral("add");
     int m_settledDelay = 30;
+    bool m_editing = false;
 
     std::vector<ScreenRect> m_rects;
     LayoutPlan m_plan;

@@ -48,6 +48,13 @@ public:
     int population() const;
     void step();
 
+    // The past: the last generations, edits included, kept to go back over: at most `changes` cells changed (4 bytes each)
+    // and `generations`. 0 (as made) keeps none. Having gone back, step() goes forward over the same generations and
+    // edits again, until an edit or another rule makes a new way from there.
+    void setPast(size_t changes, int generations);
+    int past() const { return int(m_past.size()); }   // how many generations it can go back
+    bool back();   // false when it can't, or in the middle of an edit
+
     // Edits. The cells changed between beginEdit() and endEdit() are one step of the history; an edit made outside a
     // group is a step of its own. Groups may nest: the outermost one counts.
     void beginEdit();
@@ -62,10 +69,10 @@ public:
     void clear();
     void soup(double density, uint64_t seed);
     void soup(double density, uint64_t seed, int x, int y, int w, int h);
+    // The last edit still there at this generation (gone back, the later ones are not), and the last one undone (having
+    // gone back, step() is what makes them again).
     bool undo();
     bool redo();
-    bool canUndo() const { return !m_undo.empty(); }
-    bool canRedo() const { return !m_redo.empty(); }
 
     // Another world's cells, its (x, y) landing on (x + dx, y + dy) here when that is inside this world (no wrap):
     // what a layout change keeps. Dying cells come along when both rules have their stage. Not an edit (no history), and
@@ -100,10 +107,13 @@ private:
     void retune();   // the rule or the trail changed
     void fillHalo();
     void put(int x, int y, uint8_t byte);   // x and y inside, a state; records the change in the open edit
-    void show(uint32_t cell, uint8_t byte);
+    void show(uint32_t cell, uint8_t byte);    // an edited cell: the past has it too
+    void write(uint32_t cell, uint8_t byte);
     void touch(int t);
     void forgetHistory();
-    void swap(std::vector<uint32_t> &changes, bool back);
+    void leaveFuture();
+    void forward();
+    template <typename Write> void swap(std::vector<uint32_t> &changes, bool back, Write write);
     // One tile: the next state and the display bytes (step), or the display bytes alone (fade). Return what changed:
     // bit 0 the live cells, bit 1 the display.
     template <bool Stages> int stepTile(int tx, int ty);
@@ -138,11 +148,24 @@ private:
     uint64_t m_visibleSum = 0;
 
     // A change, in one word: the cell (y * width + x, under 2^24: MaxCells) and, above it, the byte it had before.
+    struct Edit {
+        std::vector<uint32_t> changes;   // in order
+        uint64_t generation = 0;         // when it was made
+    };
     int m_editDepth = 0;
-    std::vector<uint32_t> m_edit;                 // the open edit's, in order
-    std::deque<std::vector<uint32_t>> m_undo;
-    std::deque<std::vector<uint32_t>> m_redo;
+    std::vector<uint32_t> m_edit;        // the open edit's changes
+    std::deque<Edit> m_undo;
+    std::deque<Edit> m_redo;
     size_t m_historyCells = 0;
+
+    // Each generation's changes and those of the edits made after it, and the same for those gone back over, the next
+    // one last.
+    std::deque<std::vector<uint32_t>> m_past;
+    std::vector<std::vector<uint32_t>> m_future;
+    size_t m_pastChanges = 0;            // of m_past
+    size_t m_pastLimit = 0;
+    int m_pastMost = 0;
+    std::vector<uint32_t> m_noted;       // scratch: the changes of the generation being made
 
     uint8_t m_next18[18];             // next state from (alive * 9 + live neighbours)
     uint8_t m_decay[256];             // a dead cell's byte, one generation later

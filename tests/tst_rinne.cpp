@@ -328,6 +328,37 @@ private slots:
         QVERIFY(allIn(*r.snapshot(0), QRect(4, 6, 32, 32)));   // eDP-1's cells are the world's first ones
     }
 
+    // Under Brian's Brain: a copy keeps the dying cells and says its rule, and so does a layout change.
+    void dyingCellsAreCarried()
+    {
+        Rinne r;
+        r.setProperty("start", "empty");
+        r.setRule("/2/3");
+        QCOMPARE(r.rule(), QString("B2/S/3"));
+        QCOMPARE(r.fade(), 1);
+        r.setScreens({screen("probe", 0, 0, 640, 480)});
+        QTest::qWait(20);   // filled (empty)
+        const QString ship = "x = 2, y = 2, rule = B2/S/3\n2B$2A!";
+        QVERIFY(r.stamp(ship, "probe", 5, 5));
+        QTRY_COMPARE(r.snapshot(0)->population, 2);
+        QVERIFY(!r.aliveAt("probe", 5, 5) && r.aliveAt("probe", 5, 6));
+        Pattern put, got;
+        QVERIFY(readPattern(ship.toStdString(), put));
+        QVERIFY(readPattern(r.copy("probe", 0, 0, 20, 20).toStdString(), got));
+        QVERIFY(got.sameCells(put));
+        QCOMPARE(got.rule, std::string("B2/S/3"));
+        r.setScreens({screen("probe", 0, 0, 800, 480)});   // wider: a new world, the cells carried over
+        QTRY_COMPARE(r.snapshot(0)->population, 2);
+        QCOMPARE(r.snapshot(0)->width, 100);
+        QVERIFY(readPattern(r.copy("probe", 5, 5, 2, 2).toStdString(), got));
+        QVERIFY(got.sameCells(put));
+        r.setRule("B3/S23");
+        r.setTrail(6);
+        QCOMPARE(r.fade(), 6);
+        r.setRule("B3/S23/40");
+        QCOMPARE(r.fade(), 38);
+    }
+
     // A rule and a trail set before the screens reach the worlds made later; a bad rule is refused.
     void settingsReachNewWorlds()
     {

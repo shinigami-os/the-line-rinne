@@ -51,7 +51,8 @@ class Rinne : public QObject {
     Q_PROPERTY(bool playing READ playing WRITE setPlaying NOTIFY playingChanged)
     Q_PROPERTY(int speed READ speed WRITE setSpeed NOTIFY speedChanged)   // generations per second, 1 .. 60
     Q_PROPERTY(int trail READ trail WRITE setTrail NOTIFY trailChanged)   // generations, 0 .. 15
-    Q_PROPERTY(QString rule READ rule WRITE setRule NOTIFY ruleChanged)   // "B3/S23"; anything else is refused
+    // "B3/S23", "B2/S/3" (Rule::parse; anything else is refused). A rule with dying states shows them instead of a trail.
+    Q_PROPERTY(QString rule READ rule WRITE setRule NOTIFY ruleChanged)
     Q_PROPERTY(QString start MEMBER m_start NOTIFY settingsChanged)   // "last", "random", "empty"
     Q_PROPERTY(double density MEMBER m_density NOTIFY settingsChanged)   // of a random soup
     Q_PROPERTY(QString primaryScreen MEMBER m_primaryScreen NOTIFY settingsChanged)
@@ -75,6 +76,7 @@ public:
     void setSpeed(int generationsPerSecond);
     int trail() const { return m_trail; }
     void setTrail(int generations);
+    int fade() const { return m_rule.states > 2 ? m_rule.states - 2 : m_trail; }   // World::fade of every world
     QString rule() const { return QString::fromStdString(m_rule.text()); }
     void setRule(const QString &text);
 
@@ -105,11 +107,11 @@ public:
         bool overwrite = false);
     Q_INVOKABLE void undo(const QString &screen);
     Q_INVOKABLE void redo(const QString &screen);
-    // The live cells of a rectangle as RLE, cut to their bounding box; "" when there are none.
+    // The cells of a rectangle as RLE, cut to those that are not empty; "" when all are.
     Q_INVOKABLE QString copy(const QString &screen, int x, int y, int width, int height) const;
     Q_INVOKABLE void soupAt(const QString &screen, int x, int y, int width, int height);   // at `density`
     Q_INVOKABLE void clearWorld(const QString &screen);
-    // A methuselah where a world shows the least life (what a settled world gets).
+    // A methuselah (or a little soup: lifeFor) where a world shows the least life: what a settled world gets.
     Q_INVOKABLE void addLife(int group);
 
     // What the dashboard shows, one map per world: screens, generation, population, generationsPerSecond (measured since

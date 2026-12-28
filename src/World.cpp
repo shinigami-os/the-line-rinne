@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <bit>
-#include <cctype>
 #include <cstdlib>
 #include <cstring>
 
@@ -23,48 +22,19 @@ uint64_t share(int t, uint64_t tileHash)
     return mix(tileHash ^ (uint64_t(t) * 0x9e3779b97f4a7c15ULL));
 }
 
+constexpr uint32_t CellBits = 24;
+static_assert(MaxCells == int64_t(1) << CellBits);
+
+uint32_t change(uint32_t cell, uint8_t before)
+{
+    return cell | uint32_t(before) << CellBits;
+}
+
 } // namespace
-
-bool Rule::parse(const std::string &text, Rule &out)
-{
-    Rule r;
-    size_t i = 0;
-    auto digits = [&](uint16_t &mask) {
-        while (i < text.size() && text[i] >= '0' && text[i] <= '8')
-            mask |= uint16_t(1u << (text[i++] - '0'));
-    };
-    if (i >= text.size() || std::tolower(static_cast<unsigned char>(text[i])) != 'b')
-        return false;
-    ++i;
-    digits(r.birth);
-    if (i < text.size() && text[i] == '/')
-        ++i;
-    if (i >= text.size() || std::tolower(static_cast<unsigned char>(text[i])) != 's')
-        return false;
-    ++i;
-    digits(r.survive);
-    if (i != text.size())
-        return false;
-    out = r;
-    return true;
-}
-
-std::string Rule::text() const
-{
-    std::string s = "B";
-    for (int n = 0; n <= 8; ++n)
-        if (birth & (1u << n))
-            s += char('0' + n);
-    s += "/S";
-    for (int n = 0; n <= 8; ++n)
-        if (survive & (1u << n))
-            s += char('0' + n);
-    return s;
-}
 
 World::World(int width, int height)
     : m_w(std::clamp(width, 1, MaxSide))
-    , m_h(std::clamp(height, 1, MaxSide))
+    , m_h(std::clamp(height, 1, int(std::min<int64_t>(MaxSide, MaxCells / m_w))))
     , m_stride(m_w + 2)
     , m_tx((m_w + Tile - 1) / Tile)
     , m_ty((m_h + Tile - 1) / Tile)
@@ -82,31 +52,36 @@ World::World(int width, int height)
     for (size_t t = 0; t < m_tileHash.size(); ++t)
         m_hashSum += share(int(t), 0);
     m_visibleSum = m_hashSum;
-    buildTables();
+    retune();
 }
 
-void World::buildTables()
+void World::retune()
 {
     for (int c = 0; c < 2; ++c)
         for (int n = 0; n <= 8; ++n)
             m_next18[c * 9 + n] = ((c ? m_rule.survive : m_rule.birth) >> n) & 1;
     for (int d = 0; d < 256; ++d)
-        m_decay[d] = d >= 1 && d < Born && d < m_trail ? uint8_t(d + 1) : 0;
+        m_decay[d] = d >= 1 && d < fade() ? uint8_t(d + 1) : 0;
+    // bytes past the new last one must still go: every tile looks at its own again
+    std::fill(m_fade.begin(), m_fade.end(), uint8_t(fade() + 1));
 }
 
 void World::setRule(const Rule &rule)
 {
     m_rule = rule;
-    buildTables();
+    retune();
+    if (stages())   // a stage the rule does not have is an empty cell
+        for (uint8_t &byte : m_display)
+            if (byte < Born && byte > fade())
+                byte = 0;
     std::fill(m_changed.begin(), m_changed.end(), 1);
+    std::fill(m_hashStale.begin(), m_hashStale.end(), 1);   // what is hashed depends on it
 }
 
 void World::setTrail(int generations)
 {
     m_trail = std::clamp(generations, 0, TrailMax);
-    buildTables();
-    // trails longer than the new length must still fade out: every tile looks at its bytes again
-    std::fill(m_fade.begin(), m_fade.end(), uint8_t(m_trail + 1));
+    retune();
 }
 
 int World::population() const
@@ -125,20 +100,28 @@ int World::population() const
 void World::touch(int t)
 {
     m_changed[t] = 1;
+    m_fade[t] = uint8_t(fade() + 1);
     m_hashStale[t] = 1;
     m_tileVersion[t] = ++m_version;
 }
 
-void World::put(int x, int y, bool on)
+void World::show(uint32_t cell, uint8_t byte)
 {
-    uint8_t &cell = m_cur[index(x, y)];
-    if (cell == uint8_t(on))
-        return;
-    cell = on;
-    m_display[size_t(y) * m_w + x] = on ? Alive : 0;
-    if (m_editDepth > 0)
-        m_edit.push_back(uint32_t(y) * uint32_t(m_w) + uint32_t(x));
+    const int x = int(cell % uint32_t(m_w)), y = int(cell / uint32_t(m_w));
+    m_cur[index(x, y)] = byte >= Born;
+    m_display[cell] = byte >= Born || byte <= fade() ? byte : 0;
     touch(tileOf(x, y));
+}
+
+void World::put(int x, int y, uint8_t byte)
+{
+    const uint32_t cell = uint32_t(y) * uint32_t(m_w) + uint32_t(x);
+    const uint8_t before = m_display[cell];
+    if (state(before) == byte)
+        return;
+    if (m_editDepth > 0)
+        m_edit.push_back(change(cell, before));
+    show(cell, byte);
 }
 
 void World::beginEdit()
@@ -165,7 +148,7 @@ void World::endEdit()
 void World::set(int x, int y, bool on)
 {
     beginEdit();
-    put(wrapX(x), wrapY(y), on);
+    put(wrapX(x), wrapY(y), on ? Alive : 0);
     endEdit();
 }
 
@@ -176,7 +159,7 @@ void World::stroke(int x0, int y0, int x1, int y1, bool on)
     const int sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     int err = dx + dy;
     for (;;) {
-        put(wrapX(x0), wrapY(y0), on);
+        put(wrapX(x0), wrapY(y0), on ? Alive : 0);
         if (x0 == x1 && y0 == y1)
             break;
         const int e2 = 2 * err;
@@ -197,9 +180,10 @@ void World::stamp(const Pattern &p, int x, int y, Stamp mode)
     beginEdit();
     for (int py = 0; py < p.height; ++py) {
         for (int px = 0; px < p.width; ++px) {
-            const bool on = p.at(px, py);
-            if (on || mode == Stamp::Overwrite)
-                put(wrapX(x + px), wrapY(y + py), on);
+            const int s = p.at(px, py);   // 0 empty, 1 alive, 2 .. dying
+            const uint8_t byte = s == 1 ? Alive : s > 1 && s < m_rule.states ? uint8_t(s - 1) : uint8_t(0);
+            if (byte || mode == Stamp::Overwrite)
+                put(wrapX(x + px), wrapY(y + py), byte);
         }
     }
     endEdit();
@@ -210,7 +194,7 @@ void World::clear()
     beginEdit();
     for (int y = 0; y < m_h; ++y)
         for (int x = 0; x < m_w; ++x)
-            put(x, y, false);
+            put(x, y, 0);
     endEdit();
 }
 
@@ -226,20 +210,22 @@ void World::soup(double density, uint64_t seed, int x, int y, int w, int h)
     for (int dy = 0; dy < std::min(h, m_h); ++dy) {
         for (int dx = 0; dx < std::min(w, m_w); ++dx) {
             const uint64_t r = mix(s += 0x9e3779b97f4a7c15ULL);
-            put(wrapX(x + dx), wrapY(y + dy), double(r >> 11) * 0x1.0p-53 < density);
+            put(wrapX(x + dx), wrapY(y + dy), double(r >> 11) * 0x1.0p-53 < density ? Alive : 0);
         }
     }
     endEdit();
 }
 
-void World::flip(const std::vector<uint32_t> &cells)
+// Each change's byte swapped with the cell's: `back` undoes them (the last one first), then without it they are made
+// again.
+void World::swap(std::vector<uint32_t> &changes, bool back)
 {
-    for (const uint32_t i : cells) {
-        const int x = int(i % uint32_t(m_w)), y = int(i / uint32_t(m_w));
-        uint8_t &cell = m_cur[index(x, y)];
-        cell ^= 1;
-        m_display[i] = cell ? Alive : 0;
-        touch(tileOf(x, y));
+    for (size_t n = changes.size(), i = 0; i < n; ++i) {
+        uint32_t &c = changes[back ? n - 1 - i : i];
+        const uint32_t cell = c & ((1u << CellBits) - 1);
+        const uint8_t byte = uint8_t(c >> CellBits);
+        c = change(cell, m_display[cell]);
+        show(cell, byte);
     }
 }
 
@@ -249,7 +235,7 @@ bool World::undo()
         return false;
     std::vector<uint32_t> g = std::move(m_undo.back());
     m_undo.pop_back();
-    flip(g);
+    swap(g, true);
     m_redo.push_back(std::move(g));
     return true;
 }
@@ -260,7 +246,7 @@ bool World::redo()
         return false;
     std::vector<uint32_t> g = std::move(m_redo.back());
     m_redo.pop_back();
-    flip(g);
+    swap(g, false);
     m_undo.push_back(std::move(g));
     return true;
 }
@@ -283,10 +269,11 @@ void World::copyFrom(const World &other, int dx, int dy)
             continue;
         for (int x = 0; x < other.m_w; ++x) {
             const int nx = x + dx;
-            if (nx < 0 || nx >= m_w || !other.m_cur[other.index(x, y)])
+            const uint8_t byte = other.state(other.m_display[size_t(y) * other.m_w + x]);
+            if (nx < 0 || nx >= m_w || byte == 0 || (byte < Born && (!stages() || byte > fade())))
                 continue;
-            m_cur[index(nx, ny)] = 1;
-            m_display[size_t(ny) * m_w + nx] = Alive;
+            m_cur[index(nx, ny)] = byte >= Born;
+            m_display[size_t(ny) * m_w + nx] = byte;
         }
     }
     for (size_t t = 0; t < m_changed.size(); ++t)
@@ -302,8 +289,10 @@ Pattern World::toPattern() const
     p.height = m_h;
     p.rule = m_rule.text();
     p.cells.resize(size_t(m_w) * m_h);
-    for (int y = 0; y < m_h; ++y)
-        std::copy_n(m_cur.data() + index(0, y), m_w, p.cells.begin() + size_t(y) * m_w);
+    for (size_t i = 0; i < p.cells.size(); ++i) {
+        const uint8_t byte = state(m_display[i]);
+        p.cells[i] = byte >= Born ? 1 : byte ? uint8_t(byte + 1) : uint8_t(0);
+    }
     return p;
 }
 
@@ -315,8 +304,15 @@ uint64_t World::tileHash(int t) const
     const int x0 = tx * Tile, x1 = std::min(x0 + Tile, m_w);
     const int y0 = ty * Tile, y1 = std::min(y0 + Tile, m_h);
     uint64_t h = 0x243f6a8885a308d3ULL;
+    uint8_t stage[Tile];
     for (int y = y0; y < y1; ++y) {
         const uint8_t *row = m_cur.data() + index(x0, y);
+        if (stages()) {   // the dying cells count too; born or alive is the same state
+            const uint8_t *shown = m_display.data() + size_t(y) * m_w + x0;
+            for (int i = 0; i < x1 - x0; ++i)
+                stage[i] = std::min(shown[i], Born);
+            row = stage;
+        }
         for (int i = 0; i < x1 - x0; i += 8) {
             uint64_t v = 0;
             std::memcpy(&v, row + i, size_t(std::min(8, x1 - x0 - i)));
@@ -381,12 +377,13 @@ void World::fillHalo()
     }
 }
 
+template <bool Stages>
 int World::stepTile(int tx, int ty)
 {
     const int x0 = tx * Tile, x1 = std::min(x0 + Tile, m_w);
     const int y0 = ty * Tile, y1 = std::min(y0 + Tile, m_h);
     const int n = x1 - x0;
-    const uint8_t first = m_trail > 0 ? 1 : 0;
+    const uint8_t first = fade() > 0 ? 1 : 0;
     uint8_t changed = 0, dirty = 0;
     uint8_t count[Tile];
     for (int y = y0; y < y1; ++y) {
@@ -400,10 +397,12 @@ int World::stepTile(int tx, int ty)
             count[i] = uint8_t(up[i - 1] + up[i] + up[i + 1] + mid[i - 1] + mid[i + 1] + dn[i - 1] + dn[i] + dn[i + 1]);
         for (int i = 0; i < n; ++i) {
             const uint8_t c = mid[i];
-            const uint8_t s = m_next18[c * 9 + count[i]];
+            const uint8_t d = disp[i];
+            uint8_t s = m_next18[c * 9 + count[i]];
+            if constexpr (Stages)
+                s &= uint8_t(c | (d == 0));   // nothing is born in a dying cell
             out[i] = s;
             changed |= s ^ c;
-            const uint8_t d = disp[i];
             const uint8_t nd = s ? uint8_t(Born + c) : (c ? first : m_decay[d]);
             disp[i] = nd;
             dirty |= nd ^ d;
@@ -432,6 +431,7 @@ int World::fadeTile(int tx, int ty)
 
 // A tile that is not stepped keeps last generation's cells in the other buffer too: it was not stepped because neither
 // it nor a tile around it changed (an edit counts as a change), so both buffers already hold the same cells there.
+// Dying stages are stepped, not only faded: a cell that ends its last one can be born again.
 void World::step()
 {
     fillHalo();
@@ -446,16 +446,20 @@ void World::step()
                 for (int dx = -1; dx <= 1 && !active; ++dx)
                     active = m_changed[ny * m_tx + (tx + dx + m_tx) % m_tx];
             }
-            const int r = active ? stepTile(tx, ty) : m_fade[t] ? fadeTile(tx, ty) : 0;
+            const int r = stages() ? (active || m_fade[t] ? stepTile<true>(tx, ty) : 0)
+                : active ? stepTile<false>(tx, ty) : m_fade[t] ? fadeTile(tx, ty) : 0;
             if (r & 1) {
                 m_nowChanged[t] = 1;
                 m_hashStale[t] = 1;
-                m_fade[t] = uint8_t(m_trail + 1);
+                m_fade[t] = uint8_t(fade() + 1);
             } else if (m_fade[t]) {
                 --m_fade[t];
             }
-            if (r & 2)
+            if (r & 2) {
                 m_tileVersion[t] = version;
+                if (stages())
+                    m_hashStale[t] = 1;
+            }
         }
     }
     std::swap(m_cur, m_next);

@@ -10,8 +10,8 @@ namespace rinne {
 
 // A pattern's cells, still: the compass's thumbnails and the ghost of an armed pattern. Square cells of `cell` px (0:
 // the largest whole size that fits the item, smaller only when even 1 px does not fit), centred in the item; a 1 px gap
-// between cells of 4 px and more. One upload
-// when the pattern changes, nothing after.
+// between cells of 4 px and more. Its dying cells are dimmer, stage after stage. One upload when the pattern changes,
+// nothing after.
 class PatternImage : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
@@ -48,6 +48,7 @@ private:
     qreal m_cell = 0;
     QColor m_color = QColor(0xFF, 0xFF, 0xFF);
     Pattern m_cells;
+    int m_stages = 0;   // the last dying stage it has
     bool m_fresh = true;
 };
 

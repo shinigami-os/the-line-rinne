@@ -39,6 +39,7 @@ void PatternImage::parse()
 {
     Pattern p;
     m_cells = readPattern(m_text.toStdString(), p) ? p.transformed(m_symmetry) : Pattern {};
+    m_stages = m_cells.cells.empty() ? 0 : std::max(0, *std::max_element(m_cells.cells.begin(), m_cells.cells.end()) - 1);
     m_fresh = true;
     update();
     emit patternChanged();
@@ -59,7 +60,7 @@ QSGNode *PatternImage::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     if (m_fresh) {
         QByteArray bytes(qsizetype(m_cells.cells.size()), Qt::Uninitialized);
         for (size_t i = 0; i < m_cells.cells.size(); ++i)
-            bytes[qsizetype(i)] = char(m_cells.cells[i] ? World::Alive : 0);
+            bytes[qsizetype(i)] = char(m_cells.cells[i] == 1 ? World::Alive : std::max(0, m_cells.cells[i] - 1));
         node->texture()->resize(QSize(m_cells.width, m_cells.height));
         node->texture()->write(QRect(0, 0, m_cells.width, m_cells.height), bytes);
         m_fresh = false;
@@ -68,7 +69,7 @@ QSGNode *PatternImage::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     const double cell = m_cell > 0 ? m_cell : fit >= 1 ? std::floor(fit) : fit;
     const double dpr = window() ? window()->effectiveDevicePixelRatio() : 1.0;
     CellUniforms &u = node->cellMaterial()->uniforms;
-    u.trail = 0;
+    u.trail = float(m_stages);
     u.cell[0] = u.cell[1] = float(cell);
     u.gap[0] = u.gap[1] = float(cell >= 4 ? 1.0 / dpr : 0.0);
     u.offset[0] = float(std::round((width() - cell * m_cells.width) / 2));
@@ -79,7 +80,7 @@ QSGNode *PatternImage::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     const float on[4] = {float(m_color.redF()) * a, float(m_color.greenF()) * a, float(m_color.blueF()) * a, a};
     std::fill(std::begin(u.background), std::end(u.background), 0.f);
     std::fill(std::begin(u.grid), std::end(u.grid), 0.f);
-    std::fill(std::begin(u.fading), std::end(u.fading), 0.f);
+    std::transform(std::begin(on), std::end(on), std::begin(u.fading), [](float v) { return v * 0.5f; });
     std::copy(std::begin(on), std::end(on), std::begin(u.alive));
     std::copy(std::begin(on), std::end(on), std::begin(u.born));
     node->setRect(boundingRect());

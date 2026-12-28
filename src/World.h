@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Pattern.h"
+#include "Rule.h"
 
 #include <cstdint>
 #include <deque>
@@ -9,26 +10,15 @@
 
 namespace rinne {
 
-// A life-like rule as the neighbour counts that give a birth (B) and that let a live cell stay (S): "B3/S23" is Conway's.
-struct Rule {
-    uint16_t birth = 0;     // bit n set: a dead cell with n live neighbours is born
-    uint16_t survive = 0;   // bit n set: a live cell with n live neighbours stays alive
-
-    static Rule conway() { return {1u << 3, (1u << 2) | (1u << 3)}; }
-    // "B3/S23", "b36/s23", "B2/S", "B3S23": false (and `out` untouched) for anything else.
-    static bool parse(const std::string &text, Rule &out);
-    std::string text() const;
-    bool operator==(const Rule &) const = default;
-};
-
 // One world's cells on a torus (both axes wrap), stepped generation by generation, and the byte per cell the shader
 // draws from (`display`):
 //   0            empty
-//   1 .. trail   dead for that many generations: the trail, fading
+//   1 .. fade    dead for that many generations, fading: with a rule of 2 states the trail, which is only seen; with more,
+//                the rule's dying stages, which are part of the world's state
 //   Born         born this generation
 //   Alive        alive for longer (not counted further, so a still life stops changing after one generation)
 // Work is done in tiles of Tile x Tile cells: a tile is stepped only when it or a tile around it changed in the last
-// generation, so a settled part of the world costs nothing.
+// generation (or has dying cells), so a settled part of the world costs nothing.
 class World {
 public:
     static constexpr int Tile = 32;
@@ -47,8 +37,9 @@ public:
 
     void setRule(const Rule &rule);
     const Rule &rule() const { return m_rule; }
-    void setTrail(int generations);   // 0 (none) .. TrailMax
+    void setTrail(int generations);   // 0 (none) .. TrailMax; a rule with dying stages shows those instead
     int trail() const { return m_trail; }
+    int fade() const { return m_rule.states > 2 ? m_rule.states - 2 : m_trail; }   // the last byte of a dead cell
     // Off: every tile is stepped every generation (the tests compare both ways, the bench measures both).
     void setTiles(bool on) { m_tilesOn = on; }
 
@@ -61,9 +52,11 @@ public:
     // group is a step of its own. Groups may nest: the outermost one counts.
     void beginEdit();
     void endEdit();
+    // (a cell set dead is empty at once: no dying stage)
     void set(int x, int y, bool on);
     void stroke(int x0, int y0, int x1, int y1, bool on);   // every cell on the segment, no gap even when it is long
-    // The pattern's top-left at (x, y). Overwrite clears the rest of its rectangle; Add only adds its live cells.
+    // The pattern's top-left at (x, y). Overwrite clears the rest of its rectangle; Add only adds its cells that are not
+    // empty. Its dying cells are empty ones where the rule has no such stage.
     enum class Stamp { Overwrite, Add };
     void stamp(const Pattern &p, int x, int y, Stamp mode = Stamp::Overwrite);
     void clear();
@@ -75,7 +68,8 @@ public:
     bool canRedo() const { return !m_redo.empty(); }
 
     // Another world's cells, its (x, y) landing on (x + dx, y + dy) here when that is inside this world (no wrap):
-    // what a layout change keeps. Not an edit (no history), and the history is forgotten.
+    // what a layout change keeps. Dying cells come along when both rules have their stage. Not an edit (no history), and
+    // the history is forgotten.
     void copyFrom(const World &other, int dx, int dy);
     Pattern toPattern() const;
 
@@ -100,15 +94,19 @@ private:
     // cell (x, y) in the buffers with their one-cell halo
     int index(int x, int y) const { return (y + 1) * m_stride + x + 1; }
     int tileOf(int x, int y) const { return (y / Tile) * m_tx + x / Tile; }
-    void buildTables();
+    bool stages() const { return m_rule.states > 2; }
+    // A display byte as the state it stands for: Alive, a dying stage, or 0 (a trail is no state).
+    uint8_t state(uint8_t byte) const { return byte >= Born ? Alive : stages() ? byte : uint8_t(0); }
+    void retune();   // the rule or the trail changed
     void fillHalo();
-    void put(int x, int y, bool on);   // x and y inside; records the change in the open edit
+    void put(int x, int y, uint8_t byte);   // x and y inside, a state; records the change in the open edit
+    void show(uint32_t cell, uint8_t byte);
     void touch(int t);
     void forgetHistory();
-    void flip(const std::vector<uint32_t> &cells);
+    void swap(std::vector<uint32_t> &changes, bool back);
     // One tile: the next state and the display bytes (step), or the display bytes alone (fade). Return what changed:
-    // bit 0 the state, bit 1 the display.
-    int stepTile(int tx, int ty);
+    // bit 0 the live cells, bit 1 the display.
+    template <bool Stages> int stepTile(int tx, int ty);
     int fadeTile(int tx, int ty);
     uint64_t tileHash(int t) const;
     void refreshHashes();
@@ -124,11 +122,11 @@ private:
     int m_trail = 4;
     bool m_tilesOn = true;
 
-    std::vector<uint8_t> m_cur;       // 0 / 1, with the halo
+    std::vector<uint8_t> m_cur;       // 1 alive, 0 not, with the halo
     std::vector<uint8_t> m_next;
     std::vector<uint8_t> m_display;   // no halo
 
-    std::vector<uint8_t> m_changed;   // per tile: its state changed in the last step, or an edit touched it since
+    std::vector<uint8_t> m_changed;   // per tile: its live cells changed in the last step, or an edit touched it since
     std::vector<uint8_t> m_nowChanged;
     std::vector<uint8_t> m_fade;      // per tile: generations its display bytes still change by themselves
     std::vector<uint64_t> m_tileVersion;
@@ -139,14 +137,15 @@ private:
     uint64_t m_hashSum = 0;
     uint64_t m_visibleSum = 0;
 
+    // A change, in one word: the cell (y * width + x, under 2^24: MaxCells) and, above it, the byte it had before.
     int m_editDepth = 0;
-    std::vector<uint32_t> m_edit;                 // cells flipped by the open edit (y * width + x)
+    std::vector<uint32_t> m_edit;                 // the open edit's, in order
     std::deque<std::vector<uint32_t>> m_undo;
     std::deque<std::vector<uint32_t>> m_redo;
     size_t m_historyCells = 0;
 
     uint8_t m_next18[18];             // next state from (alive * 9 + live neighbours)
-    uint8_t m_decay[256];             // a dead cell's display byte, one generation later
+    uint8_t m_decay[256];             // a dead cell's byte, one generation later
 };
 
 } // namespace rinne

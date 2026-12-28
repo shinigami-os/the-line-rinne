@@ -23,6 +23,7 @@ struct Snapshot {
     int width = 0;
     int height = 0;
     int tilesX = 0;
+    Rule rule;               // with more than 2 states, the bytes under World::Born are cells dying, not a trail
     std::vector<uint8_t> display;
     std::vector<uint64_t> tileVersion;
     int population = 0;
@@ -30,6 +31,13 @@ struct Snapshot {
     int visiblePeriod = 0;   // what the screens show of it repeats with this one
     double stepMs = 0;       // how long the last step took
 };
+
+// Cell i of a snapshot as a Pattern's: 0 empty, 1 alive, 2 .. dying.
+inline uint8_t patternCell(const Snapshot &s, size_t i)
+{
+    const uint8_t byte = s.display[i];
+    return byte >= World::Born ? 1 : s.rule.states > 2 && byte ? uint8_t(byte + 1) : uint8_t(0);
+}
 
 // Where a world lies on the screens: its top-left in the compositor's logical px, and its cell size (0: not known).
 struct Place {
@@ -94,5 +102,9 @@ bool worldFromRle(World &world, const std::string &text, const Place &place = {}
 // Add life: one of `patterns`, turned and flipped at random, stamped into the emptiest of a few random boxes in `areas`
 // (world cells), with 4 empty cells around it if it can. False when no area can hold it.
 bool addLife(World &world, const std::vector<Pattern> &patterns, const std::vector<QRect> &areas, uint64_t seed);
+
+// What Add life drops into a world of this rule: the methuselahs, which are Life's, or with dying states a small random
+// soup.
+std::vector<Pattern> lifeFor(const Rule &rule, uint64_t seed);
 
 } // namespace rinne

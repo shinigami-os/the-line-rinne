@@ -61,7 +61,7 @@ public:
     Q_INVOKABLE QSize size(const QString &pattern) const;
     Q_INVOKABLE void reload();
 
-    // A rule in one spelling ("b3/s23", "23/3" -> "B3/S23"); "" when it is not a life-like rule.
+    // A rule in one spelling ("b3/s23", "23/3" -> "B3/S23"); "" when it is not one a world can have.
     static QString normalRule(const QString &rule);
 
 signals:

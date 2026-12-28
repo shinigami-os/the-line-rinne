@@ -169,6 +169,42 @@ private slots:
         QCOMPARE(small.population(), 0);
     }
 
+    void worldTextKeepsDyingCells()
+    {
+        Rule brain;
+        QVERIFY(Rule::parse("B2/S/3", brain));
+        World a(40, 30);
+        a.setRule(brain);
+        a.soup(0.3, 3);
+        for (int i = 0; i < 5; ++i)
+            a.step();
+        World b(40, 30);
+        b.setRule(brain);
+        QVERIFY(worldFromRle(b, worldToRle(a)));
+        QCOMPARE(b.toPattern().cells, a.toPattern().cells);
+        QCOMPARE(b.hash(), a.hash());
+        a.step();
+        b.step();
+        QCOMPARE(b.toPattern().cells, a.toPattern().cells);
+        // read back under Life: the live cells
+        World c(40, 30);
+        QVERIFY(worldFromRle(c, worldToRle(a)));
+        QCOMPARE(c.population(), a.population());
+    }
+
+    // A methuselah means nothing under a rule with dying states: a little soup lands there instead.
+    void lifeForTheRule()
+    {
+        Rule brain;
+        QVERIFY(Rule::parse("B2/S/3", brain));
+        QCOMPARE(lifeFor(Rule::conway(), 1).size(), methuselahs().size());
+        const std::vector<Pattern> patch = lifeFor(brain, 1);
+        QCOMPARE(patch.size(), size_t(1));
+        QCOMPARE(patch[0].width, 12);
+        QVERIFY(patch[0].population() > 20 && patch[0].population() < 80);
+        QVERIFY(!lifeFor(brain, 2)[0].sameCells(patch[0]));
+    }
+
     void worldTextKeepsCellsAndGeneration()
     {
         World w(30, 20);

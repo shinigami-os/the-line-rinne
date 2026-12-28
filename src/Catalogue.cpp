@@ -98,8 +98,7 @@ std::tuple<double, QString, double, double> sortKey(const QString &family, const
     return {0, QString(), 0, 0};
 }
 
-// The rule a file's pattern goes with: the one it states, B3/S23 when it states none; one that is not a life-like rule
-// matches no world.
+// The rule a file's pattern goes with: the one it states, B3/S23 when it states none; one no world can have matches none.
 QString fileRule(const std::string &rule)
 {
     if (rule.empty())
@@ -193,16 +192,8 @@ void Catalogue::setRule(const QString &rule)
 
 QString Catalogue::normalRule(const QString &rule)
 {
-    const QString text = rule.trimmed();
     Rule r;
-    if (Rule::parse(text.toStdString(), r))
-        return QString::fromStdString(r.text());
-    // the older spelling, survival first: "23/3"
-    static const QRegularExpression old(QStringLiteral("^([0-8]*)/([0-8]*)$"));
-    const QRegularExpressionMatch m = old.match(text);
-    if (m.hasMatch() && Rule::parse("B" + m.captured(2).toStdString() + "/S" + m.captured(1).toStdString(), r))
-        return QString::fromStdString(r.text());
-    return {};
+    return Rule::parse(rule.trimmed().toStdString(), r) ? QString::fromStdString(r.text()) : QString();
 }
 
 QVariantMap Catalogue::pattern(const QString &idOrName) const

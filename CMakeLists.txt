@@ -13,6 +13,7 @@ endif()
 
 # The engine: plain C++, no Qt in the hot loop. The runner, the QML module, the tests and the bench build on it.
 add_library(rinne_engine STATIC
+    src/Rule.h src/Rule.cpp
     src/World.h src/World.cpp
     src/Pattern.h src/Pattern.cpp
     src/Font.h src/Font.cpp

@@ -1,5 +1,5 @@
-// The world: rules, the classic patterns, the torus, tiles against no tiles, display bytes, edits and undo, hashes,
-// and the settle detector.
+// The world: rules, the classic patterns, the torus, tiles against no tiles, dying states against a plain
+// implementation of them, display bytes, edits and undo, hashes, and the settle detector.
 #include "Pattern.h"
 #include "Settle.h"
 #include "World.h"
@@ -8,6 +8,7 @@
 #include <cstring>
 #include <set>
 #include <utility>
+#include <vector>
 
 using namespace rinne;
 
@@ -38,6 +39,39 @@ Cells live(const World &w)
     return c;
 }
 
+Rule rule(const char *text)
+{
+    Rule r;
+    if (!Rule::parse(text, r))
+        qFatal("bad rule in a test: %s", text);
+    return r;
+}
+
+// One generation of a torus of states (0 empty, 1 alive, 2 .. dying), written from the rules' definition alone.
+std::vector<uint8_t> plainStep(const std::vector<uint8_t> &cells, int width, int height, const Rule &r)
+{
+    std::vector<uint8_t> out(cells.size());
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            int n = 0;
+            for (int dy = -1; dy <= 1; ++dy)
+                for (int dx = -1; dx <= 1; ++dx)
+                    if (dx || dy)
+                        n += cells[size_t((y + dy + height) % height) * width + (x + dx + width) % width] == 1;
+            const int s = cells[size_t(y) * width + x];
+            int next = 0;
+            if (s == 0)
+                next = (r.birth >> n) & 1;
+            else if (s == 1 && ((r.survive >> n) & 1))
+                next = 1;
+            else
+                next = (s + 1) % r.states;
+            out[size_t(y) * width + x] = uint8_t(next);
+        }
+    }
+    return out;
+}
+
 Cells shifted(const Cells &c, int dx, int dy, int width, int height)
 {
     Cells out;
@@ -62,6 +96,20 @@ private slots:
         QVERIFY(Rule::parse("B3S23", r));
         QVERIFY(Rule::parse("B2/S", r));
         QCOMPARE(r.text(), std::string("B2/S"));
+        QVERIFY(Rule::parse("23/3", r));
+        QVERIFY(r == Rule::conway());
+        for (const char *text : {"B2/S345/4", "b2/s345/c4", "B2/S345/G4", "B2S345C4", "345/2/4"}) {
+            QVERIFY2(Rule::parse(text, r), text);
+            QCOMPARE(r.text(), std::string("B2/S345/4"));
+            QCOMPARE(r.states, 4);
+        }
+        QVERIFY(Rule::parse("/2/3", r));
+        QCOMPARE(r.text(), std::string("B2/S/3"));
+        QVERIFY(Rule::parse("B3/S23/2", r));
+        QVERIFY(r == Rule::conway());
+        for (const char *text : {"B2/S/1", "B2/S/129", "B2/S/99999999999", "B2/S/", "B2/S/C", "B2/S/x", "/2/3/4", "2", "345/2C4x"})
+            QVERIFY2(!Rule::parse(text, r), text);
+        QVERIFY(r == Rule::conway());   // left alone
         QVERIFY(!Rule::parse("S23/B3", r));
         QVERIFY(!Rule::parse("B9/S23", r));
         QVERIFY(!Rule::parse("B3/S23x", r));
@@ -144,6 +192,108 @@ private slots:
                 QVERIFY(std::memcmp(a.display(), b.display(), 100 * 70) == 0);
             }
         }
+    }
+
+    // Every rule against the plain implementation, tiles on (parts of the torus empty, and tiles cut by its edges), with
+    // edits on the way.
+    void dyingStatesAsDefined()
+    {
+        for (const char *text : {"B2/S/3", "B2/S345/4", "B34678/S234/24", "B378/S124567/4", "B2/S/128", "B3/S23", "B3/S23/8"}) {
+            const Rule r = rule(text);
+            const int W = 100, H = 70;
+            World w(W, H);
+            w.setRule(r);
+            w.setTrail(3);
+            w.soup(0.4, 7, 3, 4, 40, 30);
+            std::vector<uint8_t> plain = w.toPattern().cells;
+            for (int g = 1; g <= 200; ++g) {
+                w.step();
+                plain = plainStep(plain, W, H, r);
+                QVERIFY2(w.toPattern().cells == plain, qPrintable(QString("%1, generation %2").arg(text).arg(g)));
+                if (g % 60 == 0) {
+                    w.stroke(5, 5 + g / 10, 90, 60, g % 120 == 0);
+                    plain = w.toPattern().cells;
+                }
+            }
+        }
+    }
+
+    // Two cells side by side, two dying ones behind: Brian's Brain's smallest ship, one cell a generation.
+    void briansBrainShip()
+    {
+        World w(20, 20);
+        w.setRule(rule("B2/S/3"));
+        w.stamp(rle("x = 2, y = 2, rule = /2/3\n2B$2A!"), 5, 5);
+        const std::vector<uint8_t> start = w.toPattern().cells;
+        for (int i = 0; i < 20; ++i)
+            w.step();
+        QCOMPARE(w.toPattern().cells, start);   // 20 cells down a 20 cell torus: home again
+        QCOMPARE(live(w), (Cells {{5, 6}, {6, 6}}));
+    }
+
+    void dyingCellsAreState()
+    {
+        const Rule star = rule("B2/S345/4");
+        World a(64, 64), b(64, 64);
+        for (World *w : {&a, &b})
+            w->setRule(star);
+        a.stamp(rle("x = 2, y = 1, rule = 345/2/4\nAB!"), 10, 10);
+        b.stamp(rle("x = 2, y = 1, rule = 345/2/4\nAC!"), 10, 10);
+        QCOMPARE(live(a), live(b));
+        QVERIFY(a.hash() != b.hash());
+        QVERIFY(a.visibleHash() != b.visibleHash());
+        // an erased cell is empty at once, a drawn one alive; undo brings the dying one back
+        const std::vector<uint8_t> before = a.toPattern().cells;
+        a.stroke(9, 10, 12, 10, false);
+        QCOMPARE(a.toPattern().cells, std::vector<uint8_t>(64 * 64, 0));
+        QVERIFY(a.undo());
+        QCOMPARE(a.toPattern().cells, before);
+        a.set(11, 10, true);
+        QVERIFY(a.alive(11, 10));
+        QVERIFY(a.undo());
+        QCOMPARE(a.toPattern().cells, before);
+        QVERIFY(a.redo());
+        QVERIFY(a.alive(11, 10));
+        // the bytes a view draws: 1, 2, then empty; nothing repeats before
+        World lone(12, 12);
+        lone.setRule(star);
+        lone.set(2, 2, true);
+        for (int expected : {1, 2, 0}) {
+            lone.step();
+            QCOMPARE(int(lone.display()[2 * 12 + 2]), expected);
+        }
+        // a rule with fewer stages: what it does not have is empty; and a trail is no state
+        World slow(12, 12);
+        slow.setRule(rule("B/S/20"));
+        slow.set(2, 2, true);
+        for (int i = 0; i < 9; ++i)
+            slow.step();
+        QCOMPARE(int(slow.toPattern().cells[2 * 12 + 2]), 10);
+        slow.setRule(star);
+        QCOMPARE(int(slow.toPattern().cells[2 * 12 + 2]), 0);
+        slow.setRule(Rule::conway());
+        slow.setTrail(5);
+        slow.set(2, 2, true);
+        slow.step();
+        QCOMPARE(int(slow.display()[2 * 12 + 2]), 1);
+        QCOMPARE(int(slow.toPattern().cells[2 * 12 + 2]), 0);
+    }
+
+    // A still world of a rule with dying states repeats, an oscillator too, and a cell dying alone does not.
+    void settlesWithDyingStates()
+    {
+        World w(64, 64);
+        w.setRule(rule("B/S/20"));
+        w.set(20, 20, true);
+        Settle s;
+        int found = 0, at = 0;
+        for (int g = 1; g < 60 && found == 0; ++g) {
+            w.step();
+            found = s.feed(w.generation(), w.hash());
+            at = g;
+        }
+        QCOMPARE(found, 1);
+        QVERIFY(at > 19);   // not before its last stage is over
     }
 
     void displayBytes()
@@ -345,6 +495,18 @@ private slots:
         QCOMPARE(live(b), (Cells {{6, 4}}));   // (0, 0) lands at y = -1, (9, 9) at (11, 8): both outside
         QCOMPARE(b.generation(), uint64_t(77));
         QVERIFY(!b.canUndo());
+        // dying cells come along when the rule has their stage
+        World c(10, 10), d(10, 10), e(10, 10);
+        c.setRule(rule("B2/S/8"));
+        c.stamp(rle("x = 3, y = 1, rule = /2/8\nBAG!"), 0, 0);
+        d.setRule(rule("B2/S/4"));
+        d.copyFrom(c, 1, 0);
+        QCOMPARE(d.toPattern().cells[1], uint8_t(2));
+        QCOMPARE(d.toPattern().cells[2], uint8_t(1));
+        QCOMPARE(d.toPattern().cells[3], uint8_t(0));
+        e.copyFrom(c, 1, 0);
+        QCOMPARE(live(e), (Cells {{2, 0}}));
+        QCOMPARE(int(e.display()[1]), 0);
     }
 };
 

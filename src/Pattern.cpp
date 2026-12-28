@@ -1,5 +1,7 @@
 #include "Pattern.h"
 
+#include "Rule.h"
+
 #include <algorithm>
 #include <cctype>
 
@@ -210,9 +212,18 @@ bool readRle(const std::string &text, Pattern &out)
         return false;
     p.cells.assign(size_t(p.width) * p.height, 0);
 
+    Rule rule;
+    const int states = Rule::parse(p.rule, rule) ? rule.states : 2;
     int64_t x = 0, y = 0, run = 0;
     bool haveRun = false;
+    int prefix = 0;   // p .. y before a letter: 24 states more each
     for (const char c : body) {
+        if (prefix && (c < 'A' || c > 'X'))
+            return false;
+        if (c >= 'p' && c <= 'y') {
+            prefix = 24 * (c - 'p' + 1);
+            continue;
+        }
         if (c >= '0' && c <= '9') {
             run = run * 10 + (c - '0');
             if (run > MaxCells)
@@ -231,10 +242,12 @@ bool readRle(const std::string &text, Pattern &out)
             x += n;
             if (x > p.width)
                 return false;
-        } else if (c == 'o' || c == 'A') {
-            if (y >= p.height || x + n > p.width)
+        } else if (c == 'o' || (c >= 'A' && c <= 'X')) {
+            const int state = c == 'o' ? 1 : prefix + c - 'A' + 1;
+            prefix = 0;
+            if (y >= p.height || x + n > p.width || state >= states)
                 return false;
-            std::fill_n(p.cells.begin() + size_t(y * p.width + x), size_t(n), uint8_t(1));
+            std::fill_n(p.cells.begin() + size_t(y * p.width + x), size_t(n), uint8_t(state));
             x += n;
         } else if (c == '$') {
             y += n;
@@ -245,6 +258,8 @@ bool readRle(const std::string &text, Pattern &out)
             return false;
         }
     }
+    if (prefix)
+        return false;
     out = std::move(p);
     return true;
 }
@@ -312,9 +327,19 @@ std::string writeRle(const Pattern &p)
     out += "x = " + std::to_string(p.width) + ", y = " + std::to_string(p.height) + ", rule = "
         + (p.rule.empty() ? std::string("B3/S23") : p.rule) + "\n";
 
+    // with dying cells the letters are those of the rules with states: . A B C ... X pA ...
+    const bool letters = std::any_of(p.cells.begin(), p.cells.end(), [](uint8_t s) { return s > 1; });
+    auto tag = [&](int state) {
+        if (!letters)
+            return std::string(1, state ? 'o' : 'b');
+        if (state == 0)
+            return std::string(1, '.');
+        const std::string letter(1, char('A' + (state - 1) % 24));
+        return state > 24 ? char('p' + (state - 25) / 24) + letter : letter;
+    };
     std::string line;
-    auto put = [&](int count, char tag) {
-        const std::string token = (count > 1 ? std::to_string(count) : std::string()) + tag;
+    auto put = [&](int count, const std::string &what) {
+        const std::string token = (count > 1 ? std::to_string(count) : std::string()) + what;
         if (line.size() + token.size() > 70) {
             out += line + "\n";
             line.clear();
@@ -332,21 +357,21 @@ std::string writeRle(const Pattern &p)
         if (last < 0)
             continue;
         if (rowsToGo > 0) {
-            put(rowsToGo, '$');
+            put(rowsToGo, "$");
             rowsToGo = 0;
         }
         int x = 0;
         while (x <= last) {
-            const bool on = p.at(x, y);
+            const uint8_t state = p.at(x, y);
             int n = 0;
-            while (x <= last && p.at(x, y) == on) {
+            while (x <= last && p.at(x, y) == state) {
                 ++n;
                 ++x;
             }
-            put(n, on ? 'o' : 'b');
+            put(n, tag(state));
         }
     }
-    put(1, '!');
+    put(1, "!");
     out += line + "\n";
     return out;
 }

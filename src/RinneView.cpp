@@ -86,6 +86,7 @@ void RinneView::componentComplete()
             refresh();
     });
     connect(m_rinne, &Rinne::trailChanged, this, &QQuickItem::update);
+    connect(m_rinne, &Rinne::ruleChanged, this, &QQuickItem::update);
     place();
 }
 
@@ -169,7 +170,7 @@ QSGNode *RinneView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     const double sx = width() / m_place.screen.width(), sy = height() / m_place.screen.height();
     const double gap = std::max(m_gap, m_grid ? 1 : 0) / (window() ? window()->effectiveDevicePixelRatio() : 1.0);
     CellUniforms &u = node->cellMaterial()->uniforms;
-    u.trail = float(m_rinne->trail());
+    u.trail = float(m_rinne->fade());
     u.cell[0] = float(m_rinne->cell() * sx);
     u.cell[1] = float(m_rinne->cell() * sy);
     u.gap[0] = float(gap * sx);

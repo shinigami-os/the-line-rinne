@@ -255,10 +255,11 @@ QString Rinne::copy(const QString &screen, int x, int y, int width, int height) 
         const int wy = ((where.view.cellY + y + py) % s->height + s->height) % s->height;
         for (int px = 0; px < p.width; ++px) {
             const int wx = ((where.view.cellX + x + px) % s->width + s->width) % s->width;
-            p.cells[size_t(py) * p.width + px] = s->display[size_t(wy) * s->width + wx] >= World::Born;
+            p.cells[size_t(py) * p.width + px] = patternCell(*s, size_t(wy) * s->width + wx);
         }
     }
     p = p.trimmed();
+    p.rule = s->rule.text();
     return p.width == 0 ? QString() : QString::fromStdString(writeRle(p));
 }
 
@@ -295,7 +296,7 @@ void Rinne::addLife(int group)
     }
     const uint64_t seed = QRandomGenerator::global()->generate64();
     m_runners[size_t(group)]->post([areas = drawing.empty() ? all : drawing, seed](World &w) {
-        rinne::addLife(w, methuselahs(), areas, seed);
+        rinne::addLife(w, lifeFor(w.rule(), seed), areas, seed);
     });
 }
 
@@ -485,7 +486,7 @@ void Rinne::replan()
                 m_toFill[i] = m_filledOnce ? FillNew : FillStart;
                 continue;
             }
-            // the old worlds' live cells, moved to where they were on the screens
+            // the old worlds' cells, moved to where they were on the screens
             Pattern cells;
             cells.width = g.width;
             cells.height = g.height;
@@ -501,14 +502,16 @@ void Rinne::replan()
                         continue;
                     for (int x = 0; x < s.width; ++x) {
                         const int nx = x + dx;
-                        if (nx >= 0 && nx < g.width && s.display[size_t(y) * s.width + x] >= World::Born)
-                            cells.cells[size_t(ny) * g.width + nx] = 1;
+                        const uint8_t cell = patternCell(s, size_t(y) * s.width + x);
+                        if (nx >= 0 && nx < g.width && cell)
+                            cells.cells[size_t(ny) * g.width + nx] = cell;
                     }
                 }
                 generation = std::max(generation, s.generation);
             }
             r->post([cells = std::move(cells), generation](World &w) {
                 World read(cells.width, cells.height);
+                read.setRule(w.rule());
                 read.stamp(cells, 0, 0);
                 read.setGeneration(generation);
                 w.copyFrom(read, 0, 0);

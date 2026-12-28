@@ -57,6 +57,32 @@ private slots:
         QVERIFY(!readRle("y = 3\no!", p));
     }
 
+    // The letters of the rules with states, as Golly writes them.
+    void dyingCells()
+    {
+        Pattern p;
+        QVERIFY(readRle("x = 4, y = 2, rule = 23/3/60\n.AB2C$pApXqAo!", p) == false);   // a run past the width
+        QVERIFY(readRle("x = 5, y = 2, rule = 23/3/60\n.AB2C$pApXqAbo!", p));
+        QCOMPARE(p.cells, (std::vector<uint8_t> {0, 1, 2, 3, 3, 25, 48, 49, 0, 1}));
+        QCOMPARE(p.population(), 2);
+        Pattern back;
+        QVERIFY(readRle(writeRle(p), back));
+        QVERIFY(back.sameCells(p));
+        QCOMPARE(back.rule, p.rule);
+        QVERIFY(p.transformed(1).at(1, 0) == 0 && p.transformed(1).at(0, 0) == 25);
+        QVERIFY(readRle("x = 5, y = 3, rule = /2/3\n$2.2B!", p));
+        QVERIFY(p.trimmed().width == 2 && p.trimmed().height == 1);   // dying cells are part of it
+        // without a dying cell the usual letters, whatever the rule
+        QVERIFY(readRle("x = 3, y = 1, rule = /2/3\nA.A!", p));
+        QVERIFY(writeRle(p).find("obo!") != std::string::npos);
+        // a state the rule does not have, a rule that is not one of these, a prefix with no letter
+        QVERIFY(!readRle("x = 2, y = 1, rule = /2/3\nAC!", p));
+        QVERIFY(!readRle("x = 2, y = 1\nAB!", p));
+        QVERIFY(!readRle("x = 2, y = 1, rule = WireWorld\nAB!", p));
+        QVERIFY(!readRle("x = 2, y = 1, rule = 23/3/60\nApo!", p));
+        QVERIFY(!readRle("x = 2, y = 1, rule = 23/3/60\nAp", p));
+    }
+
     void writesWhatItReads()
     {
         Pattern r;

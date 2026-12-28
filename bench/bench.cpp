@@ -3,6 +3,7 @@
 //   soup      a fresh 30 % random soup, its densest and busiest generations
 //   aged      the same soup 3000 generations later, what a wallpaper mostly shows
 //   settled   blocks on a 4-cell pitch over the whole world: nothing ever changes
+//   brain     a soup under Brian's Brain, a rule with dying states, which never settles
 // Median and 95th percentile of 500 generations, each timed alone.
 //   rinne-bench lines   what a 1-cell line of each length from 2 to 80 becomes (for "The real line" of the Kira patterns)
 #include "Settle.h"
@@ -85,7 +86,7 @@ int main(int argc, char **argv)
     std::printf("%-10s %-8s %-6s %10s %10s %12s %10s\n", "world", "case", "tiles", "median ms", "p95 ms", "ns per cell", "alive");
     for (const auto &size : sizes) {
         for (const bool tiles : {true, false}) {
-            for (const char *name : {"soup", "aged", "settled"}) {
+            for (const char *name : {"soup", "aged", "settled", "brain"}) {
                 World w(size[0], size[1]);
                 w.setTiles(tiles);
                 w.setTrail(4);
@@ -94,6 +95,9 @@ int main(int argc, char **argv)
                     blocks(w);
                     w.step();
                 } else {
+                    Rule brain;
+                    if (which == "brain" && Rule::parse("B2/S/3", brain))
+                        w.setRule(brain);
                     w.soup(0.3, 1);
                     for (int i = 0; i < (which == "aged" ? 3000 : 20); ++i)
                         w.step();

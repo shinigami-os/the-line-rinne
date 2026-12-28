@@ -33,6 +33,7 @@ bool worldFromRle(World &world, const std::string &text, const Place &place)
     if (!readPattern(text, p) || p.width == 0 || p.height == 0)
         return false;
     World read(p.width, p.height);
+    read.setRule(world.rule());
     read.stamp(p, 0, 0);
     int dx = 0, dy = 0;
     for (const std::string &c : p.comments) {
@@ -81,6 +82,15 @@ bool addLife(World &world, const std::vector<Pattern> &patterns, const std::vect
     world.stamp(p, best.left() + (best.width() - p.width) / 2, best.top() + (best.height() - p.height) / 2,
         World::Stamp::Add);
     return true;
+}
+
+std::vector<Pattern> lifeFor(const Rule &rule, uint64_t seed)
+{
+    if (rule.states == 2)
+        return methuselahs();
+    World patch(12, 12);
+    patch.soup(0.35, seed);
+    return {patch.toPattern()};
 }
 
 QRect changedCells(const Snapshot &snapshot, const QRect &area, uint64_t since)
@@ -199,6 +209,7 @@ void Runner::publish()
     s->width = m_world.width();
     s->height = m_world.height();
     s->tilesX = m_world.tilesX();
+    s->rule = m_world.rule();
     s->display.assign(m_world.display(), m_world.display() + size_t(s->width) * s->height);
     s->tileVersion = m_world.tileVersions();
     s->population = m_world.population();

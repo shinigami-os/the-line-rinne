@@ -236,13 +236,22 @@ void Rinne::stroke(const QString &screen, int x0, int y0, int x1, int y1, bool o
 
 bool Rinne::stamp(const QString &pattern, const QString &screen, int x, int y, int symmetry, bool overwrite)
 {
+    return stampAs(overwrite ? World::Stamp::Overwrite : World::Stamp::Add, pattern, screen, x, y, symmetry);
+}
+
+bool Rinne::drop(const QString &pattern, const QString &screen, int x, int y, int symmetry)
+{
+    return stampAs(World::Stamp::Drop, pattern, screen, x, y, symmetry);
+}
+
+bool Rinne::stampAs(World::Stamp mode, const QString &pattern, const QString &screen, int x, int y, int symmetry)
+{
     const Placement where = placement(screen);
     Pattern p;
     if (where.group < 0 || !readPattern(pattern.toStdString(), p))
         return false;
     p = p.transformed(std::clamp(symmetry, 0, 7));
     const int wx = where.view.cellX + x, wy = where.view.cellY + y;
-    const World::Stamp mode = overwrite ? World::Stamp::Overwrite : World::Stamp::Add;
     m_runners[size_t(where.group)]->post([p, wx, wy, mode](World &w) { w.stamp(p, wx, wy, mode); });
     return true;
 }
@@ -337,6 +346,22 @@ void Rinne::addLife(int group)
     m_runners[size_t(group)]->post([areas = drawing.empty() ? all : drawing, seed](World &w) {
         rinne::addLife(w, lifeFor(w.rule(), seed), areas, seed);
     });
+}
+
+void Rinne::hear(const QList<qreal> &bars)
+{
+    if (!m_beatClock.isValid())
+        m_beatClock.start();
+    if (!m_beat.hear(bars.constData(), int(bars.size()), m_beatClock.elapsed()) || m_drawing.isEmpty())
+        return;
+    QRandomGenerator *random = QRandomGenerator::global();
+    const Placement where = placement(m_drawing.values().at(random->bounded(int(m_drawing.size()))));
+    if (!running(where.group))
+        return;
+    const Pattern p = flower(random->generate64());
+    const int x = where.view.cellX + random->bounded(std::max(1, where.view.cols - p.width));
+    const int y = where.view.cellY + random->bounded(std::max(1, where.view.rows - p.height));
+    m_runners[size_t(where.group)]->post([p, x, y](World &w) { w.stamp(p, x, y, World::Stamp::Drop); });
 }
 
 void Rinne::setViewDrawing(const QObject *view, const QString &screen, bool on)

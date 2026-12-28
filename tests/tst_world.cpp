@@ -375,6 +375,36 @@ private slots:
         QVERIFY(!w.redo());
     }
 
+    // What nobody made by hand is not undone, even when it came in the middle of a stroke; the past has it.
+    void aDropStaysOutOfTheHistory()
+    {
+        World w(64, 64);
+        w.setPast(1000, 10);
+        w.stamp(rle(Glider), 40, 40, World::Stamp::Drop);
+        QCOMPARE(w.population(), 5);
+        QVERIFY(!w.undo());
+        w.beginEdit();
+        w.stroke(2, 2, 6, 2, true);
+        w.stamp(rle(Glider), 20, 20, World::Stamp::Drop);
+        w.stroke(6, 2, 6, 6, true);
+        w.endEdit();
+        QCOMPARE(w.population(), 19);
+        QVERIFY(w.undo());
+        QCOMPARE(w.population(), 10);
+        w.stamp(rle(Glider), 50, 10, World::Stamp::Drop);
+        QVERIFY(w.redo());   // it does not end what was undone
+        QCOMPARE(w.population(), 24);
+        w.step();
+        w.stamp(rle(Glider), 4, 50, World::Stamp::Drop);
+        w.step();
+        const uint64_t after = w.hash();
+        QVERIFY(w.back() && w.back() && !w.back());
+        QCOMPARE(w.population(), 24);
+        w.step();
+        w.step();
+        QCOMPARE(w.hash(), after);
+    }
+
     void undoKeepsTheLastSteps()
     {
         World w(100, 10);

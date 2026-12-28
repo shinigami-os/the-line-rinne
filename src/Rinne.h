@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Beat.h"
 #include "Layout.h"
 #include "Runner.h"
 
@@ -112,6 +113,8 @@ public:
     // rectangle, dead cells too; otherwise only its live cells are added.
     Q_INVOKABLE bool stamp(const QString &pattern, const QString &screen, int x, int y, int symmetry = 0,
         bool overwrite = false);
+    // The same, its live cells added, for what nobody made by hand (a toast's spaceship): undo leaves it there.
+    Q_INVOKABLE bool drop(const QString &pattern, const QString &screen, int x, int y, int symmetry = 0);
     Q_INVOKABLE void undo(const QString &screen);
     Q_INVOKABLE void redo(const QString &screen);
     // That world alone, one generation on; or back over the last ones, as they were, edits included (World::back): then
@@ -125,6 +128,8 @@ public:
     Q_INVOKABLE void clearWorld(const QString &screen);
     // A methuselah (or a little soup: lifeFor) where a world shows the least life: what a settled world gets.
     Q_INVOKABLE void addLife(int group);
+    // The music visualiser's bars as they come (Beat): each bass hit drops a small soup somewhere on a screen that draws.
+    Q_INVOKABLE void hear(const QList<qreal> &bars);
 
     // What the dashboard shows, one map per world: screens, generation, population, generationsPerSecond (measured since
     // the previous call), stepMs (the last step), running, framesPerSecond { screen: frames its views drew a second }.
@@ -163,6 +168,7 @@ private:
     void updateRunning();
     void settle(int group);
     void forEach(const std::function<void(World &)> &edit);
+    bool stampAs(World::Stamp mode, const QString &pattern, const QString &screen, int x, int y, int symmetry);
     std::function<void(World &)> keepPast() const;
     QString fileOf(int group) const;
     Place placeOf(int group) const;
@@ -195,6 +201,8 @@ private:
     QHash<QString, int> m_frames;              // frames drawn per screen since the last figures()
     std::vector<uint64_t> m_figureGenerations; // each group's generation at the last figures()
     QElapsedTimer m_figureClock;
+    Beat m_beat;
+    QElapsedTimer m_beatClock;
     QTimer m_saveTimer;
     QThread m_thread;
 };

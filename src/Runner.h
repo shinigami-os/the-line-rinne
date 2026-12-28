@@ -108,4 +108,8 @@ bool addLife(World &world, const std::vector<Pattern> &patterns, const std::vect
 // soup.
 std::vector<Pattern> lifeFor(const Rule &rule, uint64_t seed);
 
+// What a beat drops into a world: a small random soup, the same on every side. It opens like a flower and is mostly over
+// in 30 generations (a plain one churns for 200, and leaves four times as much behind).
+Pattern flower(uint64_t seed);
+
 } // namespace rinne

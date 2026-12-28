@@ -138,13 +138,13 @@ void World::write(uint32_t cell, uint8_t byte)
     touch(tileOf(x, y));
 }
 
-void World::put(int x, int y, uint8_t byte)
+void World::put(int x, int y, uint8_t byte, bool kept)
 {
     const uint32_t cell = uint32_t(y) * uint32_t(m_w) + uint32_t(x);
     const uint8_t before = m_display[cell];
     if (state(before) == byte)
         return;
-    if (m_editDepth > 0)
+    if (kept && m_editDepth > 0)
         m_edit.push_back(change(cell, before));
     show(cell, byte);
 }
@@ -208,7 +208,7 @@ void World::stamp(const Pattern &p, int x, int y, Stamp mode)
             const int s = p.at(px, py);   // 0 empty, 1 alive, 2 .. dying
             const uint8_t byte = s == 1 ? Alive : s > 1 && s < m_rule.states ? uint8_t(s - 1) : uint8_t(0);
             if (byte || mode == Stamp::Overwrite)
-                put(wrapX(x + px), wrapY(y + py), byte);
+                put(wrapX(x + px), wrapY(y + py), byte, mode != Stamp::Drop);
         }
     }
     endEdit();

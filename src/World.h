@@ -63,8 +63,9 @@ public:
     void set(int x, int y, bool on);
     void stroke(int x0, int y0, int x1, int y1, bool on);   // every cell on the segment, no gap even when it is long
     // The pattern's top-left at (x, y). Overwrite clears the rest of its rectangle; Add only adds its cells that are not
-    // empty. Its dying cells are empty ones where the rule has no such stage.
-    enum class Stamp { Overwrite, Add };
+    // empty; Drop does as Add but stays out of the history: undo goes over what somebody made. Its dying cells are empty
+    // ones where the rule has no such stage.
+    enum class Stamp { Overwrite, Add, Drop };
     void stamp(const Pattern &p, int x, int y, Stamp mode = Stamp::Overwrite);
     void clear();
     void soup(double density, uint64_t seed);
@@ -106,7 +107,8 @@ private:
     uint8_t state(uint8_t byte) const { return byte >= Born ? Alive : stages() ? byte : uint8_t(0); }
     void retune();   // the rule or the trail changed
     void fillHalo();
-    void put(int x, int y, uint8_t byte);   // x and y inside, a state; records the change in the open edit
+    // x and y inside, a state; the open edit has the change, when it is `kept`
+    void put(int x, int y, uint8_t byte, bool kept = true);
     void show(uint32_t cell, uint8_t byte);    // an edited cell: the past has it too
     void write(uint32_t cell, uint8_t byte);
     void touch(int t);

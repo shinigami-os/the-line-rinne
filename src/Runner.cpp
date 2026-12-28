@@ -80,7 +80,7 @@ bool addLife(World &world, const std::vector<Pattern> &patterns, const std::vect
         }
     }
     world.stamp(p, best.left() + (best.width() - p.width) / 2, best.top() + (best.height() - p.height) / 2,
-        World::Stamp::Add);
+        World::Stamp::Drop);
     return true;
 }
 
@@ -91,6 +91,23 @@ std::vector<Pattern> lifeFor(const Rule &rule, uint64_t seed)
     World patch(12, 12);
     patch.soup(0.35, seed);
     return {patch.toPattern()};
+}
+
+Pattern flower(uint64_t seed)
+{
+    std::mt19937_64 random(seed);
+    const int n = 7 + int(random() % 6);
+    Pattern p;
+    p.width = p.height = n;
+    p.cells.assign(size_t(n) * n, 0);
+    for (int y = 0; y < (n + 1) / 2; ++y)
+        for (int x = y; x < (n + 1) / 2; ++x)
+            if (random() % 10 < 4)
+                for (const auto &[a, b] : {std::pair(x, y), std::pair(y, x)})
+                    for (const int cx : {a, n - 1 - a})
+                        for (const int cy : {b, n - 1 - b})
+                            p.cells[size_t(cy) * n + cx] = 1;
+    return p;
 }
 
 QRect changedCells(const Snapshot &snapshot, const QRect &area, uint64_t since)

@@ -1,7 +1,7 @@
 // The singleton without a QML engine: screens to worlds and placements, a world kept while its group keeps its size,
 // play and edits reaching every world, a world running only while a view draws it, the cells kept across a layout
-// change, saving and restoring in place, the very first world, Add life, going back in time, the settings reaching new
-// worlds.
+// change, saving and restoring in place, the very first world, Add life, the drops of the music, going back in time, the
+// settings reaching new worlds.
 #include "Rinne.h"
 
 #include <QFile>
@@ -264,6 +264,37 @@ private slots:
     }
 
     // An empty world repeats at once (period 1): after the delay it gets life; with "keep" it stays empty.
+    // A bass hit drops something on a screen that draws, while its world runs; it is no edit to undo.
+    void aBassHitDropsLife()
+    {
+        Rinne r;
+        r.setProperty("start", "empty");
+        r.setScreens(Laptop);
+        QTest::qWait(20);
+        const QList<qreal> low(64, 0.1), high(64, 0.6);
+        QObject view;
+        r.setViewDrawing(&view, "DP-2", true);
+        r.hear(low);
+        r.hear(high);
+        QTest::qWait(300);
+        QCOMPARE(r.snapshot(0)->population, 0);   // it does not run
+        r.setSpeed(1);
+        r.setPlaying(true);
+        // (again until it shows: one flower in a few hundred is empty)
+        QTRY_VERIFY((r.hear(low), r.hear(high), r.snapshot(0)->population > 0));
+        QVERIFY(allIn(*r.snapshot(0), areaOf(r, "DP-2")));
+        const int dropped = r.snapshot(0)->population;
+        r.setPlaying(false);
+        r.undo("DP-2");
+        QVERIFY(r.drop("x = 2, y = 2\n2o$2o!", "eDP-1", 5, 5));
+        QTRY_VERIFY(r.aliveAt("eDP-1", 5, 5));
+        r.undo("eDP-1");
+        QTest::qWait(50);
+        QVERIFY(r.aliveAt("eDP-1", 5, 5));
+        QCOMPARE(r.snapshot(0)->population, dropped + 4);
+        r.hear({});   // the visualiser went off
+    }
+
     void aSettledWorldGetsLife()
     {
         Rinne r;

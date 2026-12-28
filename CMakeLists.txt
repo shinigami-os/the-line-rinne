@@ -21,6 +21,7 @@ add_library(rinne_engine STATIC
     src/Settle.h src/Settle.cpp
     src/Layout.h src/Layout.cpp
     src/Burn.h src/Burn.cpp
+    src/Beat.h src/Beat.cpp
 )
 target_include_directories(rinne_engine PUBLIC src)
 target_compile_options(rinne_engine PRIVATE -Wall -Wextra)
@@ -107,7 +108,7 @@ option(THELINERINNE_TESTS "Build the tests" OFF)
 if(THELINERINNE_TESTS)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach(name world patterns layout runner burn)
+    foreach(name world patterns layout runner burn beat)
         qt_add_executable(tst_${name} tests/tst_${name}.cpp)
         target_link_libraries(tst_${name} PRIVATE rinne_runner Qt6::Test)
         add_test(NAME ${name} COMMAND tst_${name})

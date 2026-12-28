@@ -1,4 +1,4 @@
 #N Acorn
-#C Seven cells that settle after 5206 generations.
+#C Seven cells that settle after 5206 generations. Found by Charles Corderman.
 x = 7, y = 3, rule = B3/S23
 bo5b$3bo3b$2o2b3o!

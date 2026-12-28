@@ -1,4 +1,4 @@
 #N Heavyweight spaceship
-#C c/2 orthogonally.
+#C The longest of the three: a longer one only flies with others beside it.
 x = 7, y = 5, rule = B3/S23
 3b2o2b$bo4bo$o6b$o5bo$6o!

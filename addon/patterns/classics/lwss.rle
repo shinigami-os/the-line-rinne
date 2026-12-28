@@ -1,4 +1,4 @@
 #N Lightweight spaceship
-#C c/2 orthogonally.
+#C The smallest spaceship that flies straight: two cells every four generations.
 x = 5, y = 4, rule = B3/S23
 bo2bo$o4b$o3bo$4o!

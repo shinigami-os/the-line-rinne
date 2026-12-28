@@ -1,4 +1,4 @@
 #N Glider
-#C The smallest spaceship: c/4 diagonally.
+#C The smallest spaceship: one cell diagonally every four generations.
 x = 3, y = 3, rule = B3/S23
 bo$2bo$3o!

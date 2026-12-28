@@ -1,4 +1,4 @@
 #N Pentadecathlon
-#C Period 15.
+#C What a line of ten cells becomes. Found by John Conway in 1970.
 x = 10, y = 3, rule = B3/S23
 2bo4bo2b$2ob4ob2o$2bo4bo!

@@ -1,4 +1,4 @@
 #N R-pentomino
-#C Five cells that settle after 1103 generations.
+#C Five cells that settle after 1103 generations: the first methuselah found.
 x = 3, y = 3, rule = B3/S23
 b2o$2ob$bo!

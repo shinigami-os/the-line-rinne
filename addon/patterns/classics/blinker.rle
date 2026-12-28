@@ -1,4 +1,4 @@
 #N Blinker
-#C The smallest oscillator, period 2.
+#C The smallest oscillator, and the most common.
 x = 3, y = 1, rule = B3/S23
 3o!

@@ -287,7 +287,7 @@ Item {
         onCanceled: letGo()
         onWheel: w => {
             const ctrl = (w.modifiers & Qt.ControlModifier) !== 0;
-            const fingers = w.pixelDelta.x !== 0 || w.pixelDelta.y !== 0;
+            const fingers = w.phase !== Qt.NoScrollPhase;   // (on Wayland a wheel's notch has a pixel delta too)
             if (fingers && !ctrl && !root.compassHere && !RinneEditor.armed) {
                 const c = RinneEditor.cameraOf(root.screenName);
                 moving = true;

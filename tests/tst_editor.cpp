@@ -43,12 +43,23 @@ private:
         }
     }
     void move(int x, int y) { QTest::mouseMove(m_view.get(), QPoint(x, y)); }
-    // The wheel turned by eighths of a degree (120: a notch away from the user), or two fingers moved by `pixels`.
-    void wheel(int angle, int x, int y, Qt::KeyboardModifiers modifiers = Qt::NoModifier, QPoint pixels = {})
+    void scroll(QPoint pixels, QPoint angle, Qt::ScrollPhase phase, int x, int y, Qt::KeyboardModifiers modifiers)
     {
-        QWheelEvent e(QPointF(x, y), m_view->mapToGlobal(QPointF(x, y)), pixels, QPoint(0, angle), Qt::NoButton, modifiers,
-            Qt::NoScrollPhase, false);
+        QWheelEvent e(QPointF(x, y), m_view->mapToGlobal(QPointF(x, y)), pixels, angle, Qt::NoButton, modifiers, phase, false);
         QCoreApplication::sendEvent(m_view.get(), &e);
+    }
+    // The wheel turned by eighths of a degree (120: a notch away from the user). As Qt gives it on Wayland: with a pixel
+    // delta too, and no phase.
+    void wheel(int angle, int x, int y, Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+    {
+        scroll(QPoint(0, angle / 8), QPoint(0, angle), Qt::NoScrollPhase, x, y, modifiers);
+    }
+    // Two fingers moved by `pixels` on a touchpad.
+    void fingers(QPoint pixels, int x, int y)
+    {
+        scroll({}, {}, Qt::ScrollBegin, x, y, Qt::NoModifier);
+        scroll(pixels, pixels * 12, Qt::ScrollUpdate, x, y, Qt::NoModifier);
+        scroll({}, {}, Qt::ScrollEnd, x, y, Qt::NoModifier);
     }
     // A second screen "B" on the right of "A": their world is twice as wide as what A shows.
     void linkB()
@@ -385,9 +396,9 @@ private slots:
         QVERIFY(camera(8, -200, 0));
 
         press(Qt::Key_Escape);
-        wheel(0, 760, 500, Qt::NoModifier, QPoint(-5000, 0));
+        fingers(QPoint(-5000, 0), 760, 500);
         QVERIFY(camera(8, -1920, 0));
-        wheel(0, 760, 500, Qt::NoModifier, QPoint(5000, 0));
+        fingers(QPoint(5000, 0), 760, 500);
         QVERIFY(camera(0, 0, 0));
     }
 };

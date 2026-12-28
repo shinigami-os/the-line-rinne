@@ -228,7 +228,7 @@ private slots:
             const char *rule;
             int population;   // of its ship, 0: none
         };
-        for (const Case &c : {Case {"B3/S23", 5}, {"B36/S23", 5}, {"B368/S245", 5}, {"B36/S125", 6}, {"B3678/S34678", 0},
+        for (const Case &c : {Case {"B3/S23", 5}, {"B36/S23", 5}, {"B368/S245", 5}, {"B36/S125", 6}, {"B3678/S34678", 13},
                  {"B2/S/3", 2}, {"B2/S345/4", 2}, {"B2/S2/25", 2}, {"B234/S2/5", 2}, {"B2/S/128", 2}, {"B13/S2/21", 1},
                  {"B2/S", 0}, {"B/S", 0}}) {
             Rule r;

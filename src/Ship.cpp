@@ -45,7 +45,7 @@ bool travels(const Pattern &p, const Rule &rule, int *dx, int *dy)
     w.setRule(rule);
     w.stamp(p, side / 2, side / 2);
     const Live start = live(w);
-    for (int period = 1; period <= 8; ++period) {
+    for (int period = 1; period <= 16; ++period) {
         w.step();
         const Live now = live(w);
         if (!now.cells.sameCells(start.cells) || (now.x == start.x && now.y == start.y))
@@ -72,6 +72,7 @@ Pattern shipOf(const Rule &rule)
              "x = 2, y = 2, rule = /2/3\n2B$2A!",           // Brian's Brain, Star Wars, and every B2 one like them
              "x = 4, y = 4\n2bo$3bo$obo$bo!",               // Morley
              "x = 5, y = 4\nbo$2bobo2$3o!",                 // 2x2
+             "x = 5, y = 5\n2bo$b3o$5o$2bo$b3o!",           // Day & Night
          }) {
         Pattern p;
         if (readRle(rle, p) && travels(p, rule))

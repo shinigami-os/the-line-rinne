@@ -28,7 +28,7 @@ MAX_SIDE = 400          # larger pictures are left out
 CHECK_STEPS = 600       # longer checks are trusted to the tag
 
 ENTRY = re.compile(r'<p><a name=([^>]+)>:</a><b>(.*?)</b>(.*?)(?=<p><a name=|\Z)', re.S)
-PICTURE = re.compile(r'<pre><a href="lexpatt:">\n(.*?)</a></pre>', re.S)
+PICTURE = re.compile(r'<pre><a href="lexpatt:[^"]*"\s*>\n?(.*?)</a></pre>', re.S)
 
 
 def text_of(fragment):
@@ -239,8 +239,8 @@ def rle(cells):
 
 def first_sentence(text):
     text = re.sub(r'\s+', ' ', text).strip()
-    m = re.match(r'(.+?[.!?])(\s|$)', text)
-    s = m.group(1) if m else text
+    m = re.match(r'(.+?(?<!\b[A-Z])[.!?])(\s|$)', text)   # "found by Adam P. Goucher" goes on
+    s = re.sub(r':$', '.', m.group(1) if m else text)   # the picture came after it
     return s if len(s) <= 200 else s[:s.rfind(' ', 0, 200)].rstrip(',;:') + '…'
 
 

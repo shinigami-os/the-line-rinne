@@ -1,5 +1,5 @@
 #N Sir Robin
-#C The first elementary knightship in Conway's Game of Life, found by Adam P.
+#C The first elementary knightship in Conway's Game of Life, found by Adam P. Goucher on March 6, 2018, based on a partial by Tomas Rokicki.
 #C From the Life Lexicon, Release 29 (Stephen A. Silver, 1997-2006; Dave Greene and David Bell, 2016-2018), CC BY-SA 3.0: https://conwaylife.com/ref/lexicon/lex.htm
 x = 31, y = 79, rule = B3/S23
 4b2o$4bo2bo$4bo3bo$6b3o$2b2o6b4o$2bob2o4b4o$bo4bo6b3o$2b4o4b2o3bo$o9b

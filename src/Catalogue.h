@@ -50,6 +50,9 @@ public:
 
     // The pattern with this id, else the first one with this name (any case), whatever its rule; or an empty map.
     Q_INVOKABLE QVariantMap pattern(const QString &idOrName) const;
+    // The patterns of the world's rule every word of `query` is found in, the closest first: by name, then by group ("p3",
+    // "c/4") or family; by what is said about them when there is none. `family`: only that one's, when it has some.
+    Q_INVOKABLE QVariantList search(const QString &query, const QString &family = {}) const;
     // A pattern saved to yours under `name` (made unique); its id, or "" when the text is not a pattern.
     Q_INVOKABLE QString saveYours(const QString &name, const QString &rle);
     // Text in the Kira font as RLE: `style` "sign" (a still life) or "burning"; "" when no character can be drawn.

@@ -211,6 +211,7 @@ Scope {
                 { keys: [["Shift", "Left drag"]], text: "Erase" },
                 { keys: [["Ctrl", "Left drag"]], text: "Select a rectangle" },
                 { keys: [["Right held"], ["Right click"]], text: "The compass: pick a pattern" },
+                { keys: [["/"]], text: "The compass, to search it" },
                 { keys: [["1 – 9"]], text: "Arm a favourite pattern" },
                 { keys: [["0"]], text: "Arm the last pattern again" },
                 { keys: [["Left click"]], text: "Stamp the armed pattern" },
@@ -235,6 +236,12 @@ Scope {
                 { keys: [["M"]], text: "Move it (picked up, cleared where it was)" },
                 { keys: [["X"]], text: "Fill it with a random soup" },
                 { keys: [["Ctrl", "S"]], text: "Save it to Yours" }
+            ] },
+            { group: "In the compass", rows: [
+                { keys: [["Type"]], text: "Search: a name, a group (p3, c/4), a word about it" },
+                { keys: [["Scroll"], ["←"], ["→"]], text: "Along the ruler" },
+                { keys: [["Enter"], ["Left click"]], text: "Pick the marked pattern" },
+                { keys: [["Esc"]], text: "Clear the search; again: close" }
             ] },
             { group: "On the bare desktop", rows: [
                 { keys: [["Left drag"]], text: "Draw (from a live cell: erase)" },

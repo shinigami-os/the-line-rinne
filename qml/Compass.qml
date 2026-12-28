@@ -14,11 +14,15 @@ import TheLine.Ui
 // are built: a family holds a few hundred patterns. While a ruler is out the families' names and emblems step back (the
 // spokes stay, the chosen one lit). Back inside the square, or resting 250 ms on another family outside, changes the
 // family.
+// What is typed (`query`) narrows the ruler out to what it matches, the closest first; with no ruler out, or nothing like
+// it in that family, the matches of every family hang on it (on the south one when none is out), labelled by family.
+// The pattern marked has a card under it: its name in full, its size and what is said about it.
 // Only The Line's forms: hairlines, square ends, the accent marker; no circle, no rounded corner.
 //   pointer   where the pointer is (item px); the owner moves it
 //   world     the size of the world in cells (0 x 0: unknown)
 //   hovered   the pointer is on this screen (off it, `pointer` stays where it left, and the ruler stops sliding)
-//   release() the pattern under the marker, or null (the dead zone, off the ruler)
+//   release() the pattern under the pointer, or null (the dead zone, off the ruler)
+//   chosen()  the pattern marked, by the pointer or by the keys (typing, along()), or null
 Item {
     id: root
 
@@ -28,6 +32,8 @@ Item {
     property size world: Qt.size(0, 0)
     property bool hovered: true
     property bool shown: false
+    property string query: ""
+    readonly property alias card: card   // for the tests
 
     readonly property int size: Theme.u(192)
     readonly property real half: size / 2
@@ -52,14 +58,20 @@ Item {
     }
     readonly property bool outside: Math.max(Math.abs(pointer.x - ox), Math.abs(pointer.y - oy)) > half
 
-    // ------------------------------------------------------------------ the ruler of `rulerFamily`
+    // ------------------------------------------------------------------ the ruler: of `rulerFamily`, or of a search
     property int rulerFamily: -1
     property int first: 0
-    readonly property var patterns: rulerFamily >= 0 ? (families[rulerFamily]?.patterns ?? []) : []
-    readonly property bool vertical: rulerFamily >= 0 && dirs[rulerFamily][0] === 0
-    readonly property point at: rulerFamily >= 0 ? Qt.point(ox + dirs[rulerFamily][0] * half, oy + dirs[rulerFamily][1] * half) : Qt.point(ox, oy)
-    readonly property real lineY: rulerFamily === 0 ? oy - half - Theme.u(18) - block
-        : rulerFamily === 4 ? oy + half + Theme.u(36) : at.y
+    readonly property var patterns: query !== "" ? Catalogue.search(query, families[rulerFamily]?.id ?? "")
+        : rulerFamily >= 0 ? (families[rulerFamily]?.patterns ?? []) : []
+    readonly property bool everywhere: query !== "" && (rulerFamily < 0 || patterns.length === 0
+        || patterns[0].family !== families[rulerFamily].id)
+    readonly property int inAll: query !== "" && !everywhere ? Catalogue.search(query).length : 0
+    // the point it hangs from, -1 when none is out
+    readonly property int place: rulerFamily >= 0 ? rulerFamily : query !== "" ? 4 : -1
+    readonly property bool vertical: place >= 0 && dirs[place][0] === 0
+    readonly property point at: place >= 0 ? Qt.point(ox + dirs[place][0] * half, oy + dirs[place][1] * half) : Qt.point(ox, oy)
+    readonly property real lineY: place === 0 ? oy - half - Theme.u(18) - block
+        : place === 4 ? oy + half + Theme.u(36) : at.y
     function startOn(s) {
         return vertical ? at.x - s * pitch / 2 : at.x + s * Theme.u(16);
     }
@@ -68,25 +80,50 @@ Item {
     }
     // the family's own side (east, west, corners), for north and south the one with more room; the other side when that
     // one holds fewer than three
-    readonly property int preferred: rulerFamily < 0 ? 1 : !vertical ? dirs[rulerFamily][0] : at.x > width / 2 ? -1 : 1
+    readonly property int preferred: place < 0 ? 1 : !vertical ? dirs[place][0] : at.x > width / 2 ? -1 : 1
     readonly property int side: slotsOn(preferred) >= 3 ? preferred : -preferred
     readonly property real startX: startOn(side)
     readonly property int room: Math.max(1, slotsOn(side))
     readonly property int count: Math.max(0, Math.min(room, patterns.length - first))
     readonly property real along: (pointer.x - startX) * side
     readonly property int slot: Math.max(0, Math.min(count - 1, Math.floor(along / pitch)))
-    readonly property int index: count === 0 ? -1 : first + slot
-    readonly property bool onRuler: rulerFamily >= 0 && count > 0 && along > -Theme.u(28) && along < count * pitch + Theme.u(28)
+    readonly property bool onRuler: place >= 0 && count > 0 && along > -Theme.u(28) && along < count * pitch + Theme.u(28)
         && pointer.y > lineY - Theme.u(30) && pointer.y < lineY + block + Theme.u(20)
+    // The pattern marked, -1 for none: the one under the pointer, or the one the keys are on, whichever moved last.
+    property bool byKeys: false
+    property int mark: 0
+    readonly property int index: count === 0 ? -1 : byKeys ? Math.min(mark, patterns.length - 1) : onRuler ? first + slot : -1
 
     function release() {
-        return onRuler && index >= 0 ? patterns[index] : null;
+        return onRuler ? patterns[first + slot] : null;
+    }
+    function chosen() {
+        return index >= 0 ? patterns[index] : null;
     }
 
     // the wheel: one pattern along (`by` +1 or -1)
     function scroll(by) {
-        if (patterns.length > 0)
-            first = Math.max(0, Math.min(Math.max(0, patterns.length - room), first + by));
+        if (patterns.length === 0)
+            return;
+        first = Math.max(0, Math.min(Math.max(0, patterns.length - room), first + by));
+        mark = Math.max(first, Math.min(first + room - 1, mark));
+    }
+
+    // the arrow keys: the mark one to the right on the screen (`by` +1), or to the left (-1), kept in view
+    function step(by) {
+        if (patterns.length === 0)
+            return;
+        mark = Math.max(0, Math.min(patterns.length - 1, index >= 0 ? index + by * side : first));
+        byKeys = true;
+        first = Math.max(mark - room + 1, Math.min(first, mark));
+    }
+
+    onQueryChanged: byKeys = query !== ""
+    onPatternsChanged: first = mark = 0
+
+    // what stands over a slot where it changes: its sub-group, or its family when they are mixed
+    function labelOf(p) {
+        return everywhere ? (families.find(f => f.id === p?.family)?.name ?? "").split(" & ")[0] : p?.group ?? "";
     }
 
     // Which family is out. Inside the square: the one pointed at, once the pointer rests or pushes out. Outside, off the
@@ -95,8 +132,12 @@ Item {
     function track() {
         if (!shown || onRuler) {
             pending = -1;
+            byKeys = byKeys && !onRuler;
+            if (onRuler)
+                mark = first + slot;
             return;
         }
+        byKeys = byKeys || query !== "";   // off the ruler, a search keeps its mark
         if (!outside) {
             if (family !== rulerFamily)
                 rulerFamily = -1;
@@ -106,7 +147,7 @@ Item {
             }
             return;
         }
-        if (rulerFamily < 0) {
+        if (rulerFamily < 0 && query === "") {
             rulerFamily = family;
             pending = -1;
         } else if (family >= 0 && family !== rulerFamily && family !== pending) {
@@ -132,11 +173,10 @@ Item {
         pending = -1;
         first = 0;
     }
-    onRulerFamilyChanged: {
-        first = 0;
+    onPlaceChanged: {
         hung = 0;
         hanging.stop();
-        if (rulerFamily >= 0) {
+        if (place >= 0) {
             draw.restart();
             hangAfter.restart();
         }
@@ -206,7 +246,8 @@ Item {
             required property var modelData
             required property int index
             readonly property var dir: root.dirs[index]
-            readonly property bool chosen: root.rulerFamily >= 0 ? root.rulerFamily === index : root.family === index
+            readonly property bool chosen: root.everywhere ? root.patterns.some(p => p.family === modelData.id)
+                : root.rulerFamily >= 0 ? root.rulerFamily === index : root.family === index
             readonly property real length: root.half * Math.hypot(dir[0], dir[1])
             readonly property real px: root.ox + dir[0] * root.half
             readonly property real py: root.oy + dir[1] * root.half
@@ -246,7 +287,7 @@ Item {
 
             // the emblem, just outside the point, and the name beyond it (stepping back while a ruler is out)
             Item {
-                opacity: point.arrived && root.rulerFamily < 0 ? 1 : 0
+                opacity: point.arrived && root.place < 0 ? 1 : 0
                 transform: Translate {
                     x: point.arrived ? 0 : -point.dir[0] * 6
                     y: point.arrived ? 0 : -point.dir[1] * 6
@@ -323,7 +364,7 @@ Item {
 
     Item {
         id: ruler
-        visible: root.rulerFamily >= 0 && root.count > 0
+        visible: root.place >= 0 && (root.count > 0 || root.query !== "")
 
         // north and south: the stem from the point to the line, drawn first
         readonly property real stem: root.vertical ? Math.min(1, root.drawn / 0.3) : 1
@@ -332,31 +373,47 @@ Item {
             visible: root.vertical
             readonly property real full: Math.abs(root.at.y - root.lineY)
             x: root.at.x
-            y: root.rulerFamily === 0 ? root.at.y - full * ruler.stem : root.at.y
+            y: root.place === 0 ? root.at.y - full * ruler.stem : root.at.y
             width: 1
             height: full * ruler.stem
             color: Theme.borderStrong
         }
 
-        // the family's name over the ruler's start, as the lanes of SUPER+T carry theirs
-        Text {
-            x: root.side > 0 ? root.at.x : root.at.x - implicitWidth
+        // the family's name over the ruler's start, as the lanes of SUPER+T carry theirs; what is typed; how many
+        Row {
+            x: root.side > 0 ? root.at.x : root.at.x - width
             y: root.lineY - Theme.u(30)
-            textFormat: Text.PlainText
-            text: (root.families[root.rulerFamily]?.name ?? "").toUpperCase() + "  ·  "
-                + (root.count < root.patterns.length ? (root.first + 1) + "–" + (root.first + root.count) + " of " : "")
-                + root.patterns.length
-            font.family: Theme.fontMono
-            font.pixelSize: Theme.u(9)
-            font.letterSpacing: 1
-            color: Theme.muted
+            spacing: Theme.u(10)
             opacity: ruler.run
+
+            component Part: Text {
+                textFormat: Text.PlainText
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.u(9)
+                font.letterSpacing: 1
+                color: Theme.muted
+            }
+
+            Part {
+                text: root.everywhere ? "EVERY FAMILY" : (root.families[root.rulerFamily]?.name ?? "").toUpperCase()
+            }
+            Part {
+                visible: root.query !== ""
+                text: "›  " + root.query + "▏"
+                color: Theme.text
+            }
+            Part {
+                text: "·  " + (root.patterns.length === 0 ? "none"
+                    : (root.count < root.patterns.length ? (root.first + 1) + "–" + (root.first + root.count) + " of " : "")
+                        + root.patterns.length)
+                    + (root.inAll > root.patterns.length ? "  ·  " + root.inAll + " in every family" : "")
+            }
         }
 
         // the line, from the point to the last pattern shown
         Rectangle {
             readonly property real end: root.startX + root.side * (root.count * root.pitch - root.pitch / 2)
-            readonly property real full: Math.abs(end - root.at.x)
+            readonly property real full: root.count > 0 ? Math.abs(end - root.at.x) : 0
             readonly property real grown: full * ruler.run
             x: root.side > 0 ? root.at.x : root.at.x - grown
             y: root.lineY
@@ -374,10 +431,11 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool inView: index >= root.first && index < root.first + root.count
-                readonly property bool under: index === root.index && root.onRuler
+                readonly property bool under: index === root.index
+                readonly property string label: root.labelOf(modelData)
                 // a sub-group starts here, or is already under way at the first slot shown
-                readonly property bool groupStart: (modelData.group ?? "") !== ""
-                    && (index === 0 || index === root.first || root.patterns[index - 1].group !== modelData.group)
+                readonly property bool groupStart: label !== ""
+                    && (index === 0 || index === root.first || root.labelOf(root.patterns[index - 1]) !== label)
                 readonly property real centre: root.startX + root.side * ((index - root.first) * root.pitch + root.pitch / 2)
                 readonly property bool hung: index - root.first < root.hung || root.hung > 10
                 readonly property int w: modelData.width ?? 0
@@ -416,7 +474,7 @@ Item {
                             x: root.thumbW / 2 - implicitWidth / 2
                             y: -implicitHeight - Theme.u(4)
                             textFormat: Text.PlainText
-                            text: slot.modelData.group ?? ""
+                            text: slot.label
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.u(9)
                             color: Theme.muted
@@ -478,10 +536,11 @@ Item {
             }
         }
 
-        // the marker over the one under the pointer: the 14 x 3 accent bar of the workspace marker, sliding along
+        // the marker over the one marked: the 14 x 3 accent bar of the workspace marker, sliding along
+        readonly property real markX: root.startX + root.side * ((Math.max(0, root.index) - root.first) * root.pitch + root.pitch / 2)
         Rectangle {
-            visible: root.index >= 0 && root.onRuler
-            x: root.startX + root.side * ((root.index - root.first) * root.pitch + root.pitch / 2) - 7
+            visible: root.index >= 0
+            x: ruler.markX - 7
             y: root.lineY - 1
             width: 14
             height: 3
@@ -489,6 +548,79 @@ Item {
 
             Behavior on x {
                 NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+            }
+        }
+
+        // The card of the one marked: outside the ruler (over the north one, under the others), on its other side when
+        // the screen's edge is too near.
+        Rectangle {
+            id: card
+
+            readonly property var pattern: root.index >= 0 ? root.patterns[root.index] ?? null : null
+            readonly property string about: pattern?.about ?? ""
+            readonly property int pad: Theme.u(9)
+            readonly property real over: root.lineY - Theme.u(38) - height
+            readonly property real below: root.lineY + root.block + Theme.u(10)
+            readonly property bool roomBelow: below + height <= root.height - Theme.u(8)
+
+            visible: pattern !== null && ruler.run > 0.9
+            x: Math.max(Theme.u(24), Math.min(root.width - width - Theme.u(24),
+                ruler.markX - (root.side > 0 ? root.thumbW / 2 : width - root.thumbW / 2)))
+            y: root.place === 0 ? (over >= Theme.u(8) ? over : below) : roomBelow ? below : over
+            width: Math.max(name.implicitWidth, facts.implicitWidth, said.visible ? said.width : 0) + 2 * pad
+            height: lines.height + 2 * pad
+            color: Theme.surface
+            border.width: 1
+            border.color: Theme.border
+
+            Behavior on x {
+                NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+            }
+
+            Column {
+                id: lines
+                x: card.pad
+                y: card.pad
+                spacing: Theme.u(4)
+
+                Text {
+                    id: name
+                    textFormat: Text.PlainText
+                    text: card.pattern?.name ?? ""
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.u(11)
+                    color: Theme.text
+                }
+                Text {
+                    id: facts
+                    textFormat: Text.PlainText
+                    text: [(card.pattern?.width ?? 0) + " × " + (card.pattern?.height ?? 0) + " cells", card.pattern?.group ?? ""]
+                        .filter(t => t !== "").join("  ·  ")
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.u(9)
+                    color: Theme.muted
+                }
+                Text {
+                    id: said
+                    visible: card.about !== ""
+                    width: Math.min(Theme.u(340), whole.implicitWidth)
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 4
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: card.about
+                    font.family: Theme.fontMono
+                    font.pixelSize: Theme.u(10)
+                    color: Theme.muted
+                }
+            }
+            // its length on one line
+            Text {
+                id: whole
+                visible: false
+                textFormat: Text.PlainText
+                text: card.about
+                font: said.font
             }
         }
     }

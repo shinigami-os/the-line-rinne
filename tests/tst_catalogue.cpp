@@ -254,6 +254,42 @@ private slots:
         QVERIFY(c.pattern("no such pattern").isEmpty());
     }
 
+    // Typed in the compass: the closest name first, then the groups and families, then the descriptions.
+    void searches()
+    {
+        QTemporaryDir yours;
+        Catalogue c;
+        c.setYoursDir(yours.path());
+        c.setDirs({RINNE_PATTERNS});
+        auto names = [&](const QString &query, const QString &family = {}) {
+            QStringList out;
+            for (const QVariant &p : c.search(query, family))
+                out << p.toMap().value("name").toString();
+            return out;
+        };
+        QCOMPARE(names("copper"), QStringList({"Copperhead"}));        // (the Fireship's description names it too)
+        QCOMPARE(names("GLIDER").first(), QString("Glider"));          // the name itself, any case
+        QCOMPARE(names("r-pent").first(), QString("R-pentomino"));
+        QCOMPARE(names("r pent").first(), QString("R-pentomino"));
+        const QStringList guns = names("glider gun");                  // every word, wherever it is
+        QVERIFY(guns.contains("Gosper glider gun") && guns.contains("Simkin glider gun"));
+        QVERIFY(!guns.contains("Glider"));
+        const QStringList p3 = names("p3", "oscillators");             // a group: exactly that one first
+        QVERIFY(p3.contains("Pulsar"));
+        for (const QVariant &p : c.search("p3", "oscillators").mid(0, 5))
+            QCOMPARE(p.toMap().value("group").toString(), QString("p3"));
+        QCOMPARE(names("guns").size(), patternsOf(c, "guns").size());  // a family by its name
+        QVERIFY(names("corderman").contains("Switch engine"));         // what is said about it, when no name fits
+        for (const QVariant &p : c.search("pul", "oscillators"))       // a family's own
+            QCOMPARE(p.toMap().value("family").toString(), QString("oscillators"));
+        QVERIFY(names("glider gun", "oscillators").contains("Gosper glider gun"));   // it has none named so
+        QVERIFY(names("").isEmpty());
+        QVERIFY(names("no such pattern").isEmpty());
+        QVERIFY(names("z").size() < 20);                               // one letter: the names only
+        c.setRule("B36/S23");
+        QVERIFY(names("glider").isEmpty());                            // the world's rule only, as the compass
+    }
+
     // Plaintext files work in yours too; the newest file comes first after the Kira patterns.
     void yoursNewestFirst()
     {

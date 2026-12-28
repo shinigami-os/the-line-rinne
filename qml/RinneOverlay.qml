@@ -18,6 +18,8 @@ Item {
     property var shell
     property string screenName
 
+    readonly property alias compass: compass   // for the tests
+
     readonly property bool here: RinneEditor.open && RinneEditor.screens.includes(screenName)
     readonly property bool compassHere: RinneEditor.compass?.screen === screenName
     // (not while the right button is held on the bare desktop: taking the clicks, or the keyboard through the shell's
@@ -216,9 +218,20 @@ Item {
     Connections {
         target: RinneEditor
 
+        // (let go over nothing, a search goes on: the compass stays open)
         function onCompassRelease() {
+            const p = compass.release();
+            if (root.compassHere && (p || RinneEditor.compassQuery === ""))
+                RinneEditor.compassPicked(p);
+        }
+        function onCompassEnter() {
+            const p = compass.chosen();
+            if (root.compassHere && p)
+                RinneEditor.compassPicked(p);
+        }
+        function onCompassStep(by) {
             if (root.compassHere)
-                RinneEditor.compassPicked(compass.release());
+                compass.step(by);
         }
         function onCompassScroll(by) {
             if (root.compassHere)
@@ -230,6 +243,7 @@ Item {
         id: compass
         anchors.fill: parent
         shown: root.compassHere
+        query: root.compassHere ? RinneEditor.compassQuery : ""
         pointer: RinneEditor.compassPointer
         world: root.compassHere ? Rinne.worldSize(root.screenName) : Qt.size(0, 0)
         // (held from the bare desktop, the press keeps the pointer on the wallpaper)
@@ -266,14 +280,15 @@ Item {
     // One line of hints, bottom left, or the field being typed in.
     Text {
         id: hints
-        visible: root.here
+        visible: root.here || (root.compassHere && !root.heldOnDesktop)
         x: 16
         y: parent.height - 36
         textFormat: Text.PlainText
         font.family: Theme.fontMono
         font.pixelSize: 11
         color: RinneEditor.typing || RinneEditor.naming ? Theme.text : Theme.muted
-        text: RinneEditor.typing ? "› " + RinneEditor.text + "▏   " + RinneEditor.textStyle + " (Tab)   Enter arm   Esc"
+        text: root.compassHere ? "Patterns   type to search   Scroll or ← → along   Enter pick   Esc " + (RinneEditor.compassQuery !== "" ? "clear" : "close")
+            : RinneEditor.typing ? "› " + RinneEditor.text + "▏   " + RinneEditor.textStyle + " (Tab)   Enter arm   Esc"
             : RinneEditor.naming ? "save as › " + RinneEditor.name + "▏   Enter save   Esc"
             : RinneEditor.armed ? RinneEditor.armed.name + "   click stamp   R turn   F flip   Esc drop"
             : RinneEditor.selection ? RinneEditor.selection.w + " × " + RinneEditor.selection.h + " selected   Del clear   Ctrl+X cut   Ctrl+C copy   Enter pick up   M move   X soup   Ctrl+S save   Esc"

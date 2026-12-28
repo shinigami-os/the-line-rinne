@@ -17,6 +17,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
+#include <vector>
 
 namespace rinne {
 
@@ -106,6 +108,51 @@ QString fileRule(const std::string &rule)
     return r.isEmpty() ? QStringLiteral("?") + QString::fromStdString(rule) : r;
 }
 
+// What a search compares: lower case, "Kok's" as "koks", "R-pentomino" as "r pentomino".
+QString folded(QString text)
+{
+    return text.toCaseFolded().remove(QLatin1Char('\'')).replace(QLatin1Char('-'), QLatin1Char(' ')).simplified();
+}
+
+bool startsAWord(const QString &text, const QString &w)
+{
+    const QStringList words = text.split(QLatin1Char(' '));
+    return std::any_of(words.begin(), words.end(), [&](const QString &t) { return t.startsWith(w); });
+}
+
+constexpr int OnlySaid = 7;
+
+// How close a pattern is to what was typed, 0 the closest; OnlySaid: some word is only in what is said about it; -1: some
+// word is found nowhere. One letter is only looked for in the names, two in the groups too: anything else would list
+// nearly every pattern.
+int closeness(const QVariantMap &e, const QString &familyName, const QString &query, const QStringList &words)
+{
+    const QString name = folded(e.value(QStringLiteral("name")).toString());
+    const QString group = folded(e.value(QStringLiteral("group")).toString());
+    auto all = [&](auto found) { return std::all_of(words.begin(), words.end(), found); };
+    auto named = [&](const QString &w) { return name.contains(w); };
+    if (name == query)
+        return 0;
+    if (group == query)
+        return 1;   // "p3" before "P37 ..."
+    if (name.startsWith(query))
+        return 2;
+    if (all([&](const QString &w) { return startsAWord(name, w); }))
+        return 3;
+    if (all(named))
+        return 4;
+    if (all([&](const QString &w) { return named(w) || group == w; }))
+        return 5;
+    const QString family = folded(familyName);
+    auto sorted = [&](const QString &w) {
+        return named(w) || (w.size() >= 2 && group.contains(w)) || (w.size() >= 3 && startsAWord(family, w));
+    };
+    if (all(sorted))
+        return 6;
+    const QString about = folded(e.value(QStringLiteral("about")).toString());
+    return all([&](const QString &w) { return sorted(w) || (w.size() >= 3 && about.contains(w)); }) ? OnlySaid : -1;
+}
+
 } // namespace
 
 Catalogue::Catalogue(QObject *parent)
@@ -169,6 +216,35 @@ QVariantMap Catalogue::pattern(const QString &idOrName) const
     return {};
 }
 
+QVariantList Catalogue::search(const QString &query, const QString &family) const
+{
+    const QString q = folded(query);
+    if (q.isEmpty())
+        return {};
+    const QStringList words = q.split(QLatin1Char(' '));
+    std::vector<std::pair<int, QVariantMap>> found[2][2];   // [only said about it][of another family than `family`]
+    for (const QVariant &f : m_families) {
+        const QVariantMap map = f.toMap();
+        const QString name = map.value(QStringLiteral("name")).toString();
+        const bool other = !family.isEmpty() && map.value(QStringLiteral("id")).toString() != family;
+        for (const QVariant &p : map.value(QStringLiteral("patterns")).toList()) {
+            const QVariantMap e = p.toMap();
+            if (const int c = closeness(e, name, q, words); c >= 0)
+                found[c == OnlySaid][other].emplace_back(c, e);
+        }
+    }
+    QVariantList out;
+    for (auto *list : {&found[0][0], &found[0][1], &found[1][0], &found[1][1]}) {
+        if (list->empty())
+            continue;
+        std::stable_sort(list->begin(), list->end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+        for (auto &[c, e] : *list)
+            out.append(std::move(e));
+        break;
+    }
+    return out;
+}
+
 void Catalogue::reload()
 {
     QHash<QString, QList<Item>> items;
@@ -210,7 +286,7 @@ void Catalogue::reload()
         if (p.name.empty())
             p.name = file.completeBaseName().toStdString();
         add(entry(QStringLiteral("yours/") + file.completeBaseName(), p, QStringLiteral("yours"), QStringLiteral("saved"),
-                QString()),
+                QString::fromStdString(p.comments.empty() ? std::string() : p.comments.front())),
             fileRule(p.rule), {1, QString(), -double(file.lastModified().toMSecsSinceEpoch()), 0});
     }
 

@@ -33,8 +33,6 @@ Singleton {
     property bool naming: false
     property string name: ""
     property bool clearing: false  // C held: the world is cleared when the hold completes
-    // The pattern picker: { screen, x, y } while it is open (x < 0: the screen's middle), the pointer over it (from the
-    // surface that has the pointer: the overlay, or the wallpaper while the right button is held there).
     // The idle corruption: RinneShell starts it `corruptSeconds` before the idle dim and stops it on any input;
     // every screen's overlay runs it (BurnView). `corruptEnding`: input came, it rolls back (at once with reduced motion,
     // or when the lock comes).
@@ -54,8 +52,12 @@ Singleton {
         corruptSince = 0;
     }
 
+    // The pattern picker: { screen, x, y } while it is open (x < 0: the screen's middle), the pointer over it (from the
+    // surface that has the pointer: the overlay, or the wallpaper while the right button is held there), and what is
+    // typed in it.
     property var compass: null
     property point compassPointer
+    property string compassQuery: ""
     property bool compassHeld: false
     property bool compassFromDesktop: false   // held from the wallpaper: the wallpaper keeps the pointer until release
     property real compassSince: 0
@@ -63,12 +65,16 @@ Singleton {
     signal compassRelease()
     // the wheel turned where the compass's overlay does not get it (held from the bare desktop): one pattern along
     signal compassScroll(int by)
+    // Enter: the pattern marked; the arrows: the mark one to the right (+1) or to the left (-1)
+    signal compassEnter()
+    signal compassStep(int by)
 
     // (how it is held is set first: the overlay reads it the moment `compass` is set)
     function compassOpen(screen, x, y, held, fromDesktop) {
         compassHeld = held ?? false;
         compassFromDesktop = fromDesktop ?? false;
         compassSince = Date.now();
+        compassQuery = "";
         compassPointer = Qt.point(x, y);
         compass = { screen: screen, x: x, y: y };
     }
@@ -229,10 +235,8 @@ Singleton {
         const where = pointer?.screen ?? keyScreen;
         if (typing || naming)
             return field(event);
-        if (k === Qt.Key_Escape && compass) {
-            compass = null;
-            return true;
-        }
+        if (compass)
+            return compassKey(event);
         if (k === Qt.Key_Escape) {
             if (armed || selection)
                 armed = selection = null;
@@ -338,6 +342,10 @@ Singleton {
             text = "";
             return true;
         }
+        if (event.text === "/") {
+            compassOpen(where, -1, -1);
+            return true;
+        }
         if (k === Qt.Key_C) {
             clearing = true;
             return true;
@@ -365,6 +373,27 @@ Singleton {
         clearing = false;
         Rinne.clearWorld(pointer?.screen ?? keyScreen);
         readout("Rinne", "cleared (Ctrl+Z undoes it)");
+    }
+
+    // The compass has the keyboard: what is typed searches the patterns (Esc clears it, then closes the compass).
+    function compassKey(event) {
+        const k = event.key;
+        if (k === Qt.Key_Escape) {
+            if (compassQuery !== "")
+                compassQuery = "";
+            else
+                compass = null;
+        } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
+            compassEnter();
+        } else if (k === Qt.Key_Left || k === Qt.Key_Right) {
+            compassStep(k === Qt.Key_Right ? 1 : -1);
+        } else if (k === Qt.Key_Backspace) {
+            compassQuery = compassQuery.slice(0, -1);
+        } else if (!(event.modifiers & Qt.ControlModifier) && event.text !== "" && event.text.charCodeAt(0) >= 32
+                   && k !== Qt.Key_Delete && !(event.text === " " && compassQuery === "")) {
+            compassQuery += event.text;
+        }
+        return true;
     }
 
     // The text tool's field and the name field: Tab (text) switches the style, Enter arms or saves, Esc leaves.

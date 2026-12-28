@@ -323,6 +323,8 @@ Item {
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.u(11)
                     color: point.chosen ? Theme.text : Theme.muted
+                    style: Text.Outline   // (the names stay readable over the cells)
+                    styleColor: "#000000"
 
                     Behavior on color {
                         ColorAnimation { duration: Anim.hover }
@@ -392,6 +394,8 @@ Item {
                 font.pixelSize: Theme.u(9)
                 font.letterSpacing: 1
                 color: Theme.muted
+                style: Text.Outline
+                styleColor: "#000000"
             }
 
             Part {
@@ -478,6 +482,8 @@ Item {
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.u(9)
                             color: Theme.muted
+                            style: Text.Outline
+                            styleColor: "#000000"
                         }
 
                         // the tick it hangs from (accent under the marker)
@@ -529,6 +535,8 @@ Item {
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.u(9)
                             color: slot.under ? Theme.text : Theme.muted
+                            style: Text.Outline
+                            styleColor: "#000000"
                             opacity: slot.tooBig ? 0.5 : 1
                         }
                     }

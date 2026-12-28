@@ -379,6 +379,8 @@ Item {
         font.family: Theme.fontMono
         font.pixelSize: 11
         color: RinneEditor.typing || RinneEditor.naming ? Theme.text : Theme.muted
+        style: Text.Outline   // (readable over the cells)
+        styleColor: "#000000"
         text: root.compassHere ? "Patterns   type to search   Scroll or ← → along   Enter pick   Esc " + (RinneEditor.compassQuery !== "" ? "clear" : "close")
             : RinneEditor.typing ? "› " + RinneEditor.text + "▏   " + RinneEditor.textStyle + " (Tab)   Enter arm   Esc"
             : RinneEditor.naming ? "save as › " + RinneEditor.name + "▏   Enter save   Esc"

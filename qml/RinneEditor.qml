@@ -14,6 +14,7 @@ import Quickshell.Io
 //              CTRL+S saves it to "Yours"
 //   typing     the text tool (T): `text` in `textStyle` ("sign" or "burning")
 //   naming     CTRL+S: the name the selection is saved to "Yours" under
+//   cameras    the screens zoomed or moved over their world
 Singleton {
     id: root
 
@@ -124,8 +125,10 @@ Singleton {
     }
 
     function close() {
+        strokeEnd();
         open = false;
         holding = false;
+        cameras = ({});
         armed = null;
         selection = null;
         typing = false;
@@ -154,6 +157,18 @@ Singleton {
         symmetry = ((symmetry & 4) ^ 4) | ((4 - (symmetry & 3)) & 3);
     }
 
+    // The world back over its last generations; held, more and more at a time. It is held still for that.
+    property int backs: 0
+    function goBack(screen, held) {
+        if (seenPlaying)
+            holding = true;
+        backs = held ? backs + 1 : 0;
+        if (Rinne.past(screen) > 0)
+            Rinne.back(screen, Math.min(12, 1 + Math.floor(backs / 12)));
+        else if (!held)
+            readout("Rinne", "no earlier generation kept");
+    }
+
     function setPlaying(on) {
         holding = false;
         RinneConfig.set("playing", on);
@@ -165,6 +180,98 @@ Singleton {
         readout("Rinne speed", RinneConfig.speed + " generations/s", RinneConfig.speed / 30);
     }
 
+    // ------------------------------------------------------------------ the zoom
+    // What an editor screen shows when it is not simply its part of the world, by screen: { px, x, y }, cells of `px`
+    // logical px (whole ones: they stay sharp), the screen's cell (0, 0) at (x, y).
+    property var cameras: ({})
+    readonly property var zooms: [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64]
+
+    Connections {
+        target: Rinne
+
+        function onLayoutChanged() {
+            root.cameras = ({});
+        }
+    }
+
+    function cameraOf(screen) {
+        const at = Rinne.pointOf(screen, 0, 0);
+        return cameras[screen] ?? { px: Rinne.cell, x: at.x, y: at.y };
+    }
+    function cellAt(screen, x, y) {
+        const c = cameraOf(screen);
+        return Qt.point(Math.floor((x - c.x) / c.px), Math.floor((y - c.y) / c.px));
+    }
+    // the world's cell nearest to it: zoomed out, a screen shows more than its world
+    function nearest(screen, cell) {
+        const w = Rinne.viewsOf(screen)[0];
+        return w ? Qt.point(Math.max(w.x, Math.min(w.x + w.width - 1, cell.x)), Math.max(w.y, Math.min(w.y + w.height - 1, cell.y))) : cell;
+    }
+
+    // Looks at the world with cells of `px`, the screen's cell (0, 0) at (x, y), the world kept in view: along each axis in
+    // the middle when it is smaller than the screen, to its edges otherwise. Close to how the wallpaper shows it, exactly so.
+    function look(screen, px, x, y) {
+        const s = Quickshell.screens.find(q => q.name === screen);
+        const world = Rinne.viewsOf(screen)[0];
+        if (!s || !world)
+            return;
+        const kept = (room, first, count, at) => {
+            const length = count * px;
+            const start = length <= room ? Math.round((room - length) / 2) : Math.max(room - length, Math.min(0, Math.round(at) + first * px));
+            return start - first * px;
+        };
+        const c = { px: px, x: kept(s.width, world.x, world.width, x), y: kept(s.height, world.y, world.height, y) };
+        const usual = Rinne.pointOf(screen, 0, 0);
+        const next = Object.assign({}, cameras);
+        if (px === Rinne.cell && Math.abs(c.x - usual.x) < px && Math.abs(c.y - usual.y) < px)
+            delete next[screen];
+        else
+            next[screen] = c;
+        cameras = next;
+    }
+
+    // the biggest cells that show all of a screen's world
+    function wholeZoom(screen) {
+        const s = Quickshell.screens.find(q => q.name === screen);
+        const world = Rinne.worldSize(screen);
+        return Math.max(1, Math.floor(Math.min((s?.width ?? 1) / world.width, (s?.height ?? 1) / world.height)));
+    }
+
+    // `by` notches nearer (or further, less than 0), what is at (x, y) staying there
+    function zoom(screen, by, x, y) {
+        const c = cameraOf(screen), least = Math.min(wholeZoom(screen), Rinne.cell);
+        let px = c.px;
+        for (let i = 0; i < Math.abs(by); ++i)
+            px = by > 0 ? zooms.find(z => z > px) ?? px : Math.max(least, zooms.filter(z => z < px).pop() ?? least);
+        if (px !== c.px)
+            look(screen, px, x - (x - c.x) * px / c.px, y - (y - c.y) * px / c.px);
+    }
+
+    // the whole world, or back to the screen's part of it
+    function toggleWhole(screen) {
+        if (cameras[screen]) {
+            const next = Object.assign({}, cameras);
+            delete next[screen];
+            cameras = next;
+        } else if (wholeZoom(screen) < Rinne.cell) {
+            look(screen, wholeZoom(screen), 0, 0);
+        } else {
+            readout("Rinne", "the whole world is on this screen");
+        }
+    }
+
+    // The notches of a wheel event, up more than 0: a touchpad or a fine wheel sends them in pieces.
+    property real wheelRest: 0
+    function notches(event) {
+        const delta = event.angleDelta.y;
+        if (wheelRest * delta < 0)
+            wheelRest = 0;
+        wheelRest += delta;
+        const n = Math.trunc(wheelRest / 120);
+        wheelRest -= n * 120;
+        return n;
+    }
+
     // ------------------------------------------------------------------ strokes (the editor and the bare desktop)
     // A stroke is one step of the history; one that starts on a live cell erases (or `erase` says so).
     property string strokeScreen: ""
@@ -174,9 +281,14 @@ Singleton {
     function strokeStart(screen, x, y, erase) {
         strokeScreen = screen;
         strokeOn = !(erase || Rinne.aliveAt(screen, x, y));
-        strokeAt = Qt.point(x, y);
         Rinne.beginEdit(screen);
-        Rinne.stroke(screen, x, y, x, y, strokeOn);
+        strokeFrom(x, y);
+    }
+    // it starts there, or goes on from there after a way beside the world
+    function strokeFrom(x, y) {
+        strokeAt = Qt.point(x, y);
+        if (strokeScreen !== "")
+            Rinne.stroke(strokeScreen, x, y, x, y, strokeOn);
     }
     function strokeTo(x, y) {
         if (strokeScreen === "" || (x === strokeAt.x && y === strokeAt.y))
@@ -279,8 +391,8 @@ Singleton {
             }
             return false;
         }
-        if (event.isAutoRepeat && k !== Qt.Key_N && k !== Qt.Key_Right && k !== Qt.Key_Plus && k !== Qt.Key_Minus
-            && k !== Qt.Key_Equal)
+        if (event.isAutoRepeat && k !== Qt.Key_N && k !== Qt.Key_Right && k !== Qt.Key_Left && k !== Qt.Key_Plus
+            && k !== Qt.Key_Minus && k !== Qt.Key_Equal)
             return true;
         if (k === Qt.Key_Space) {
             setPlaying(!seenPlaying);
@@ -301,7 +413,11 @@ Singleton {
         }
         if (k === Qt.Key_N || k === Qt.Key_Right) {
             if (!seenPlaying)
-                Rinne.step();
+                Rinne.stepWorld(where);
+            return true;
+        }
+        if (k === Qt.Key_Left) {
+            goBack(where, event.isAutoRepeat);
             return true;
         }
         if (k === Qt.Key_Plus || k === Qt.Key_Equal) {
@@ -337,6 +453,10 @@ Singleton {
                 Rinne.soupAt(pointer.screen, pointer.x - 16, pointer.y - 16, 32, 32);
             return true;
         }
+        if (k === Qt.Key_Z) {
+            toggleWhole(where);
+            return true;
+        }
         if (k === Qt.Key_T) {
             typing = true;
             text = "";
@@ -358,17 +478,20 @@ Singleton {
             clearing = false;
     }
 
-    // C held for a second: the world is cleared (undo brings it back).
     // Ctrl+Del: every cell the screen shows, dead (the cells of its world beyond it stay); Ctrl+Z puts them back.
     function wipeScreen(screen) {
         const s = Quickshell.screens.find(q => q.name === screen);
-        if (!s)
+        const world = Rinne.viewsOf(screen)[0];
+        if (!s || !world)
             return;
-        const last = Rinne.cellAt(screen, s.width - 1, s.height - 1);
-        Rinne.stamp("x = " + (last.x + 1) + ", y = " + (last.y + 1) + "\n!", screen, 0, 0, 0, true);
+        const first = cellAt(screen, 0, 0), last = cellAt(screen, s.width - 1, s.height - 1);
+        const x = Math.max(first.x, world.x), y = Math.max(first.y, world.y);
+        const w = Math.min(last.x, world.x + world.width - 1) - x + 1, h = Math.min(last.y, world.y + world.height - 1) - y + 1;
+        Rinne.stamp("x = " + w + ", y = " + h + "\n!", screen, x, y, 0, true);
         readout("Rinne", screen + " wiped (Ctrl+Z puts it back)");
     }
 
+    // C held for a second: the world is cleared (undo brings it back).
     function cleared() {
         clearing = false;
         Rinne.clearWorld(pointer?.screen ?? keyScreen);

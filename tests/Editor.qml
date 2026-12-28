@@ -30,7 +30,8 @@ Item {
 
     Component.onCompleted: {
         Quickshell.screens = [{ name: "A", x: 0, y: 0, width: 1920, height: 1080 }];
-        Rinne.screens = [{ name: "A", x: 0, y: 0, width: 1920, height: 1080 }];
+        Rinne.start = "empty";
+        Rinne.screens = Quickshell.screens;
         RinneEditor.shell = line;
     }
 

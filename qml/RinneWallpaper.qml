@@ -99,10 +99,13 @@ Item {
             RinneEditor.strokeEnd();
         }
         onWheel: w => {
+            const n = RinneEditor.notches(w);
+            if (n === 0)
+                return;
             if (RinneEditor.compass?.screen === root.screenName)
-                RinneEditor.compassScroll(w.angleDelta.y > 0 ? -1 : 1);
+                RinneEditor.compassScroll(-n);
             else if (RinneEditor.armed)
-                RinneEditor.turn(w.angleDelta.y > 0 ? -1 : 1);
+                RinneEditor.turn(-n);
         }
     }
 

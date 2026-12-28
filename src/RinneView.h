@@ -20,6 +20,10 @@ class RinneView : public QQuickItem {
 
     Q_PROPERTY(QString screen READ screen WRITE setScreen NOTIFY screenChanged)
     Q_PROPERTY(bool drawing READ drawing WRITE setDrawing NOTIFY drawingChanged)
+    // The editor's zoom. 0: the screen's own part of the world, as the wallpaper shows it. More: the whole world, in cells
+    // of `zoom` logical px, the screen's cell (0, 0) drawn at `origin` (item px).
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY lookChanged)
+    Q_PROPERTY(QPointF origin MEMBER m_origin NOTIFY lookChanged)
     Q_PROPERTY(int gap MEMBER m_gap NOTIFY lookChanged)   // device px between cells, 0 .. 2
     Q_PROPERTY(bool grid MEMBER m_grid NOTIFY lookChanged)   // the gaps of every cell drawn in gridColor (1 px at least)
     Q_PROPERTY(QColor gridColor MEMBER m_gridColor NOTIFY lookChanged)
@@ -36,6 +40,8 @@ public:
     void setScreen(const QString &screen);
     bool drawing() const { return m_drawing; }
     void setDrawing(bool on);
+    qreal zoom() const { return m_zoom; }
+    void setZoom(qreal zoom);
 
 signals:
     void screenChanged();
@@ -49,12 +55,15 @@ protected:
 
 private:
     void place();
+    void remake();
     void refresh();
     void report();
-    QRect area() const;
+    QRect area() const;   // the world cells in the texture
 
     QString m_screen;
     bool m_drawing = true;
+    qreal m_zoom = 0;
+    QPointF m_origin;
     int m_gap = 1;
     bool m_grid = false;
     QColor m_gridColor = QColor(0x26, 0x26, 0x26);

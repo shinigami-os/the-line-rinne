@@ -50,6 +50,7 @@ Scope {
     Binding { target: Rinne; property: "settled"; restoreMode: Binding.RestoreNone; value: RinneConfig.settled }
     Binding { target: Rinne; property: "settledDelay"; restoreMode: Binding.RestoreNone; value: Math.max(10, Math.min(120, RinneConfig.settledDelay)) }
     Binding { target: Rinne; property: "primaryScreen"; restoreMode: Binding.RestoreNone; value: root.shell?.primaryScreen ?? "" }
+    Binding { target: Rinne; property: "editing"; restoreMode: Binding.RestoreNone; value: RinneEditor.open }
     // the compass lists the patterns of the world's rule
     Binding { target: Catalogue; property: "rule"; restoreMode: Binding.RestoreNone; value: Rinne.rule }
     Binding { target: Rinne; property: "stateDir"; restoreMode: Binding.RestoreNone; value: Quickshell.env("HOME") + "/.cache/the-line/rinne" }
@@ -218,12 +219,16 @@ Scope {
                 { keys: [["R"], ["Shift", "R"], ["Scroll"]], text: "Turn it" },
                 { keys: [["F"], ["Middle click"]], text: "Flip it" },
                 { keys: [["Space"]], text: "Play / pause" },
-                { keys: [["N"], ["→"]], text: "One generation" },
+                { keys: [["N"], ["→"]], text: "One generation (held: on)" },
+                { keys: [["←"]], text: "One generation back (held: back, faster and faster)" },
                 { keys: [["+"], ["−"]], text: "Faster / slower" },
                 { keys: [["X"]], text: "A random soup under the pointer" },
                 { keys: [["T"]], text: "Type a text (Tab: sign or burning)" },
                 { keys: [["C"]], text: "Held 1 s: clear the world" },
                 { keys: [["Ctrl", "Delete"]], text: "Wipe this screen" },
+                { keys: [["Scroll"], ["Ctrl", "Scroll"]], text: "Zoom at the pointer (Ctrl: with a pattern armed too)" },
+                { keys: [["Middle drag"], ["Two fingers"]], text: "Move over the world" },
+                { keys: [["Z"]], text: "The whole world, and back" },
                 { keys: [["Ctrl", "Z"], ["Ctrl", "Shift", "Z"]], text: "Undo / redo" },
                 { keys: [["Ctrl", "V"]], text: "Arm the clipboard's RLE (kept in Yours)" },
                 { keys: [["Esc"]], text: "Drop the pattern or the selection; again: leave" }

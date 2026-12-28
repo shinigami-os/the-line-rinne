@@ -458,6 +458,23 @@ QSize Rinne::worldSize(const QString &screen) const
     return QSize(m_plan.groups[size_t(group)].width, m_plan.groups[size_t(group)].height);
 }
 
+QVariantList Rinne::viewsOf(const QString &screen) const
+{
+    const Placement here = placement(screen);
+    if (here.group < 0)
+        return {};
+    auto rect = [&here](const QString &name, int x, int y, int width, int height) {
+        return QVariantMap {{QStringLiteral("screen"), name}, {QStringLiteral("x"), x - here.view.cellX},
+            {QStringLiteral("y"), y - here.view.cellY}, {QStringLiteral("width"), width}, {QStringLiteral("height"), height}};
+    };
+    const QSize world = worldSize(screen);
+    QVariantList out {rect(QString(), 0, 0, world.width(), world.height())};
+    for (const ViewPlan &v : m_plan.views)
+        if (v.group == here.group)
+            out.append(rect(QString::fromStdString(v.screen), v.cellX, v.cellY, v.cols, v.rows));
+    return out;
+}
+
 std::shared_ptr<const Snapshot> Rinne::snapshot(int group) const
 {
     return group >= 0 && group < int(m_runners.size()) ? m_runners[size_t(group)]->latest() : nullptr;

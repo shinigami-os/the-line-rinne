@@ -71,6 +71,17 @@ void RinneView::setDrawing(bool on)
     emit drawingChanged();
 }
 
+void RinneView::setZoom(qreal zoom)
+{
+    if (zoom == m_zoom)
+        return;
+    const bool other = (zoom > 0) != (m_zoom > 0);
+    m_zoom = zoom;
+    if (other)
+        remake();
+    emit lookChanged();
+}
+
 void RinneView::componentComplete()
 {
     QQuickItem::componentComplete();
@@ -99,6 +110,8 @@ void RinneView::geometryChange(const QRectF &newGeometry, const QRectF &oldGeome
 
 QRect RinneView::area() const
 {
+    if (m_zoom > 0 && m_rinne)
+        return QRect(QPoint(0, 0), m_rinne->worldSize(m_screen));
     return QRect(m_place.view.cellX, m_place.view.cellY, m_place.view.cols, m_place.view.rows);
 }
 
@@ -108,6 +121,11 @@ void RinneView::place()
 {
     m_place = m_rinne ? m_rinne->placement(m_screen) : Placement {};
     report();
+    remake();
+}
+
+void RinneView::remake()
+{
     m_remake = true;
     m_dirty = QRect();
     m_snapshot.reset();
@@ -169,14 +187,18 @@ QSGNode *RinneView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     // The item stands for the whole screen: lengths are the screen's, scaled to the item.
     const double sx = width() / m_place.screen.width(), sy = height() / m_place.screen.height();
     const double gap = std::max(m_gap, m_grid ? 1 : 0) / (window() ? window()->effectiveDevicePixelRatio() : 1.0);
+    const double cell = m_zoom > 0 ? m_zoom : m_rinne->cell();
+    // where the first cell of the texture is drawn
+    const QPointF at = m_zoom > 0 ? m_origin - QPointF(m_place.view.cellX, m_place.view.cellY) * m_zoom
+                                  : QPointF(m_place.view.offsetX, m_place.view.offsetY);
     CellUniforms &u = node->cellMaterial()->uniforms;
     u.trail = float(m_rinne->fade());
-    u.cell[0] = float(m_rinne->cell() * sx);
-    u.cell[1] = float(m_rinne->cell() * sy);
+    u.cell[0] = float(cell * sx);
+    u.cell[1] = float(cell * sy);
     u.gap[0] = float(gap * sx);
     u.gap[1] = float(gap * sy);
-    u.offset[0] = float(m_place.view.offsetX * sx);
-    u.offset[1] = float(m_place.view.offsetY * sy);
+    u.offset[0] = float(at.x() * sx);
+    u.offset[1] = float(at.y() * sy);
     u.cells[0] = float(cells.width());
     u.cells[1] = float(cells.height());
     premultiplied(m_background, u.background);

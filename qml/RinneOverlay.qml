@@ -8,7 +8,10 @@ import TheLine.Ui
 //   left drag   draw (a drag that starts on a live cell erases); with SHIFT it erases, with CTRL it selects
 //   left click  with a pattern armed: stamp it (it stays armed)
 //   right       the compass: held, release on a pattern to arm it; clicked, it stays open and a click picks
-//   middle click flip the armed pattern    wheel  turn it (with the compass open: slide its ruler)
+//   middle drag move over the world; clicked, it flips the armed pattern
+//   wheel       zoom at the pointer; with a pattern armed turn it (CTRL zooms); with the compass open slide its ruler
+//   two fingers on a touchpad move over the world
+// Zoomed or moved (RinneEditor.cameras), the whole world is drawn, with its edge and the outlines of its screens.
 // The compass also opens here from the bare desktop (RinneWallpaper's right button), over the windows.
 // The idle corruption is drawn here too, under everything else, and takes no input: the pointer and the
 // keys still reach the windows, and that input is what ends it.
@@ -27,7 +30,6 @@ Item {
     readonly property bool heldOnDesktop: RinneEditor.compassHeld && RinneEditor.compassFromDesktop
     readonly property bool wantsInput: here || (compassHere && !heldOnDesktop)
     readonly property bool wantsKeys: here || (compassHere && !heldOnDesktop)
-    readonly property real cell: Rinne.cell
     readonly property var pointerHere: RinneEditor.pointer?.screen === screenName ? RinneEditor.pointer : null
 
     // (the corruption's state, not its view's `visible`: that one reads false while this item is hidden)
@@ -79,6 +81,30 @@ Item {
     }
 
     // ------------------------------------------------------------------ the editor
+    readonly property var camera: RinneEditor.cameras[screenName] ?? null
+    readonly property point usual: Rinne.screens && Rinne.cell ? Rinne.pointOf(screenName, 0, 0) : Qt.point(0, 0)
+    // The cells as they are drawn, `px` big, the screen's cell (0, 0) at (ox, oy): sliding to a new zoom, following a drag.
+    property real px: camera?.px ?? Rinne.cell
+    property real ox: camera?.x ?? usual.x
+    property real oy: camera?.y ?? usual.y
+    readonly property bool zoomed: camera !== null || px !== Rinne.cell || ox !== usual.x || oy !== usual.y
+
+    Behavior on px {
+        enabled: root.here && !mouse.moving
+        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+    }
+    Behavior on ox {
+        enabled: root.here && !mouse.moving
+        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+    }
+    Behavior on oy {
+        enabled: root.here && !mouse.moving
+        NumberAnimation { duration: Anim.base; easing.type: Anim.easing }
+    }
+
+    // the cell under a pointer that did not move
+    onCameraChanged: if (here && mouse.containsMouse) mouse.point(mouse.mouseX, mouse.mouseY)
+
     Rectangle {
         anchors.fill: parent
         visible: root.here
@@ -90,8 +116,10 @@ Item {
         visible: root.here
         screen: root.screenName
         drawing: root.here
-        gap: Math.max(1, RinneConfig.gap)
-        grid: true
+        zoom: root.zoomed ? root.px : 0
+        origin: Qt.point(root.ox, root.oy)
+        gap: root.px < 4 ? 0 : Math.max(1, RinneConfig.gap)
+        grid: root.px >= 6   // (smaller, it would be all there is to see)
         backgroundColor: "#000000"
         aliveColor: RinneConfig.look.alive
         bornColor: RinneConfig.look.born
@@ -99,14 +127,42 @@ Item {
         gridColor: RinneConfig.look.grid
     }
 
+    // zoomed: the world's edge, and the screens on it
+    Repeater {
+        model: root.here && root.zoomed ? Rinne.viewsOf(root.screenName) : []
+
+        Rectangle {
+            id: view
+
+            required property var modelData
+
+            x: root.ox + modelData.x * root.px
+            y: root.oy + modelData.y * root.px
+            width: modelData.width * root.px
+            height: modelData.height * root.px
+            color: "transparent"
+            border.width: 1
+            border.color: modelData.screen === "" ? Theme.border : Theme.borderStrong
+
+            Text {
+                x: 6
+                y: 5
+                textFormat: Text.PlainText
+                text: view.modelData.screen
+                font.family: Theme.fontMono
+                font.pixelSize: 10
+                color: Theme.muted
+            }
+        }
+    }
+
     // the cell under the pointer, when nothing is armed
     Rectangle {
-        visible: root.pointerHere !== null && !RinneEditor.armed
-        readonly property point at: root.pointerHere ? Rinne.pointOf(root.screenName, root.pointerHere.x, root.pointerHere.y) : Qt.point(0, 0)
-        x: at.x
-        y: at.y
-        width: root.cell
-        height: root.cell
+        visible: root.pointerHere !== null && !RinneEditor.armed && !mouse.moving
+        x: root.ox + (root.pointerHere?.x ?? 0) * root.px
+        y: root.oy + (root.pointerHere?.y ?? 0) * root.px
+        width: root.px
+        height: root.px
         color: "transparent"
         border.width: 1
         border.color: Theme.borderStrong
@@ -117,26 +173,22 @@ Item {
         visible: root.pointerHere !== null && RinneEditor.armed !== null
         pattern: RinneEditor.armed?.rle ?? ""
         symmetry: RinneEditor.symmetry
-        cell: root.cell
+        cell: root.px
         color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
-        readonly property point at: root.pointerHere
-            ? Rinne.pointOf(root.screenName, root.pointerHere.x - Math.floor(cols / 2), root.pointerHere.y - Math.floor(rows / 2))
-            : Qt.point(0, 0)
-        x: at.x
-        y: at.y
-        width: cols * root.cell
-        height: rows * root.cell
+        x: root.ox + ((root.pointerHere?.x ?? 0) - Math.floor(cols / 2)) * root.px
+        y: root.oy + ((root.pointerHere?.y ?? 0) - Math.floor(rows / 2)) * root.px
+        width: cols * root.px
+        height: rows * root.px
     }
 
     // the selection
     Rectangle {
         readonly property var sel: RinneEditor.selection?.screen === root.screenName ? RinneEditor.selection : null
-        readonly property point at: sel ? Rinne.pointOf(root.screenName, sel.x, sel.y) : Qt.point(0, 0)
         visible: sel !== null
-        x: at.x
-        y: at.y
-        width: (sel?.w ?? 0) * root.cell
-        height: (sel?.h ?? 0) * root.cell
+        x: root.ox + (sel?.x ?? 0) * root.px
+        y: root.oy + (sel?.y ?? 0) * root.px
+        width: (sel?.w ?? 0) * root.px
+        height: (sel?.h ?? 0) * root.px
         color: "transparent"
         border.width: 1
         border.color: Theme.accent
@@ -147,14 +199,26 @@ Item {
 
         property bool selecting: false
         property point from
+        // the middle button: where it went down, and what the screen showed then; moving: it has moved, or two fingers do
+        property var grip: null
+        property bool moving: false
 
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         enabled: root.here || root.compassHere
+        cursorShape: moving && grip ? Qt.ClosedHandCursor : Qt.ArrowCursor
 
-        function cellOf(m) {
-            return Rinne.cellAt(root.screenName, m.x, m.y);
+        // The world's cell under a point, or the one nearest to it; the pointer is on none (`pointer` null) beside the world.
+        function point(x, y) {
+            const c = RinneEditor.cellAt(root.screenName, x, y), near = RinneEditor.nearest(root.screenName, c);
+            RinneEditor.pointer = near.x === c.x && near.y === c.y ? { screen: root.screenName, x: c.x, y: c.y } : null;
+            return near;
+        }
+        function letGo() {
+            selecting = moving = false;
+            grip = null;
+            RinneEditor.strokeEnd();
         }
 
         onPositionChanged: m => {
@@ -162,8 +226,15 @@ Item {
                 RinneEditor.compassPointer = Qt.point(m.x, m.y);
                 return;
             }
-            const c = cellOf(m);
-            RinneEditor.pointer = { screen: root.screenName, x: c.x, y: c.y };
+            if (grip) {
+                const dx = m.x - grip.x, dy = m.y - grip.y;
+                moving = moving || Math.hypot(dx, dy) >= 4;
+                if (moving)
+                    RinneEditor.look(root.screenName, grip.camera.px, grip.camera.x + dx, grip.camera.y + dy);
+                return;
+            }
+            const beside = root.pointerHere === null;
+            const c = point(m.x, m.y);
             if (!(pressedButtons & Qt.LeftButton))
                 return;
             if (selecting)
@@ -171,7 +242,9 @@ Item {
                     screen: root.screenName, x: Math.min(from.x, c.x), y: Math.min(from.y, c.y),
                     w: Math.abs(c.x - from.x) + 1, h: Math.abs(c.y - from.y) + 1
                 };
-            else if (!RinneEditor.armed)
+            else if (!RinneEditor.armed && root.pointerHere && beside)
+                RinneEditor.strokeFrom(c.x, c.y);
+            else if (!RinneEditor.armed && root.pointerHere)
                 RinneEditor.strokeTo(c.x, c.y);
         }
         onExited: if (RinneEditor.pointer?.screen === root.screenName) RinneEditor.pointer = null
@@ -182,21 +255,23 @@ Item {
                 RinneEditor.compassPicked(compass.release());
                 return;
             }
-            const c = cellOf(m);
+            const c = point(m.x, m.y);
             if (m.button === Qt.RightButton) {
                 RinneEditor.compassOpen(root.screenName, m.x, m.y, true);
             } else if (m.button === Qt.MiddleButton) {
-                if (RinneEditor.armed)
-                    RinneEditor.flip();
+                if (!(m.buttons & Qt.LeftButton))
+                    grip = { x: m.x, y: m.y, camera: RinneEditor.cameraOf(root.screenName) };
             } else if (RinneEditor.armed) {
-                RinneEditor.stamp(root.screenName, c.x, c.y);
+                if (root.pointerHere)
+                    RinneEditor.stamp(root.screenName, c.x, c.y);
             } else if (m.modifiers & Qt.ControlModifier) {
                 selecting = true;
                 from = c;
                 RinneEditor.selection = { screen: root.screenName, x: c.x, y: c.y, w: 1, h: 1 };
             } else {
                 RinneEditor.selection = null;
-                RinneEditor.strokeStart(root.screenName, c.x, c.y, (m.modifiers & Qt.ShiftModifier) !== 0);
+                if (root.pointerHere)
+                    RinneEditor.strokeStart(root.screenName, c.x, c.y, (m.modifiers & Qt.ShiftModifier) !== 0);
             }
         }
         onReleased: m => {
@@ -204,14 +279,31 @@ Item {
                 RinneEditor.compassUp();
                 return;
             }
-            selecting = false;
-            RinneEditor.strokeEnd();
+            if (m.button === Qt.MiddleButton && grip && !moving && RinneEditor.armed)
+                RinneEditor.flip();
+            letGo();
         }
+        // the press taken away (the editor closed, the lock came): as a release
+        onCanceled: letGo()
         onWheel: w => {
+            const ctrl = (w.modifiers & Qt.ControlModifier) !== 0;
+            const fingers = w.pixelDelta.x !== 0 || w.pixelDelta.y !== 0;
+            if (fingers && !ctrl && !root.compassHere && !RinneEditor.armed) {
+                const c = RinneEditor.cameraOf(root.screenName);
+                moving = true;
+                RinneEditor.look(root.screenName, c.px, c.x + w.pixelDelta.x, c.y + w.pixelDelta.y);
+                moving = grip !== null;
+                return;
+            }
+            const n = RinneEditor.notches(w);
+            if (n === 0)
+                return;
             if (root.compassHere)
-                compass.scroll(w.angleDelta.y > 0 ? -1 : 1);
-            else if (RinneEditor.armed)
-                RinneEditor.turn(w.angleDelta.y > 0 ? -1 : 1);
+                compass.scroll(-n);
+            else if (RinneEditor.armed && !ctrl)
+                RinneEditor.turn(-n);
+            else
+                RinneEditor.zoom(root.screenName, n, w.x, w.y);
         }
     }
 
@@ -292,6 +384,7 @@ Item {
             : RinneEditor.naming ? "save as › " + RinneEditor.name + "▏   Enter save   Esc"
             : RinneEditor.armed ? RinneEditor.armed.name + "   click stamp   R turn   F flip   Esc drop"
             : RinneEditor.selection ? RinneEditor.selection.w + " × " + RinneEditor.selection.h + " selected   Del clear   Ctrl+X cut   Ctrl+C copy   Enter pick up   M move   X soup   Ctrl+S save   Esc"
-            : "Rinne   " + (RinneEditor.seenPlaying ? "playing" : "paused") + "   Space play   N step   Right patterns   1-9 favourites   T text   Ctrl drag select   Ctrl+Z undo   Esc leave"
+            : "Rinne   " + (RinneEditor.seenPlaying ? "playing" : "paused") + "   Space play   ← → step   Right patterns   1-9 favourites   T text   Ctrl drag select   Scroll zoom   Z "
+                + (root.camera ? "back" : "whole world") + "   Ctrl+Z undo   Esc leave"
     }
 }

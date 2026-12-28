@@ -99,6 +99,9 @@ public:
     Q_INVOKABLE int groupOf(const QString &screen) const { return placement(screen).group; }   // -1: not a Rinne screen
     Q_INVOKABLE QStringList screensOf(int group) const;
     Q_INVOKABLE QSize worldSize(const QString &screen) const;   // its world in cells, 0 x 0: not a Rinne screen
+    // Its world, then the screens on it, where they are in that screen's cells: [{ screen ("" for the world), x, y,
+    // width, height }]; empty: not a Rinne screen.
+    Q_INVOKABLE QVariantList viewsOf(const QString &screen) const;
     Q_INVOKABLE QPoint cellAt(const QString &screen, qreal x, qreal y) const;   // the cell under a point (logical px)
     Q_INVOKABLE QPointF pointOf(const QString &screen, int x, int y) const;    // where that cell's top-left is drawn
     Q_INVOKABLE bool aliveAt(const QString &screen, int x, int y) const;

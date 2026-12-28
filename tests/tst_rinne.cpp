@@ -371,6 +371,24 @@ private slots:
         QTRY_COMPARE(r.past("DP-2"), 400);
     }
 
+    // A world of two screens as one of them sees it: the world, then the screens, in that screen's cells.
+    void viewsInAScreensCells()
+    {
+        Rinne r;
+        r.setScreens({Laptop[1], Laptop[2]});
+        auto view = [&r](const char *screen, int i) {
+            const QVariantMap v = r.viewsOf(screen).at(i).toMap();
+            return std::pair(v.value("screen").toString(),
+                QRect(v.value("x").toInt(), v.value("y").toInt(), v.value("width").toInt(), v.value("height").toInt()));
+        };
+        QCOMPARE(r.viewsOf("DP-2").size(), 3);
+        QCOMPARE(view("HDMI-A-1", 0), std::pair(QString(), QRect(-240, 0, 480, 135)));
+        QCOMPARE(view("HDMI-A-1", 1), std::pair(QString("DP-2"), QRect(-240, 0, 240, 135)));
+        QCOMPARE(view("HDMI-A-1", 2), std::pair(QString("HDMI-A-1"), QRect(0, 0, 240, 135)));
+        QCOMPARE(view("DP-2", 2), std::pair(QString("HDMI-A-1"), QRect(240, 0, 240, 135)));
+        QVERIFY(r.viewsOf("nowhere").isEmpty());
+    }
+
     // Under Brian's Brain: a copy keeps the dying cells and says its rule, and so does a layout change.
     void dyingCellsAreCarried()
     {

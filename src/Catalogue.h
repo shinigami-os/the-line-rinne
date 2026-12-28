@@ -36,6 +36,8 @@ class Catalogue : public QObject {
     Q_PROPERTY(QString yoursDir READ yoursDir WRITE setYoursDir NOTIFY changed)
     // The world's rule ("B3/S23"); "" lists every pattern.
     Q_PROPERTY(QString rule READ rule WRITE setRule NOTIFY changed)
+    // A small spaceship of that rule, heading down (shipOf), as RLE; "" when none is known.
+    Q_PROPERTY(QString ship READ ship NOTIFY changed)
 
 public:
     explicit Catalogue(QObject *parent = nullptr);
@@ -47,6 +49,7 @@ public:
     void setYoursDir(const QString &dir);
     QString rule() const { return m_rule; }
     void setRule(const QString &rule);
+    QString ship() const { return m_ship; }
 
     // The pattern with this id, else the first one with this name (any case), whatever its rule; or an empty map.
     Q_INVOKABLE QVariantMap pattern(const QString &idOrName) const;
@@ -62,7 +65,7 @@ public:
     Q_INVOKABLE void reload();
 
     // A rule in one spelling ("b3/s23", "23/3" -> "B3/S23"); "" when it is not one a world can have.
-    static QString normalRule(const QString &rule);
+    Q_INVOKABLE static QString normalRule(const QString &rule);
 
 signals:
     void changed();
@@ -75,10 +78,12 @@ private:
     };
 
     void list();
+    void findShip();
 
     QStringList m_dirs;
     QString m_yoursDir;
     QString m_rule = QStringLiteral("B3/S23");
+    QString m_ship;
     QHash<QString, QList<Item>> m_items;   // by family, sorted
     QVariantList m_families;
     QHash<QString, QVariantMap> m_byId;

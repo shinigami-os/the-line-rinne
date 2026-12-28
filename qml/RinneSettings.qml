@@ -18,7 +18,7 @@ QtObject {
     readonly property string settled: RinneConfig.settled
     readonly property int settledDelay: RinneConfig.settledDelay
     readonly property int cell: RinneConfig.cell
-    readonly property string rule: RinneConfig.rule
+    readonly property string rule: Catalogue.normalRule(RinneConfig.rule) || "B3/S23"
     readonly property string start: RinneConfig.start
     readonly property real density: RinneConfig.density
     readonly property string colors: RinneConfig.colors
@@ -31,7 +31,10 @@ QtObject {
     readonly property bool corruption: RinneConfig.corruption
     readonly property string patternsFolder: Catalogue.yoursDir
 
+    // (a rule in its one spelling, whichever way it was typed, so that a named one is seen as itself)
     function set(key, value) {
+        if (key === "rule")
+            value = Catalogue.normalRule(value) || rule;
         RinneConfig.set(key, value);
     }
 
@@ -67,9 +70,16 @@ QtObject {
           choices: [{ value: "B3/S23", label: "Life" }, { value: "B36/S23", label: "HighLife" },
                     { value: "B3678/S34678", label: "Day & Night" }, { value: "B368/S245", label: "Morley" },
                     { value: "B36/S125", label: "2x2" }] },
+        { group: "World", key: "rule", kind: "choice", label: "Fading rules",
+          sub: "A dead cell fades out step by step, and nothing is born in it meanwhile",
+          keywords: "rule generations states brian's brain star wars faders fireworks spirals",
+          choices: [{ value: "B2/S/3", label: "Brian's Brain" }, { value: "B2/S345/4", label: "Star Wars" },
+                    { value: "B2/S2/25", label: "Faders" }, { value: "B13/S2/21", label: "Fireworks" },
+                    { value: "B234/S2/5", label: "Spirals" }] },
         { group: "World", key: "rule", kind: "text", label: "Any rule", placeholder: "B3/S23",
-          sub: "B (births) and S (survivals): the neighbour counts", keywords: "rule custom birth survival",
-          validate: "^[Bb][0-8]*/[Ss][0-8]*$" },
+          sub: "B (births) and S (survivals), the neighbour counts; a third number: the states of a fading rule",
+          keywords: "rule custom birth survival generations states",
+          validate: "^[Bb][0-8]*/?[Ss][0-8]*(/[CcGg]?[0-9]+|[CcGg][0-9]+)?$|^[0-8]*/[0-8]*(/[0-9]+)?$" },
         { group: "World", key: "start", kind: "choice", label: "Start with",
           sub: "When the shell starts", keywords: "start restore last random empty",
           choices: [{ value: "last", label: "last world" }, { value: "random", label: "random soup" }, { value: "empty", label: "empty" }] },
@@ -88,7 +98,7 @@ QtObject {
         { group: "Look", key: "gap", kind: "slider", min: 0, max: 2, step: 1, unit: "px", label: "Gap",
           sub: "Between cells", keywords: "gap space cells" },
         { group: "Look", key: "trail", kind: "slider", min: 0, max: 15, step: 1, unit: "gen", label: "Trail",
-          sub: "Dead cells fade for this long", keywords: "trail fade ghost" },
+          sub: "Dead cells fade for this long (a fading rule has its own)", keywords: "trail fade ghost" },
 
         { group: "Drawing", key: "desktopDraw", kind: "toggle", label: "Draw on the bare desktop",
           sub: "Left drag draws, right button: the patterns", keywords: "draw desktop mouse click" },

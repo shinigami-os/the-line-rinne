@@ -239,6 +239,12 @@ private slots:
         QVERIFY(patternsOf(c, "spaceships").contains("Glider"));
         QVERIFY(patternsOf(c, "yours").contains("Replicator"));
         QCOMPARE(Catalogue::normalRule("23/3"), QString("B3/S23"));
+        QVERIFY(c.ship().isEmpty());
+        c.setRule("B3/S23");
+        QCOMPARE(c.size(c.ship()), QSize(3, 3));
+        c.setRule("/2/3");
+        QCOMPARE(c.rule(), QString("B2/S/3"));
+        QCOMPARE(c.size(c.ship()), QSize(2, 2));
         QCOMPARE(Catalogue::normalRule(" 345/2/4 "), QString("B2/S345/4"));
         QCOMPARE(Catalogue::normalRule("WireWorld"), QString());
     }

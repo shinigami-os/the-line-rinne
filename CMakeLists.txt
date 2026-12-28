@@ -17,6 +17,7 @@ add_library(rinne_engine STATIC
     src/World.h src/World.cpp
     src/Pattern.h src/Pattern.cpp
     src/Font.h src/Font.cpp
+    src/Ship.h src/Ship.cpp
     src/Settle.h src/Settle.cpp
     src/Layout.h src/Layout.cpp
     src/Burn.h src/Burn.cpp

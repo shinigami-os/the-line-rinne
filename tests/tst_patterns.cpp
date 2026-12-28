@@ -1,6 +1,8 @@
-// Patterns: the RLE and plaintext readers and writer, the symmetries, what bad input does, and the Kira font.
+// Patterns: the RLE and plaintext readers and writer, the symmetries, what bad input does, the Kira font, and the small
+// spaceship of each rule.
 #include "Font.h"
 #include "Pattern.h"
+#include "Ship.h"
 #include "World.h"
 
 #include <QtTest>
@@ -220,6 +222,28 @@ private slots:
     }
 
     // The methuselahs Add life uses: five of them, each still alive and changing after 100 generations alone.
+    void shipsOfTheRules()
+    {
+        struct Case {
+            const char *rule;
+            int population;   // of its ship, 0: none
+        };
+        for (const Case &c : {Case {"B3/S23", 5}, {"B36/S23", 5}, {"B368/S245", 5}, {"B36/S125", 6}, {"B3678/S34678", 0},
+                 {"B2/S/3", 2}, {"B2/S345/4", 2}, {"B2/S2/25", 2}, {"B234/S2/5", 2}, {"B2/S/128", 2}, {"B13/S2/21", 1},
+                 {"B2/S", 0}, {"B/S", 0}}) {
+            Rule r;
+            QVERIFY(Rule::parse(c.rule, r));
+            const Pattern ship = shipOf(r);
+            QVERIFY2(ship.population() == c.population, c.rule);
+            int dx = 0, dy = 0;
+            if (c.population > 1)
+                QVERIFY2(travels(ship, r, &dx, &dy) && dx >= 0 && dy > 0, c.rule);   // heading down
+        }
+        Pattern block;
+        QVERIFY(readRle("x = 2, y = 2\n2o$2o!", block));
+        QVERIFY(!travels(block, Rule::conway()));
+    }
+
     void methuselahsLive()
     {
         QCOMPARE(int(methuselahs().size()), 5);

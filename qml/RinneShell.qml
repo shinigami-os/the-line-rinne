@@ -79,8 +79,9 @@ Scope {
     }
 
     // ------------------------------------------------------------------ a glider for each toast
-    // It enters under the line at the screen's middle, where the toast grows, heading down and to one side. One stamp:
-    // the next generation draws it. Only into a world that plays (a still world would keep it frozen there).
+    // The rule's own small spaceship (none known: nothing comes). It enters under the line at the screen's middle, where
+    // the toast grows, heading down, and to one side when it is a diagonal one. One stamp: the next generation draws it.
+    // Only into a world that plays (a still world would keep it frozen there).
     Connections {
         target: root.shell ?? null
 
@@ -88,11 +89,10 @@ Scope {
             if (!RinneConfig.notifGliders || !root.running || Rinne.groupOf(screen) < 0)
                 return;
             const s = Quickshell.screens.find(q => q.name === screen);
-            const glider = Catalogue.pattern("classics/glider").rle ?? "";
-            if (!s || glider === "")
+            if (!s || Catalogue.ship === "")
                 return;
             const c = Rinne.cellAt(screen, s.width / 2 + (Math.random() - 0.5) * 160, 2);
-            Rinne.stamp(glider, screen, c.x - 1, Math.max(0, c.y), Math.random() < 0.5 ? 4 : 0);
+            Rinne.stamp(Catalogue.ship, screen, c.x - 1, Math.max(0, c.y), Math.random() < 0.5 ? 4 : 0);
         }
     }
 

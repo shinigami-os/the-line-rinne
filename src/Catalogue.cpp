@@ -2,7 +2,8 @@
 
 #include "Font.h"
 #include "Pattern.h"
-#include "World.h"
+#include "Rule.h"
+#include "Ship.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -161,6 +162,7 @@ Catalogue::Catalogue(QObject *parent)
     , m_yoursDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
           + QStringLiteral("/the-line/rinne/yours"))
 {
+    findShip();
     reload();
 }
 
@@ -186,8 +188,16 @@ void Catalogue::setRule(const QString &rule)
     if (r == m_rule)
         return;
     m_rule = r;
+    findShip();
     list();
     emit changed();
+}
+
+void Catalogue::findShip()
+{
+    Rule r;
+    const Pattern ship = Rule::parse(m_rule.toStdString(), r) ? shipOf(r) : Pattern();
+    m_ship = ship.width == 0 ? QString() : QString::fromStdString(writeRle(ship));
 }
 
 QString Catalogue::normalRule(const QString &rule)

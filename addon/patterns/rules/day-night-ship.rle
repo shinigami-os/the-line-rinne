@@ -1,0 +1,4 @@
+#N Rocket
+#C Thirteen cells; the same shape cut out of solid cells flies just as well.
+x = 5, y = 5, rule = B3678/S34678
+2bo$ob2o$5o$ob2o$2bo!

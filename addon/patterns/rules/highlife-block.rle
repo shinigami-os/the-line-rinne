@@ -1,0 +1,4 @@
+#N Block
+#C Four cells, as in Life.
+x = 2, y = 2, rule = B36/S23
+2o$2o!

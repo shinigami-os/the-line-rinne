@@ -1,0 +1,4 @@
+#N Key
+#C Five cells that turn over.
+x = 3, y = 3, rule = B368/S245
+obo$bo$2o!

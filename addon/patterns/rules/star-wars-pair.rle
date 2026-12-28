@@ -1,0 +1,4 @@
+#N Pair
+#C Two cells side by side with two rows dying behind.
+x = 2, y = 3, rule = B2/S345/4
+2A$2B$2C!

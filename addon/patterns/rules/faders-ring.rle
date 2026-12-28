@@ -1,0 +1,4 @@
+#N Ring
+#C Two cells open into a ring that grows for ever.
+x = 2, y = 1, rule = B2/S2/25
+2A!

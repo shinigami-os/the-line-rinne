@@ -1,0 +1,4 @@
+#N Glider
+#C Five cells, one diagonally every seven generations.
+x = 4, y = 4, rule = B368/S245
+2bo$3bo$obo$bo!

@@ -1,0 +1,4 @@
+#N Fan
+#C A cross with sparks turning around it, back every five generations.
+x = 6, y = 5, rule = B2/S345/4
+.A$B.A.C$C4AB$.2A.C$.B!

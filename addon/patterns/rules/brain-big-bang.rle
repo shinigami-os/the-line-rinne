@@ -1,0 +1,4 @@
+#N Big bang
+#C Two live cells and three dying ones: enough to fill the world.
+x = 3, y = 3, rule = B2/S/3
+B.B$B.A$2.A!

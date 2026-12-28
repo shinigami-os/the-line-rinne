@@ -1,0 +1,4 @@
+#N Glider
+#C Six cells, one diagonally every eight generations.
+x = 5, y = 4, rule = B36/S125
+2b3o2$obo$3bo!

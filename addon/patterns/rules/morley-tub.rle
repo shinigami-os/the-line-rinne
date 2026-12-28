@@ -1,0 +1,4 @@
+#N Tub
+#C Four cells, as in Life.
+x = 3, y = 3, rule = B368/S245
+bo$obo$bo!

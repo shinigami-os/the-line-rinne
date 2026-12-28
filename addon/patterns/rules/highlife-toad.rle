@@ -1,0 +1,4 @@
+#N Toad
+#C Six cells, as in Life.
+x = 4, y = 2, rule = B36/S23
+b3o$3o!

@@ -51,7 +51,8 @@ public:
     void setRule(const QString &rule);
     QString ship() const { return m_ship; }
 
-    // The pattern with this id, else the first one with this name (any case), whatever its rule; or an empty map.
+    // The pattern with this id, else the first one with this name (any case), of the world's rule rather than another; or
+    // an empty map.
     Q_INVOKABLE QVariantMap pattern(const QString &idOrName) const;
     // The patterns of the world's rule every word of `query` is found in, the closest first: by name, then by group ("p3",
     // "c/4") or family; by what is said about them when there is none. `family`: only that one's, when it has some.
@@ -78,6 +79,7 @@ private:
     };
 
     void list();
+    bool listed(const Item &item) const { return m_rule.isEmpty() || item.rule.isEmpty() || item.rule == m_rule; }
     void findShip();
 
     QStringList m_dirs;

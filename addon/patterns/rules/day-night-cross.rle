@@ -1,0 +1,4 @@
+#N Cross
+#C Five cells on a cross.
+x = 3, y = 3, rule = B3678/S34678
+obo$bo$obo!

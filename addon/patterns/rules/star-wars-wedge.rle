@@ -1,0 +1,4 @@
+#N Wedge
+#C Three live cells, a cell every generation.
+x = 4, y = 3, rule = B2/S345/4
+CBA$.CBA$.CBA!

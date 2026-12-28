@@ -1,0 +1,4 @@
+#N Snake
+#C Five cells that turn over.
+x = 3, y = 3, rule = B36/S125
+2bo$obo$2o!

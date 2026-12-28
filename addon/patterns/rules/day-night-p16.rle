@@ -1,0 +1,4 @@
+#N Tumbler
+#C Five cells that take sixteen generations to come back.
+x = 2, y = 3, rule = B3678/S34678
+bo$2o$2o!

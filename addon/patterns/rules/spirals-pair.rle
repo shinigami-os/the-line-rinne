@@ -1,0 +1,4 @@
+#N Pair
+#C Two cells side by side with three rows dying behind.
+x = 2, y = 4, rule = B234/S2/5
+2A$2B$2C$2D!

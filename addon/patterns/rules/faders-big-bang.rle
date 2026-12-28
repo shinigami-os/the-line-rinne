@@ -1,0 +1,4 @@
+#N Big bang
+#C Three cells that fill the world.
+x = 2, y = 2, rule = B2/S2/25
+A$2A!

@@ -1,5 +1,5 @@
-// The catalogue: every pattern of every source as its index says (checked against what it is: still, its period, its
-// speed, a gun that grows, a methuselah that lives, diehard that dies at 130), none of them twice, the families in the
+// The catalogue: every pattern of every source as its index says (run under its rule: still, its period, its speed, a
+// gun that grows, a methuselah that lives, diehard that dies at 130), none of them twice, the families in the
 // compass's order and each in its own order, the rule filter, the Kira patterns at the head of "Yours", saving to
 // yours.
 #include "Catalogue.h"
@@ -73,7 +73,7 @@ private slots:
             QVERIFY(!list.isEmpty());
             for (const QJsonValue &v : list) {
                 const QJsonObject o = v.toObject();
-                QTest::newRow(qPrintable(source + ": " + o.value("name").toString()))
+                QTest::newRow(qPrintable(source + "/" + o.value("file").toString()))
                     << root.filePath(source + "/" + o.value("file").toString()) << o.value("check").toObject();
             }
         }
@@ -85,7 +85,10 @@ private slots:
         QFETCH(QString, file);
         QFETCH(QJsonObject, check);
         const Pattern p = readFile(file);
-        QCOMPARE(p.rule, std::string("B3/S23"));
+        Rule rule;
+        QVERIFY(Rule::parse(p.rule, rule));
+        QCOMPARE(p.rule, rule.text());   // in its one spelling
+        QCOMPARE(rule == Rule::conway(), !file.contains("/rules/"));
         if (check.isEmpty())
             return;   // too long to check here (a period over 600, over 3000 cells): trusted to the source
         const int steps = check.value("period").toInt() + check.value("grows").toInt() + check.value("lives").toInt()
@@ -93,12 +96,14 @@ private slots:
         const int margin = 32 + (check.contains("period") ? 0 : steps / 2);
         const int side = std::max(p.width, p.height) + 2 * margin;
         World w(side, side);
+        w.setRule(rule);
         w.stamp(p, margin, margin);
         const Pattern start = w.toPattern();
         if (check.contains("period")) {
             const int period = check.value("period").toInt();
             const int dx = check.value("dx").toInt(), dy = check.value("dy").toInt();
             World moved(side, side);
+            moved.setRule(rule);
             moved.stamp(p, margin + dx, margin + dy);
             for (int i = 1; i <= period; ++i) {
                 w.step();
@@ -125,13 +130,24 @@ private slots:
         }
     }
 
-    // No pattern is listed twice, turned or mirrored (the importer leaves out what an earlier source has).
+    // No pattern is listed twice, turned or mirrored (the importer leaves out what an earlier source has); each rule named
+    // in the settings has some.
+    void noPatternTwice_data()
+    {
+        QTest::addColumn<int>("least");
+        QTest::newRow("B3/S23") << 370;
+        for (const char *rule : {"B36/S23", "B3678/S34678", "B368/S245", "B36/S125", "B2/S/3", "B2/S345/4", "B2/S2/25", "B234/S2/5"})
+            QTest::newRow(rule) << 3;
+        QTest::newRow("B13/S2/21") << 1;
+    }
     void noPatternTwice()
     {
+        QFETCH(int, least);
         QTemporaryDir yours;
         Catalogue c;
         c.setYoursDir(yours.path());
         c.setDirs({RINNE_PATTERNS});
+        c.setRule(QTest::currentDataTag());
         QHash<QByteArray, QString> seen;
         for (const QVariant &f : c.families()) {
             for (const QVariant &v : f.toMap().value("patterns").toList()) {
@@ -145,7 +161,7 @@ private slots:
                 seen.insert(form, e.value("id").toString());
             }
         }
-        QVERIFY(seen.size() > 300);
+        QVERIFY(seen.size() >= least);
     }
 
     void familiesInTheCompassOrder()
@@ -231,7 +247,7 @@ private slots:
         QVERIFY(!patternsOf(c, "yours").contains("Replicator"));
         c.setRule("b36/s23");
         QCOMPARE(c.rule(), QString("B36/S23"));
-        QVERIFY(patternsOf(c, "spaceships").isEmpty());
+        QCOMPARE(patternsOf(c, "spaceships"), QStringList({"Glider"}));   // HighLife's own
         QVERIFY(patternsOf(c, "yours").contains("Replicator"));
         QVERIFY(patternsOf(c, "yours").contains("Kira Linux (sign)"));
         QCOMPARE(c.pattern("classics/glider").value("name").toString(), QString("Glider"));   // still found by id
@@ -259,6 +275,9 @@ private slots:
         QCOMPARE(c.pattern("glider").value("id").toString(), QString("classics/glider"));
         QCOMPARE(c.pattern("COPPERHEAD").value("family").toString(), QString("spaceships"));
         QVERIFY(c.pattern("no such pattern").isEmpty());
+        c.setRule("B2/S345/4");
+        QCOMPARE(c.pattern("pair").value("id").toString(), QString("rules/star-wars-pair"));   // the world's rule first
+        QCOMPARE(c.pattern("copperhead").value("name").toString(), QString("Copperhead"));   // then any
     }
 
     // Typed in the compass: the closest name first, then the groups and families, then the descriptions.
@@ -294,7 +313,7 @@ private slots:
         QVERIFY(names("no such pattern").isEmpty());
         QVERIFY(names("z").size() < 20);                               // one letter: the names only
         c.setRule("B36/S23");
-        QVERIFY(names("glider").isEmpty());                            // the world's rule only, as the compass
+        QCOMPARE(names("glider"), QStringList({"Glider"}));            // the world's rule only, as the compass
     }
 
     // Plaintext files work in yours too; the newest file comes first after the Kira patterns.

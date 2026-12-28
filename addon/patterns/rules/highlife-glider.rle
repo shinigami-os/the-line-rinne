@@ -1,0 +1,4 @@
+#N Glider
+#C Life's glider flies here too.
+x = 3, y = 3, rule = B36/S23
+bo$2bo$3o!

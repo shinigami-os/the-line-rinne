@@ -1,0 +1,4 @@
+#N Roller
+#C Six cells that take twenty-six generations to come back.
+x = 4, y = 3, rule = B36/S125
+2o$b2o$2b2o!

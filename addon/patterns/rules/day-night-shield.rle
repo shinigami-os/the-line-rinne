@@ -1,0 +1,4 @@
+#N Shield
+#C Twelve cells: a small piece of day.
+x = 5, y = 4, rule = B3678/S34678
+2bo$5o$5o$2bo!

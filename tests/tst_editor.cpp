@@ -207,6 +207,34 @@ private slots:
         }
     }
 
+    // Another rule, with dying cells: the compass lists its patterns, and stamps their dying cells too.
+    void patternsOfAnotherRule()
+    {
+        js("Rinne.rule = Catalogue.rule = 'B2/S345/4'");
+        click(Qt::RightButton, 960, 540);
+        move(960, 480);   // north: the spaceships
+        QTRY_COMPARE(js("compass.rulerFamily").toInt(), 0);
+        QCOMPARE(ruler(), QStringList({"Pair", "Wedge", "Arrow"}));
+        shot("star-wars-ships");
+        type("gun");
+        QCOMPARE(ruler(), QStringList({"Turning gun"}));
+        press(Qt::Key_Return);
+        QCOMPARE(js("RinneEditor.armed.name").toString(), QString("Turning gun"));
+        move(1200, 500);
+        shot("star-wars-ghost");
+        click(Qt::LeftButton, 1200, 500);
+        const QString put = QStringLiteral("Rinne.copy('A', 140, 50, 20, 20).split('\\n').slice(1).join('')");
+        QTRY_COMPARE(js(put).toString(), QString("A.BA$A.AB$.ABA$.ABA!"));
+        press(Qt::Key_Escape);
+        for (int i = 0; i < 80; ++i)
+            press(Qt::Key_N);
+        QTRY_VERIFY(js("Rinne.figures()[0].population").toInt() > 40);
+        shot("star-wars");
+        hold(Qt::Key_Left, 60);
+        QTRY_COMPARE(js(put).toString(), QString("A.BA$A.AB$.ABA$.ABA!"));   // back to the first generation, dying cells too
+        js("Rinne.rule = Catalogue.rule = 'B3/S23'");
+    }
+
     // ← goes back over the generations, the edits with them, and holds a world that plays; held, it goes faster; → goes
     // on over the same ones.
     void goesBackInTime()

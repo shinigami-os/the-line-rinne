@@ -1,0 +1,4 @@
+#N Turning gun
+#C A small core that turns, and fires a ship to the left every four generations.
+x = 4, y = 4, rule = B2/S345/4
+A.BA$A.AB$.ABA$.ABA!

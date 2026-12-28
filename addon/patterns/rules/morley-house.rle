@@ -1,0 +1,4 @@
+#N House
+#C Five cells that turn over.
+x = 3, y = 2, rule = B368/S245
+b2o$3o!

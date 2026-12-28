@@ -1,0 +1,4 @@
+#N Big bang
+#C Four live cells that fill the world with walls and what runs along them.
+x = 4, y = 4, rule = B2/S345/4
+2B2A$BABA$4B$B!

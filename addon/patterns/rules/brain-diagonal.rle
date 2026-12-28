@@ -1,0 +1,4 @@
+#N Diagonal ship
+#C One of the few that go diagonally, as the glider does.
+x = 4, y = 3, rule = B2/S/3
+2.AB$.B$ABA!

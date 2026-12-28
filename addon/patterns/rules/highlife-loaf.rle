@@ -1,0 +1,4 @@
+#N Loaf
+#C Seven cells, as in Life.
+x = 4, y = 4, rule = B36/S23
+b2o$o2bo$bobo$2bo!

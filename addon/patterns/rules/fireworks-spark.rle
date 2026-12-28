@@ -1,0 +1,4 @@
+#N Spark
+#C One cell bursts into a square of fire that grows for ever: a cell with a single neighbour is born.
+x = 1, y = 1, rule = B13/S2/21
+A!

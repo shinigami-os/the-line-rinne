@@ -210,10 +210,11 @@ QVariantMap Catalogue::pattern(const QString &idOrName) const
 {
     if (const auto it = m_byId.constFind(idOrName); it != m_byId.cend())
         return *it;
-    for (const auto &[family, name] : Families)
-        for (const Item &i : m_items.value(family))
-            if (i.entry.value(QStringLiteral("name")).toString().compare(idOrName, Qt::CaseInsensitive) == 0)
-                return i.entry;
+    for (const bool any : {false, true})
+        for (const auto &[family, name] : Families)
+            for (const Item &i : m_items.value(family))
+                if ((any || listed(i)) && i.entry.value(QStringLiteral("name")).toString().compare(idOrName, Qt::CaseInsensitive) == 0)
+                    return i.entry;
     return {};
 }
 
@@ -338,7 +339,7 @@ void Catalogue::list()
     for (const auto &[id, name] : Families) {
         QVariantList patterns;
         for (const Item &i : m_items.value(id))
-            if (m_rule.isEmpty() || i.rule.isEmpty() || i.rule == m_rule)
+            if (listed(i))
                 patterns.append(i.entry);
         m_families.append(QVariantMap {{QStringLiteral("id"), id}, {QStringLiteral("name"), name},
             {QStringLiteral("patterns"), patterns}});

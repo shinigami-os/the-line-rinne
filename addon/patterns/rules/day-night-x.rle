@@ -1,0 +1,4 @@
+#N Star
+#C Eight cells on a bigger cross.
+x = 4, y = 4, rule = B3678/S34678
+o2bo$b2o$b2o$o2bo!

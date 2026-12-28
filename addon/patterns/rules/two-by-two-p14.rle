@@ -1,0 +1,4 @@
+#N Swing
+#C Six cells that take fourteen generations to come back.
+x = 6, y = 4, rule = B36/S125
+5bo$3bobo$bo3bo$o!

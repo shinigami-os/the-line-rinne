@@ -1,0 +1,4 @@
+#N Hook
+#C Four live cells, a cell every generation.
+x = 4, y = 4, rule = B2/S/3
+.2A$.2B$A2.A$B2.B!

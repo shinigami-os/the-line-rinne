@@ -1,0 +1,4 @@
+#N Rake
+#C Going down, it sends a ship to the left every eight generations.
+x = 3, y = 3, rule = B2/S/3
+A.B$A.B$2AB!

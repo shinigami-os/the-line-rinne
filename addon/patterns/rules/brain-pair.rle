@@ -1,0 +1,4 @@
+#N Pair
+#C Two cells side by side with two dying ones behind: as small and as fast as a spaceship gets.
+x = 2, y = 2, rule = B2/S/3
+2B$2A!

@@ -1,0 +1,4 @@
+#N Replicator
+#C It makes copies of itself along a diagonal, again and again: what HighLife is known for.
+x = 5, y = 5, rule = B36/S23
+2b3o$bo2bo$o3bo$o2bo$3o!

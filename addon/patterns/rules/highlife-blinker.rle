@@ -1,0 +1,4 @@
+#N Blinker
+#C Three cells, as in Life.
+x = 3, y = 1, rule = B36/S23
+3o!

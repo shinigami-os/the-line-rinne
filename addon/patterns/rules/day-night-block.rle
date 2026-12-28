@@ -1,0 +1,4 @@
+#N Block
+#C Four cells, as in Life.
+x = 2, y = 2, rule = B3678/S34678
+2o$2o!

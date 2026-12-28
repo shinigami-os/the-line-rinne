@@ -1,0 +1,4 @@
+#N Arrow
+#C Four live cells, a cell every generation.
+x = 4, y = 4, rule = B2/S345/4
+C2.C$B2CB$A2BA$.2A!

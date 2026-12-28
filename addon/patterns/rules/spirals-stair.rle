@@ -1,0 +1,4 @@
+#N Stair
+#C Three live cells, a cell every generation.
+x = 6, y = 3, rule = B234/S2/5
+ABCD$ABCD$2.ABCD!

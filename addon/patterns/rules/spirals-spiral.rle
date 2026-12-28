@@ -1,0 +1,4 @@
+#N Spiral
+#C Three cells that unroll into square spirals, for ever.
+x = 3, y = 3, rule = B234/S2/5
+A.A2$A!

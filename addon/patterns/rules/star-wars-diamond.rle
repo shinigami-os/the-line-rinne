@@ -1,0 +1,4 @@
+#N Diamond
+#C Twelve cells around a hole.
+x = 5, y = 5, rule = B2/S345/4
+2bo$b3o$2ob2o$b3o$2bo!

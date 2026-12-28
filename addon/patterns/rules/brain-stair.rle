@@ -1,0 +1,4 @@
+#N Stair
+#C Pairs side by side, one of them ahead.
+x = 5, y = 4, rule = B2/S/3
+3.AB$.AB$AB$AB!

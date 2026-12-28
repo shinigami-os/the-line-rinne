@@ -1,0 +1,4 @@
+#N One moon
+#C A cross with one spark circling it, twelve generations a turn.
+x = 4, y = 3, rule = B2/S345/4
+C.A$B3A$A.A!

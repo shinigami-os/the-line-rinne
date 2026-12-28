@@ -14,9 +14,16 @@ Scope {
 
     property var shell
 
-    // the world runs while it plays, the session is unlocked, and the battery allows it
-    readonly property bool running: RinneConfig.playing && !RinneEditor.holding && !(shell?.locked ?? false)
-        && !(RinneConfig.battery === "pause" && (shell?.onBattery ?? false))
+    readonly property bool locked: shell?.locked ?? false
+    readonly property bool onBattery: shell?.onBattery ?? false
+    // the worlds run while they play and the battery allows it; behind the lock only when asked to
+    readonly property bool running: RinneConfig.playing && !RinneEditor.holding && (!locked || RinneConfig.lockPlay)
+        && !(RinneConfig.battery === "pause" && onBattery)
+    // half as fast on battery (when it is "slow"), and slow behind the lock: it is looked at from afar, blurred
+    readonly property int speed: {
+        const n = RinneConfig.battery === "slow" && onBattery ? Math.max(1, Math.round(RinneConfig.speed / 2)) : RinneConfig.speed;
+        return locked ? Math.min(n, 3) : n;
+    }
 
     function toggle() {
         RinneConfig.set("playing", !RinneConfig.playing);
@@ -40,7 +47,7 @@ Scope {
         }
     }
     Binding { target: Rinne; property: "cell"; restoreMode: Binding.RestoreNone; value: RinneConfig.cell }
-    Binding { target: Rinne; property: "speed"; restoreMode: Binding.RestoreNone; value: RinneConfig.battery === "slow" && (root.shell?.onBattery ?? false) ? Math.max(1, Math.round(RinneConfig.speed / 2)) : RinneConfig.speed }
+    Binding { target: Rinne; property: "speed"; restoreMode: Binding.RestoreNone; value: root.speed }
     Binding { target: Rinne; property: "trail"; restoreMode: Binding.RestoreNone; value: RinneConfig.trail }
     Binding { target: Rinne; property: "rule"; restoreMode: Binding.RestoreNone; value: RinneConfig.rule }
     Binding { target: Rinne; property: "playing"; restoreMode: Binding.RestoreNone; value: root.running }
@@ -81,8 +88,8 @@ Scope {
 
     // ------------------------------------------------------------------ a glider for each toast
     // The rule's own small spaceship (none known: nothing comes). It enters under the line at the screen's middle, where
-    // the toast grows, heading down, and to one side when it is a diagonal one. One stamp: the next generation draws it.
-    // Only into a world that plays (a still world would keep it frozen there).
+    // the toast grows, heading down, and to one side when it is a diagonal one. Only into a world that plays (a still
+    // world would keep it frozen there).
     Connections {
         target: root.shell ?? null
 
@@ -93,7 +100,19 @@ Scope {
             if (!s || Catalogue.ship === "")
                 return;
             const c = Rinne.cellAt(screen, s.width / 2 + (Math.random() - 0.5) * 160, 2);
-            Rinne.stamp(Catalogue.ship, screen, c.x - 1, Math.max(0, c.y), Math.random() < 0.5 ? 4 : 0);
+            Rinne.drop(Catalogue.ship, screen, c.x - 1, Math.max(0, c.y), Math.random() < 0.5 ? 4 : 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ the music
+    // While The Line's visualiser runs, each bass hit drops a small soup in (Rinne.hear finds them in its bars). Not into
+    // what is being edited.
+    Connections {
+        target: root.shell ?? null
+        enabled: RinneConfig.music && root.running && !RinneEditor.open
+
+        function onBarsChanged() {
+            Rinne.hear(root.shell.bars);
         }
     }
 
@@ -179,8 +198,8 @@ Scope {
         function speed(n: int): void {
             root.setSpeed(n);
         }
-        // a pattern (RLE, "\n" for a new line) added to a screen's world, its top-left at that screen's cell (x, y)
-        // `pattern`: a catalogue id or name ("classics/glider", "Copperhead"), or an RLE text (\n for a new line)
+        // a pattern added to a screen's world, its top-left at that screen's cell (x, y): a catalogue id or name
+        // ("classics/glider", "Copperhead"), or an RLE text (\n for a new line)
         function stamp(pattern: string, screen: string, x: int, y: int): bool {
             const known = Catalogue.pattern(pattern);
             return Rinne.stamp(known.rle ?? pattern.replace(/\\n/g, "\n"), screen, x, y);

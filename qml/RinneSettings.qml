@@ -14,6 +14,7 @@ QtObject {
     readonly property bool playing: RinneConfig.playing
     readonly property int speed: RinneConfig.speed
     readonly property string when: RinneConfig.when
+    readonly property bool lockPlay: RinneConfig.lockPlay
     readonly property string battery: RinneConfig.battery
     readonly property string settled: RinneConfig.settled
     readonly property int settledDelay: RinneConfig.settledDelay
@@ -29,6 +30,7 @@ QtObject {
     readonly property bool editPause: RinneConfig.editPause
     readonly property bool notifGliders: RinneConfig.notifGliders
     readonly property bool corruption: RinneConfig.corruption
+    readonly property bool music: RinneConfig.music
     readonly property string patternsFolder: Catalogue.yoursDir
 
     // (a rule in its one spelling, whichever way it was typed, so that a named one is seen as itself)
@@ -53,6 +55,8 @@ QtObject {
           sub: "Desktop: no tiled or maximized window on its workspace", keywords: "when visible empty focused always gate",
           choices: [{ value: "always", label: "always" }, { value: "visible", label: "desktop" },
                     { value: "empty", label: "empty" }, { value: "focused", label: "focused" }] },
+        { group: "When it plays", key: "lockPlay", kind: "toggle", label: "Behind the lock screen",
+          sub: "It goes on there, slowly, instead of standing still", keywords: "lock screen locked living play" },
         { group: "When it plays", key: "battery", kind: "choice", label: "On battery",
           sub: "Unplugged", keywords: "battery power saving unplugged",
           choices: [{ value: "pause", label: "pause" }, { value: "slow", label: "half speed" }, { value: "keep", label: "keep going" }] },
@@ -111,6 +115,8 @@ QtObject {
           sub: "A toast sends a glider in under the line", keywords: "notification toast glider" },
         { group: "Extras", key: "corruption", kind: "toggle", label: "Idle corruption",
           sub: "Before the idle dim, patterns burn the screens black; any input rolls it back", keywords: "idle corruption dim burn black" },
+        { group: "Extras", key: "music", kind: "toggle", label: "Music",
+          sub: "While the visualiser runs (SUPER+M), each bass hit drops some life in", keywords: "music visualiser visualizer beat bass sound cava" },
 
         { group: "Patterns", key: "patternsFolder", kind: "link", url: "file://" + Catalogue.yoursDir, label: "Your patterns",
           sub: ".rle and .cells files: the editor's Ctrl+S saves there", keywords: "patterns folder yours files rle cells" },

@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 // Rinne's own settings, ~/.config/the-line/addons/rinne.json (kept when the add-on is removed, harmlessly). Written by the
-// shell (play / pause) and, later, by its settings page.
+// shell (play / pause) and by its settings page.
 Singleton {
     id: root
 
@@ -21,6 +21,7 @@ Singleton {
     readonly property real density: adapter.density
     readonly property string battery: adapter.battery
     readonly property string when: adapter.when
+    readonly property bool lockPlay: adapter.lockPlay
     readonly property string start: adapter.start
     readonly property string settled: adapter.settled
     readonly property int settledDelay: adapter.settledDelay
@@ -30,6 +31,7 @@ Singleton {
     readonly property var favourites: adapter.favourites
     readonly property bool notifGliders: adapter.notifGliders
     readonly property bool corruption: adapter.corruption
+    readonly property bool music: adapter.music
 
     // The colour modes (black and white by default); the background is black in all of them.
     readonly property var look: ({
@@ -68,6 +70,7 @@ Singleton {
             property real density: 0.3      // of a random soup
             property string battery: "pause"   // pause, slow, keep
             property string when: "visible"    // a screen draws: always, visible (no tiled or maximized window), empty, focused
+            property bool lockPlay: false      // the worlds go on, slowly, behind the lock screen
             property string start: "last"      // last, random, empty
             property string settled: "add"     // add (a methuselah), keep
             property int settledDelay: 30      // seconds, 10 .. 120
@@ -76,6 +79,7 @@ Singleton {
             property bool editPause: true      // the editor holds the world still while it is open
             property bool notifGliders: true   // a toast sends a glider in under the line
             property bool corruption: true     // the 30 s before the idle dim: patterns burn the screens black
+            property bool music: true          // while the visualiser runs, a bass hit drops a small soup in
             // keys 1 to 9 in the editor (catalogue ids)
             property var favourites: ["classics/glider", "classics/lwss", "classics/pulsar", "classics/pentadecathlon",
                 "classics/gosper-glider-gun", "classics/r-pentomino", "classics/acorn", "classics/eater-1", "classics/block"]

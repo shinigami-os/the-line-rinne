@@ -9,7 +9,8 @@ import Quickshell.Hyprland
 //   visible  no tiled and no maximized window on its workspace (floating ones don't count): the default
 //   empty    no window at all on its workspace
 //   focused  its workspace and the focused screen's are both empty
-// `still`: the lock's frozen world, one frame and nothing after.
+// `still`: the lock's, where the world stands as it was, or goes on behind it (a setting); `paused` there: not seen yet
+// (what the unlocking takes over with).
 // On the bare desktop (the setting, on by default; The Line's wallpaper takes the clicks where no window and no tile is):
 //   left drag   draw, as in the editor (a drag that starts on a live cell erases)
 //   right       the compass (drawn over the windows by the overlay): held, release on a pattern to arm it; the wheel
@@ -40,11 +41,10 @@ Item {
         return windows.every(t => (t.lastIpcObject?.floating ?? false) && (t.lastIpcObject?.fullscreen ?? 0) === 0);
     }
 
-
     RinneView {
         anchors.fill: parent
         screen: root.screenName
-        drawing: !root.paused && !root.still && root.allowed
+        drawing: !root.paused && (root.still ? RinneConfig.lockPlay : root.allowed && !(root.shell?.locked ?? false))
         gap: RinneConfig.gap
         grid: RinneConfig.grid
         backgroundColor: "#000000"

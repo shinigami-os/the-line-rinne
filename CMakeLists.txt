@@ -121,15 +121,18 @@ if(THELINERINNE_TESTS)
     target_link_libraries(tst_catalogue PRIVATE rinne_runner Qt6::Qml Qt6::Test)
     target_compile_definitions(tst_catalogue PRIVATE RINNE_PATTERNS="${CMAKE_SOURCE_DIR}/addon/patterns")
     add_test(NAME catalogue COMMAND tst_catalogue)
-    # the editor's QML over the module as built, in a window that never shows
-    qt_add_executable(tst_editor tests/tst_editor.cpp)
-    target_link_libraries(tst_editor PRIVATE Qt6::Qml Qt6::Quick Qt6::Test)
-    target_compile_definitions(tst_editor PRIVATE RINNE_PATTERNS="${CMAKE_SOURCE_DIR}/addon/patterns"
-        RINNE_STUBS="${CMAKE_SOURCE_DIR}/tests/stubs" RINNE_EDITOR="${CMAKE_SOURCE_DIR}/tests/Editor.qml")
-    add_dependencies(tst_editor thelinerinneaddon)
-    add_test(NAME editor COMMAND tst_editor)
-    # (fontconfig and OpenSSL keep what they allocated until the process ends: not leaks of ours)
-    set_tests_properties(editor PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;ASAN_OPTIONS=detect_leaks=0")
+    # the add-on's QML over the module as built, in a window that never shows: the editor, and what the shell makes
+    foreach(name editor shell)
+        qt_add_executable(tst_${name} tests/tst_${name}.cpp)
+        target_link_libraries(tst_${name} PRIVATE Qt6::Qml Qt6::Quick Qt6::Test)
+        target_compile_definitions(tst_${name} PRIVATE RINNE_PATTERNS="${CMAKE_SOURCE_DIR}/addon/patterns"
+            RINNE_STUBS="${CMAKE_SOURCE_DIR}/tests/stubs" RINNE_EDITOR="${CMAKE_SOURCE_DIR}/tests/Editor.qml"
+            RINNE_SHELL="${CMAKE_SOURCE_DIR}/tests/Shell.qml")
+        add_dependencies(tst_${name} thelinerinneaddon)
+        add_test(NAME ${name} COMMAND tst_${name})
+        # (fontconfig and OpenSSL keep what they allocated until the process ends: not leaks of ours)
+        set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;ASAN_OPTIONS=detect_leaks=0")
+    endforeach()
 endif()
 
 # The bench (step times, line lengths) and the probe (a window showing the module's view: frames, render time, CPU, and

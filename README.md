@@ -2,22 +2,27 @@
 
 Rinne (輪廻, the cycle of death and rebirth) is an add-on for [The Line](https://github.com/shinigami-os/the-line):
 Conway's Game of Life as a living wallpaper. One world runs across linked screens, so a glider leaving one screen enters
-the next. You can draw on it, stamp known patterns into it, and play or pause it at any time. It is built to cost less
-than a video wallpaper.
+the next. You can draw on it, stamp known patterns into it, play or pause it at any time, and go back in time. It is
+built to cost less than a video wallpaper.
 
 - **The wallpaper:** pick it for any screen in SUPER+T or Settings › Appearance; linked screens share one world (the
   space between screens of different sizes lives too), or a screen gets a world of its own. It plays only where the
-  desktop shows, pauses on battery and under the lock, and gets new life when it settles.
-- **Drawing:** the left button draws on the bare desktop; SUPER+G opens the editor (keys, undo, selection, text in
-  the Kira font, the clipboard as RLE).
+  desktop shows, pauses on battery, rests behind the lock (or goes on there slowly, an option), and gets new life when it
+  settles.
+- **Drawing:** the left button draws on the bare desktop; SUPER+G opens the editor (keys, undo, back over the last
+  generations, zoom, selection, text in the Kira font, the clipboard as RLE).
 - **The compass:** the right button opens the pattern picker: eight families on a square, each a ruler of patterns
-  (24 classics and 347 from the Life Lexicon), your own (`.rle`, `.cells`) and the Kira patterns.
+  (24 classics, 347 from the Life Lexicon and 49 for the other rules), your own (`.rle`, `.cells`) and the Kira patterns.
+  Type to search them all; a card says what each one is.
+- **The rules:** Life, HighLife, Day & Night, Morley, 2x2 or any `B…/S…`, and the fading ones, whose cells die in steps:
+  Brian's Brain, Star Wars, Faders, Fireworks, Spirals or any `B…/S…/N`.
+- **The music:** while The Line's visualiser runs (SUPER+M), each bass hit drops a small flower of cells in.
 - **Its page in Settings** (Add-ons › Rinne), its figures in the dashboard (SUPER+P), a glider for each notification,
   and the idle corruption: the 30 s before the screen dims, patterns burn every screen black; any input rolls it back.
 
 | | |
 |---|---|
-| ![A world on a screen, playing](media/wallpaper.png) | ![The compass: the spaceships' ruler unrolled](media/compass.png) |
+| ![A world on a screen, playing](media/wallpaper.png) | ![The compass: a search for c/4, the glider's card open](media/compass.png) |
 | ![The editor, the P30 gun held over the grid](media/editor.png) | ![Rinne's page in Settings](media/settings-rinne.png) |
 | ![The idle corruption: patterns burn over a window](media/corruption-1.png) | ![The idle corruption, nearly black](media/corruption-3.png) |
 
@@ -43,17 +48,18 @@ QML import path (restart the shell after each rebuild):
     ln -s "$PWD/addon" ~/.local/share/the-line-addons/rinne
     QML_IMPORT_PATH="$PWD/build" qs -p /usr/share/the-line
 
-Its settings are `~/.config/the-line/addons/rinne.json` (until the settings page exists, edit it by hand: the shell
-reads it again at once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
+Its settings are `~/.config/the-line/addons/rinne.json` (written by its page in Settings; the shell reads it again at
+once), its worlds are saved in `~/.cache/the-line/rinne/`, and the shell answers
 `qs -p /usr/share/the-line ipc call rinne <play|pause|toggle|step|clear|random|save|editor|compass SCREEN|speed N|stamp PATTERN SCREEN X Y|idleTest>`,
 where PATTERN is a catalogue name or id ("Copperhead", "classics/glider") or an RLE text. `idleTest` runs the idle
 corruption now, as if the dim came in 30 s (stay still: a movement rolls it back).
 
 Its keys: SUPER+G opens the editor, SUPER+SHIFT+G plays or pauses; the cheat sheet (SUPER+F1) has a "Rinne" tab with
 the editor's keys and the desktop's mouse. The patterns: `addon/patterns/<source>/index.json` and its RLE files (24
-classics written by hand, and 347 patterns from the Lexicon), the Kira patterns built from the font, and yours (`.rle`
-or `.cells`) in `~/.local/share/the-line/rinne/yours`. `tools/import-patterns.py` makes `addon/patterns/lexicon/` from
-the copy of the Lexicon in Golly's source (`Help/Lexicon`); it is run by hand and its output committed.
+classics written by hand, 347 patterns from the Lexicon, and 49 for the other rules, found by trying random ones), the
+Kira patterns built from the font, and yours (`.rle` or `.cells`) in `~/.local/share/the-line/rinne/yours`.
+`tools/import-patterns.py` makes `addon/patterns/lexicon/` from the copy of the Lexicon in Golly's source
+(`Help/Lexicon`); it is run by hand and its output committed.
 
 ## Tests
 
@@ -89,5 +95,5 @@ H the keys, Q quit. `--density 0` starts with an empty world.
 
 ## Licence
 
-The code, and the Kira patterns drawn with Rinne's own font, are GPL-3.0-or-later (`LICENSE`). The patterns in
-`addon/patterns/lexicon/` are CC BY-SA 3.0.
+The code, the Kira patterns drawn with Rinne's own font and the patterns of the other rules are GPL-3.0-or-later
+(`LICENSE`). The patterns in `addon/patterns/lexicon/` are CC BY-SA 3.0.

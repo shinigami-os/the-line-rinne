@@ -1,6 +1,6 @@
 // The add-on in the shell, with a stand-in for The Line's interface and for what only the quickshell program has
 // (tests/stubs): when the worlds run and which picture draws them, unlocked, locked and on battery; what a toast and the
-// music drop in.
+// music drop in; the compass held open from the bare desktop.
 #include <QGuiApplication>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -39,6 +39,7 @@ private slots:
         m_view->setSource(QUrl::fromLocalFile(QStringLiteral(RINNE_SHELL)));
         if (m_view->status() != QQuickView::Ready)
             QSKIP("the add-on does not load here (The Line's kit, TheLine.Ui, is needed)");
+        m_view->create();
         js("Catalogue.dirs = ['" RINNE_PATTERNS "']");
     }
 
@@ -98,6 +99,32 @@ private slots:
         QCOMPARE(cells(), 0);
         js("RinneEditor.close()");
         QTRY_VERIFY((hit(), cells() > 0));
+    }
+
+    // The press stays the wallpaper's: the compass drawn over it follows the pointer and the wheel, and takes no input.
+    // Let go, the pattern under the pointer is armed; a click stamps it, the right button drops it.
+    void theCompassHeldOnTheDesktop()
+    {
+        QTest::mousePress(m_view.get(), Qt::RightButton, Qt::NoModifier, QPoint(960, 540));
+        QVERIFY(js("overlay.compassHere && !overlay.wantsInput && !overlay.wantsKeys").toBool());
+        QTest::mouseMove(m_view.get(), QPoint(1000, 500));
+        QCOMPARE(js("overlay.compass.family").toInt(), 1);   // the north-east: the guns
+        QTest::mouseMove(m_view.get(), QPoint(1076, 424));   // out of the square: their ruler
+        QTRY_COMPARE(js("overlay.compass.rulerFamily").toInt(), 1);
+        QTest::mouseMove(m_view.get(), QPoint(1312, 490));
+        QTRY_COMPARE(js("overlay.compass.chosen()?.name").toString(), QString("Gosper glider gun"));
+        js("RinneEditor.compassScroll(-1); RinneEditor.compassScroll(1)");
+        const QString next = js("overlay.compass.chosen().name").toString();
+        QVERIFY(next != "Gosper glider gun");
+        QTest::qWait(200);   // (a quick click leaves the compass open)
+        QTest::mouseRelease(m_view.get(), Qt::RightButton, Qt::NoModifier, QPoint(1312, 490));
+        QVERIFY(js("RinneEditor.compass === null").toBool());
+        QCOMPARE(js("RinneEditor.armed.name").toString(), next);
+
+        QTest::mouseClick(m_view.get(), Qt::LeftButton, Qt::NoModifier, QPoint(960, 540));
+        QTRY_VERIFY(cells() > 0);
+        QTest::mouseClick(m_view.get(), Qt::RightButton, Qt::NoModifier, QPoint(960, 540));
+        QVERIFY(js("RinneEditor.armed === null && RinneEditor.compass === null").toBool());
     }
 };
 

@@ -5,7 +5,7 @@ import TheLine.Rinne
 import TheLine.Rinne.Addon
 
 // What The Line makes of the add-on for one screen "A" of 1920 x 1080 (tst_shell.cpp): the shell object, the wallpaper,
-// and while it is locked the lock's still form and the hidden one that takes over from it.
+// while it is locked the lock's still form and the hidden one that takes over from it, and the overlay.
 Item {
     id: root
 
@@ -13,6 +13,7 @@ Item {
     readonly property Item desktop: wallpaper.children[0]   // their RinneView
     readonly property Item lock: locked.children[0]
     readonly property Item curtain: hidden.children[0]
+    readonly property alias overlay: overlay
 
     width: 1920
     height: 1080
@@ -68,5 +69,12 @@ Item {
         screenName: "A"
         still: true
         paused: true
+    }
+
+    RinneOverlay {
+        id: overlay
+        anchors.fill: parent
+        shell: line
+        screenName: "A"
     }
 }
